@@ -1,449 +1,767 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Smart Daily Notes PWA</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<title>Smart Daily Notes Pro</title>
+
 <style>
-:root {
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
-  --bg: #0f172a;
-  --card-bg: #1e293b;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --border: #334155;
-  --font-family: system-ui, -apple-system, sans-serif;
+:root{
+ --primary:#176b45;--hover:#105437;
+ --bg:#edf5ef;--card:#fff;--text:#20372a;
+ --muted:#718477;--border:#d9e7dc;--soft:#e5f2e9;
+ --danger:#b83232;--font:system-ui,sans-serif;--font-size:14px;
 }
-
-body {
-  font-family: var(--font-family);
-  background: var(--bg);
-  color: var(--text);
-  padding: 20px;
-  max-width: 600px;
-  margin: 0 auto;
-  font-size: 15px;
-  line-height: 1.5;
+*{box-sizing:border-box}
+body{
+ margin:0 auto;padding:10px;max-width:750px;
+ background:var(--bg);color:var(--text);
+ font-family:var(--font);font-size:var(--font-size);line-height:1.4;
 }
-
-h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  font-size: 1.5rem;
-  color: var(--primary);
+button,input,select,textarea{font:inherit}
+button{
+ border:0;background:var(--primary);color:white;
+ padding:8px 11px;border-radius:7px;font-weight:600;cursor:pointer;
 }
-
-.card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  padding: 16px;
-  border-radius: 12px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+button:active{transform:scale(.98)}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:#fbe5e5;color:#a32222}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{
+ width:100%;padding:9px;margin:3px 0 8px;
+ border:1px solid var(--border);border-radius:7px;
+ background:var(--bg);color:var(--text);outline:none;
 }
-
-label {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-  font-weight: 500;
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+textarea{min-height:110px;resize:vertical}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2{font-size:19px;margin:0;color:var(--primary)}
+.subtitle,.stat{font-size:11px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:9px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:5px 0}
+.row{display:flex;gap:7px;align-items:center}
+.row>*{flex:1;min-width:0}
+.tabs{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:5px;position:sticky;top:0;z-index:10;
+ background:var(--bg);padding:5px 0;margin-bottom:10px;
 }
-
-input, select, textarea, button {
-  width: 100%;
-  margin: 6px 0 12px 0;
-  padding: 10px 12px;
-  background: #0f172a;
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-input:focus, select:focus, textarea:focus {
-  border-color: var(--primary);
-}
-
-textarea {
-  resize: vertical;
-  min-height: 80px;
-}
-
-.row {
-  display: flex;
-  gap: 10px;
-}
-
-.row > div {
-  flex: 1;
-}
-
-button {
-  background: var(--primary);
-  color: white;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
-}
-
-button:hover {
-  background: var(--primary-hover);
-}
-
-button:active {
-  transform: scale(0.98);
-}
-
-button.secondary {
-  background: #334155;
-  color: var(--text);
-}
-
-button.secondary:hover {
-  background: #475569;
-}
-
-.note-item {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  padding: 14px;
-  margin: 10px 0;
-  border-radius: 10px;
-  position: relative;
-  transition: transform 0.2s;
-}
-
-.note-item:hover {
-  border-color: var(--primary);
-}
-
-.note-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.badge {
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 20px;
-  background: rgba(99, 102, 241, 0.2);
-  color: var(--primary);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.note-date {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.note-text {
-  white-space: pre-wrap;
-  margin: 8px 0 12px 0;
-}
-
-.btn-group {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-group button {
-  padding: 6px 10px;
-  font-size: 0.85rem;
-  margin: 0;
-}
-
-.customiser {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.color-option {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid transparent;
-}
-
-.color-option.active {
-  border-color: #fff;
+.tab{padding:9px 2px;font-size:11px;background:var(--card);color:var(--muted);border:1px solid var(--border)}
+.tab.active{background:var(--primary);color:white}
+.page{display:none}
+.page.active{display:block}
+.notes-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;margin:3px 0 9px}
+.select-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.select-label input,.note-check{width:18px;height:18px;margin:0;accent-color:var(--primary);flex-shrink:0}
+.selection-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.selection-actions button{font-size:11px;padding:8px 3px}
+.note-item{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:9px;padding:9px;margin-bottom:7px;cursor:pointer}
+.note-item.selected{background:var(--soft);border-color:var(--primary)}
+.note-head{display:flex;align-items:center;gap:7px}
+.note-number{font-size:11px;font-weight:800;color:var(--primary);min-width:30px}
+.badge{background:var(--soft);color:var(--primary);padding:3px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.note-date{font-size:10px;color:var(--muted);margin-left:auto}
+.note-title{font-weight:700;margin:7px 0 3px;font-size:13px}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 2px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.theme-option{border:2px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;background:var(--card)}
+.theme-option.selected{border-color:var(--primary)}
+.theme-preview{height:38px}
+.theme-name{padding:7px;font-size:12px;font-weight:600}
+.font-option{padding:10px;border:1px solid var(--border);border-radius:8px;margin:6px 0;background:var(--card);cursor:pointer}
+.font-option.selected{border:2px solid var(--primary)}
+.notice{background:var(--soft);padding:9px;border-radius:8px;font-size:12px}
+.fab{position:fixed;right:18px;bottom:20px;width:53px;height:53px;border-radius:50%;font-size:27px;box-shadow:0 4px 14px #0003;z-index:20}
+#quickPanel{display:none;position:fixed;inset:0;z-index:30;background:#0008;padding:12px;align-items:center;justify-content:center}
+#quickPanel.open{display:flex}
+.quick-card{width:100%;max-width:500px;max-height:90vh;overflow:auto;background:var(--card);padding:14px;border-radius:12px}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+@media(max-width:390px){
+ body{padding:7px}
+ .tab{font-size:10px}
+ .note-item{padding:8px}
+ .selection-actions button{font-size:10px}
 }
 </style>
 </head>
 
 <body>
 
-<h2>📒 Daily Notes Manager</h2>
+<header>
+ <div>
+  <h2>📒 Daily Notes Pro</h2>
+  <div class="subtitle">Your personal daily knowledge book</div>
+ </div>
+ <div style="text-align:right">
+  <div id="today" class="stat"></div>
+  <div id="total" class="stat">0 Notes</div>
+ </div>
+</header>
 
-<!-- Settings & Customisation Card -->
-<div class="card">
-  <label>🎨 Theme Customisation</label>
-  <div class="customiser">
-    <span style="font-size: 0.85rem; color: var(--text-muted);">Accent:</span>
-    <div class="color-option" style="background:#6366f1;" onclick="setTheme('#6366f1', '#4f46e5')"></div>
-    <div class="color-option" style="background:#10b981;" onclick="setTheme('#10b981', '#059669')"></div>
-    <div class="color-option" style="background:#ec4899;" onclick="setTheme('#ec4899', '#db2777')"></div>
-    <div class="color-option" style="background:#f59e0b;" onclick="setTheme('#f59e0b', '#d97706')"></div>
-    <div class="color-option" style="background:#06b6d4;" onclick="setTheme('#06b6d4', '#0891b2')"></div>
-    
-    <span style="margin-left:auto; font-size: 0.85rem; color: var(--text-muted);">Font:</span>
-    <select id="fontSelect" style="width: auto; margin:0; padding:6px;" onchange="setFont(this.value)">
-      <option value="system-ui, sans-serif">Modern Sans</option>
-      <option value="'Georgia', serif">Serif</option>
-      <option value="'Courier New', monospace">Monospace</option>
-    </select>
-  </div>
-</div>
+<nav class="tabs">
+ <button class="tab active" data-tab="notes">📚 Notes</button>
+ <button class="tab" data-tab="quick">✍ Add</button>
+ <button class="tab" data-tab="themes">🎨 Themes</button>
+ <button class="tab" data-tab="fonts">🔤 Fonts</button>
+ <button class="tab" data-tab="backup">💾 Backup</button>
+</nav>
 
-<!-- Note Creation / Edit Card -->
-<div class="card">
-  <label id="formTitle">Create New Note</label>
+<section id="notes" class="page active">
+ <div class="card">
   <div class="row">
-    <div>
-      <label>Date</label>
-      <input type="date" id="date">
-    </div>
-    <div>
-      <label>Category</label>
-      <select id="category">
-        <option value="Work">💼 Work</option>
-        <option value="Personal">🏡 Personal</option>
-        <option value="Ideas">💡 Ideas</option>
-        <option value="Finance">💰 Finance</option>
-        <option value="Health">❤️ Health</option>
-      </select>
-    </div>
+   <input type="search" id="searchText" placeholder="🔍 Search notes..." oninput="loadNotes()">
+   <select id="searchCategory" onchange="loadNotes()">
+    <option value="">All Categories</option>
+    <option>Work</option><option>Personal</option><option>Ideas</option>
+    <option>Finance</option><option>Health</option><option>Learning</option>
+    <option>Family</option><option>Travel</option><option>Other</option>
+   </select>
   </div>
+
+  <div class="row">
+   <input type="date" id="searchDate" onchange="loadNotes()">
+   <button class="secondary" onclick="clearFilters()">Reset</button>
+  </div>
+
+  <div class="notes-toolbar">
+   <label class="select-label">
+    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)">
+    Select All
+   </label>
+   <span class="stat" id="resultCount">0 notes</span>
+  </div>
+
+  <div class="selection-actions">
+   <button class="secondary" id="editSelectedBtn" onclick="editSelected()" disabled>✏ Edit Selected</button>
+   <button class="danger" id="deleteSelectedBtn" onclick="deleteSelected()" disabled>🗑 Delete Selected</button>
+   <button class="secondary" onclick="clearSelection()">✖ Clear</button>
+  </div>
+ </div>
+ <div id="notesList"></div>
+</section>
+
+<section id="quick" class="page">
+ <div class="card">
+  <h3 id="formTitle" style="margin:0 0 10px;color:var(--primary)">✍ Create New Note</h3>
+  <input type="hidden" id="editId">
+  <label>Date</label>
+  <input type="date" id="noteDate">
+  <label>Category</label>
+  <select id="noteCategory">
+   <option>Work</option><option>Personal</option><option>Ideas</option>
+   <option>Finance</option><option>Health</option><option>Learning</option>
+   <option>Family</option><option>Travel</option><option>Other</option>
+  </select>
+  <label>Note Title (Optional)</label>
+  <input type="text" id="noteTitle" placeholder="Enter a short title">
   <label>Note Content</label>
-  <textarea id="text" placeholder="Write your note here..."></textarea>
+  <textarea id="noteText" placeholder="Write your thoughts, ideas, activities..."></textarea>
   <div class="row">
-    <button onclick="addNote()" id="saveBtn">➕ Save Note</button>
-    <button class="secondary" onclick="resetForm()" id="cancelBtn" style="display:none;">Cancel</button>
+   <button onclick="saveNote()">💾 Save Note</button>
+   <button class="secondary" onclick="resetForm()">Clear</button>
   </div>
-</div>
+  <button class="secondary" style="width:100%;margin-top:6px" onclick="showTab('notes')">← Back to Notes</button>
+ </div>
+</section>
 
-<!-- Search & Filter Card -->
-<div class="card">
-  <label>Filter & Search</label>
-  <div class="row">
-    <input type="date" id="searchDate">
-    <select id="searchCategory" onchange="filterByCategory()">
-      <option value="">All Categories</option>
-      <option value="Work">💼 Work</option>
-      <option value="Personal">🏡 Personal</option>
-      <option value="Ideas">💡 Ideas</option>
-      <option value="Finance">💰 Finance</option>
-      <option value="Health">❤️ Health</option>
-    </select>
-  </div>
-  <div class="row">
-    <button onclick="searchByDate()">🔍 Search Date</button>
-    <button class="secondary" onclick="loadNotes()">♻ Reset / Load All</button>
-  </div>
-</div>
+<section id="themes" class="page">
+ <div class="card">
+  <h3 style="margin:0;color:var(--primary)">🌿 Nature Themes</h3>
+  <p class="stat">Choose your preferred colour scheme.</p>
+  <div class="theme-grid" id="themeGrid"></div>
+ </div>
+</section>
 
-<div id="notes"></div>
+<section id="fonts" class="page">
+ <div class="card">
+  <h3 style="margin:0;color:var(--primary)">🔤 Font Customisation</h3>
+  <p class="stat">Select a font style and adjust its size.</p>
+  <div id="fontList"></div>
+  <hr>
+  <label>Font Size: <span id="sizeLabel">14px</span></label>
+  <input type="range" min="12" max="20" value="14" id="fontSize" oninput="changeFontSize(this.value)">
+  <div class="notice">Font preferences are automatically saved.</div>
+ </div>
+</section>
+
+<section id="backup" class="page">
+ <div class="card">
+  <h3 style="margin:0;color:var(--primary)">💾 Backup & Restore</h3>
+  <p class="stat">Export and import notes using readable TXT files.</p>
+  <h4>📤 Export Notes</h4>
+  <button style="width:100%" onclick="exportNotes()">⬇ Export as TXT</button>
+  <hr>
+  <h4>📥 Import Notes</h4>
+  <input type="file" id="importFile" accept=".txt,.json,text/plain,application/json">
+  <label>Import Mode</label>
+  <select id="importMode">
+   <option value="merge">Merge with existing notes</option>
+   <option value="replace">Replace all existing notes</option>
+  </select>
+  <button style="width:100%" onclick="importNotes()">⬆ Import Notes</button>
+  <hr>
+  <h4>📊 Storage Information</h4>
+  <div class="stat" id="backupStats">Loading...</div>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="refreshStats()">Refresh</button>
+ </div>
+ <div class="card">
+  <div class="notice">Notes are stored locally in IndexedDB. Export backups regularly before clearing browser data.</div>
+ </div>
+</section>
+
+<button class="fab" onclick="openQuick()" title="Quick Add">+</button>
+
+<div id="quickPanel">
+ <div class="quick-card">
+  <div class="row">
+   <h3 style="margin:0;color:var(--primary)">⚡ Quick Note</h3>
+   <button class="secondary" onclick="closeQuick()">✕</button>
+  </div>
+  <label>Date</label>
+  <input type="date" id="quickDate">
+  <label>Category</label>
+  <select id="quickCategory">
+   <option>Personal</option><option>Work</option><option>Ideas</option>
+   <option>Finance</option><option>Health</option><option>Learning</option>
+   <option>Family</option><option>Travel</option><option>Other</option>
+  </select>
+  <label>Title (Optional)</label>
+  <input id="quickTitle" placeholder="Note title">
+  <label>Content</label>
+  <textarea id="quickText" placeholder="Write something quickly..."></textarea>
+  <div class="row">
+   <button onclick="saveQuick()">Save Note</button>
+   <button class="secondary" onclick="closeQuick()">Cancel</button>
+  </div>
+ </div>
+</div>
 
 <script>
 let db;
-let editId = null;
+let notesCache=[];
+const selectedIds=new Set();
 
-// Initialise IndexedDB with version 2 to support category indexing
-const request = indexedDB.open("pwaNotesDB", 2);
+const DB_NAME="pwaNotesDB";
+const DB_VERSION=2;
 
-request.onupgradeneeded = e => {
-  db = e.target.result;
-  let store;
-  if (!db.objectStoreNames.contains("notes")) {
-    store = db.createObjectStore("notes", { keyPath: "id", autoIncrement: true });
-  } else {
-    store = e.target.transaction.objectStore("notes");
-  }
-  if (!store.indexNames.contains("date")) {
-    store.createIndex("date", "date", { unique: false });
-  }
-  if (!store.indexNames.contains("category")) {
-    store.createIndex("category", "category", { unique: false });
-  }
+const request=indexedDB.open(DB_NAME,DB_VERSION);
+
+request.onupgradeneeded=e=>{
+ const database=e.target.result;
+ let store;
+ if(!database.objectStoreNames.contains("notes")){
+  store=database.createObjectStore("notes",{keyPath:"id",autoIncrement:true});
+ }else{
+  store=e.target.transaction.objectStore("notes");
+ }
+ if(!store.indexNames.contains("date"))store.createIndex("date","date",{unique:false});
+ if(!store.indexNames.contains("category"))store.createIndex("category","category",{unique:false});
 };
 
-request.onsuccess = e => {
-  db = e.target.result;
-  loadNotes();
-  loadPreferences();
+request.onsuccess=e=>{
+ db=e.target.result;
+ db.onversionchange=()=>db.close();
+ loadPreferences();
+ loadNotes();
+ refreshStats();
 };
+request.onerror=()=>alert("Database could not be opened. Check browser storage permissions.");
 
-// Set default date to today
-document.getElementById('date').valueAsDate = new Date();
-
-function addNote() {
-  const text = document.getElementById("text").value.trim();
-  const date = document.getElementById("date").value;
-  const category = document.getElementById("category").value;
-  
-  if (!text || !date) return alert("Please fill in all required fields.");
-
-  const tx = db.transaction("notes", "readwrite");
-  const store = tx.objectStore("notes");
-
-  if (editId) {
-    store.put({ id: editId, text, date, category });
-    resetForm();
-  } else {
-    store.add({ text, date, category });
-  }
-
-  tx.oncomplete = () => {
-    document.getElementById("text").value = "";
-    loadNotes();
-  };
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
-function loadNotes() {
-  const tx = db.transaction("notes", "readonly");
-  const store = tx.objectStore("notes");
-  store.getAll().onsuccess = e => display(e.target.result);
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+document.getElementById("noteDate").value=today();
+document.getElementById("quickDate").value=today();
+
+function showTab(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+ document.getElementById(name).classList.add("active");
+ const btn=document.querySelector('[data-tab="'+name+'"]');
+ if(btn)btn.classList.add("active");
+ if(name==="notes")loadNotes();
+ if(name==="backup")refreshStats();
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>showTab(btn.dataset.tab)));
+
+function getAllNotes(){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("notes","readonly");
+  const req=tx.objectStore("notes").getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+function saveToDB(note){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("notes","readwrite");
+  const store=tx.objectStore("notes");
+  const req=note.id?store.put(note):store.add(note);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+
 }
 
-function display(data) {
-  const div = document.getElementById("notes");
-  div.innerHTML = "";
+async function saveNote(){
+ const id=document.getElementById("editId").value;
+ const date=document.getElementById("noteDate").value;
+ const category=document.getElementById("noteCategory").value;
+ const title=document.getElementById("noteTitle").value.trim();
+ const text=document.getElementById("noteText").value.trim();
+ if(!date||!text)return alert("Please enter date and note content.");
+ try{
+  const old=id?notesCache.find(n=>n.id===Number(id)):null;
+  const note={date,category,title,text,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  if(id)note.id=Number(id);
+  await saveToDB(note);
+  selectedIds.delete(Number(id));
+  resetForm();
+  await loadNotes();
+  refreshStats();
+  showTab("notes");
+ }catch(err){alert("Unable to save: "+err.message);}
+}
 
-  if (data.length === 0) {
-    div.innerHTML = `<div class="card" style="text-align:center; color: var(--text-muted);">No notes found.</div>`;
-    return;
+function openQuick(){
+ document.getElementById("quickDate").value=today();
+ document.getElementById("quickPanel").classList.add("open");
+ setTimeout(()=>document.getElementById("quickText").focus(),100);
+}
+function closeQuick(){document.getElementById("quickPanel").classList.remove("open");}
+async function saveQuick(){
+ const date=document.getElementById("quickDate").value;
+ const category=document.getElementById("quickCategory").value;
+ const title=document.getElementById("quickTitle").value.trim();
+ const text=document.getElementById("quickText").value.trim();
+ if(!date||!text)return alert("Please enter date and content.");
+ try{
+  await saveToDB({date,category,title,text,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+  document.getElementById("quickText").value="";
+  document.getElementById("quickTitle").value="";
+  closeQuick();
+  await loadNotes();
+  refreshStats();
+ }catch(err){alert("Unable to save: "+err.message);}
+}
+
+function getFilteredNotes(){
+ const search=document.getElementById("searchText").value.toLowerCase().trim();
+ const category=document.getElementById("searchCategory").value;
+ const date=document.getElementById("searchDate").value;
+ return notesCache.filter(n=>{
+  const content=(n.title||"")+" "+(n.text||"");
+  return (!search||content.toLowerCase().includes(search))&&
+   (!category||n.category===category)&&(!date||n.date===date);
+ });
+}
+function clearFilters(){
+ document.getElementById("searchText").value="";
+ document.getElementById("searchCategory").value="";
+ document.getElementById("searchDate").value="";
+ selectedIds.clear();
+ loadNotes();
+}
+
+async function loadNotes(){
+ if(!db)return;
+ try{
+  notesCache=await getAllNotes();
+  const all=notesCache;
+  const serialMap=new Map([...all].sort((a,b)=>a.id-b.id).map((n,i)=>[n.id,i+1]));
+
+  const validIds=new Set(all.map(n=>n.id));
+  for(const id of selectedIds){
+   if(!validIds.has(id))selectedIds.delete(id);
   }
 
-  data.reverse().forEach(n => {
-    div.innerHTML += `
-      <div class="note-item">
-        <div class="note-header">
-          <span class="badge">${n.category || 'General'}</span>
-          <span class="note-date">📅 ${n.date}</span>
-        </div>
-        <div class="note-text">${escapeHtml(n.text)}</div>
-        <div class="btn-group">
-          <button class="secondary" onclick="editNote(${n.id}, \`${escapeQuotes(n.text)}\`, '${n.date}', '${n.category}')">✏ Edit</button>
-          <button class="secondary" style="background:#7f1d1d; color:#fca5a5;" onclick="deleteNote(${n.id})">❌ Delete</button>
-        </div>
-      </div>`;
+  const filtered=getFilteredNotes();
+  filtered.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||((b.id||0)-(a.id||0)));
+
+  displayNotes(filtered,serialMap);
+  document.getElementById("total").textContent=all.length+" Notes";
+  document.getElementById("resultCount").textContent="Showing "+filtered.length+" of "+all.length+" notes";
+
+  // Important: update selection controls AFTER the current filtered list is rendered.
+  updateSelectionDisplay(filtered);
+ }catch(err){console.error(err);}
+}
+
+/* NOTE DISPLAY */
+
+function displayNotes(data,serialMap){
+ const container=document.getElementById("notesList");
+ container.replaceChildren();
+
+ if(!data.length){
+  const empty=document.createElement("div");
+  empty.className="card empty";
+  empty.textContent="📭 No notes found. Create your first note!";
+  container.appendChild(empty);
+  return;
+ }
+
+ data.forEach(n=>{
+  const card=document.createElement("div");
+  card.className="note-item";
+
+  const head=document.createElement("div");
+  head.className="note-head";
+
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.className="note-check";
+  check.checked=selectedIds.has(n.id);
+  check.setAttribute("aria-label","Select note "+n.id);
+  check.onchange=()=>toggleNote(n.id,check.checked);
+
+  const number=document.createElement("span");
+  number.className="note-number";
+  number.textContent="#"+serialMap.get(n.id);
+
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=n.category||"General";
+
+  const date=document.createElement("span");
+  date.className="note-date";
+  date.textContent="📅 "+(n.date||"");
+
+  head.append(check,number,badge,date);
+  card.appendChild(head);
+
+  if(n.title){
+   const title=document.createElement("div");
+   title.className="note-title";
+   title.textContent=n.title;
+   card.appendChild(title);
+  }
+
+  const content=document.createElement("div");
+  content.className="note-text";
+  content.textContent=n.text||"";
+  card.appendChild(content);
+
+  card.addEventListener("click",e=>{
+   if(e.target===check||e.target.closest("input"))return;
+   check.checked=!check.checked;
+   toggleNote(n.id,check.checked);
   });
+
+  container.appendChild(card);
+ });
 }
 
-function editNote(id, text, date, category) {
-  editId = id;
-  document.getElementById("text").value = text;
-  document.getElementById("date").value = date;
-  document.getElementById("category").value = category || "Work";
-  document.getElementById("formTitle").innerText = "✏ Edit Note #" + id;
-  document.getElementById("saveBtn").innerText = "💾 Update Note";
-  document.getElementById("cancelBtn").style.display = "block";
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+/* FIXED SELECT ALL AND SELECTION LOGIC */
+
+function toggleNote(id,checked){
+ if(checked)selectedIds.add(id);
+ else selectedIds.delete(id);
+
+ // Refresh card highlight and selection controls.
+ updateSelectionDisplay(getFilteredNotes());
 }
 
-function resetForm() {
-  editId = null;
-  document.getElementById("text").value = "";
-  document.getElementById("date").valueAsDate = new Date();
-  document.getElementById("formTitle").innerText = "Create New Note";
-  document.getElementById("saveBtn").innerText = "➕ Save Note";
-  document.getElementById("cancelBtn").style.display = "none";
+/*
+ Select All applies only to the currently visible/filtered notes.
+ Notes hidden by filters retain their previous selection.
+*/
+function toggleSelectAll(checked){
+ const visible=getFilteredNotes();
+
+ visible.forEach(n=>{
+  if(checked)selectedIds.add(n.id);
+  else selectedIds.delete(n.id);
+ });
+
+ // Re-render so every visible checkbox reflects the new selection.
+ const serialMap=new Map(
+  [...notesCache].sort((a,b)=>a.id-b.id).map((n,i)=>[n.id,i+1])
+ );
+ const sorted=[...visible].sort((a,b)=>
+  (b.date||"").localeCompare(a.date||"")||
+  ((b.id||0)-(a.id||0))
+ );
+
+ displayNotes(sorted,serialMap);
+ updateSelectionDisplay(visible);
 }
 
-function deleteNote(id) {
-  if (!confirm("Are you sure you want to delete this note?")) return;
-  const tx = db.transaction("notes", "readwrite");
-  tx.objectStore("notes").delete(id);
-  tx.oncomplete = loadNotes;
+function updateSelectionDisplay(visible=getFilteredNotes()){
+ const visibleIds=visible.map(n=>n.id);
+ const selectedVisible=visibleIds.filter(id=>selectedIds.has(id)).length;
+
+ // Synchronise every visible checkbox and card highlight.
+ document.querySelectorAll(".note-item").forEach(card=>{
+  const check=card.querySelector(".note-check");
+  if(!check)return;
+  card.classList.toggle("selected",check.checked);
+ });
+
+ const selectAll=document.getElementById("selectAll");
+
+ // Correct checked, unchecked and partial states.
+ selectAll.checked=visible.length>0&&selectedVisible===visible.length;
+ selectAll.indeterminate=selectedVisible>0&&selectedVisible<visible.length;
+
+ document.getElementById("editSelectedBtn").disabled=selectedIds.size!==1;
+ document.getElementById("deleteSelectedBtn").disabled=selectedIds.size===0;
 }
 
-function searchByDate() {
-  const date = document.getElementById("searchDate").value;
-  if (!date) return alert("Please select a date to search.");
-
-  const tx = db.transaction("notes", "readonly");
-  const index = tx.objectStore("notes").index("date");
-
-  const result = [];
-  index.openCursor(IDBKeyRange.only(date)).onsuccess = e => {
-    const cursor = e.target.result;
-    if (cursor) {
-      result.push(cursor.value);
-      cursor.continue();
-    } else {
-      display(result);
-    }
-  };
+function clearSelection(){
+ selectedIds.clear();
+ loadNotes();
 }
 
-function filterByCategory() {
-  const category = document.getElementById("searchCategory").value;
-  if (!category) return loadNotes();
+/* EDIT SELECTED */
 
-  const tx = db.transaction("notes", "readonly");
-  const index = tx.objectStore("notes").index("category");
+function editSelected(){
+ if(selectedIds.size===0)return alert("Please select one note to edit.");
+ if(selectedIds.size>1)return alert("For editing, please select only ONE note.");
 
-  const result = [];
-  index.openCursor(IDBKeyRange.only(category)).onsuccess = e => {
-    const cursor = e.target.result;
-    if (cursor) {
-      result.push(cursor.value);
-      cursor.continue();
-    } else {
-      display(result);
-    }
-  };
+ const id=[...selectedIds][0];
+ const note=notesCache.find(n=>n.id===id);
+ if(!note)return;
+
+ document.getElementById("editId").value=note.id;
+ document.getElementById("noteDate").value=note.date;
+ document.getElementById("noteCategory").value=note.category||"Personal";
+ document.getElementById("noteTitle").value=note.title||"";
+ document.getElementById("noteText").value=note.text||"";
+ document.getElementById("formTitle").textContent="✏ Edit Note #"+id;
+ showTab("quick");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// Customisation Handlers
-function setTheme(primary, hover) {
-  document.documentElement.style.setProperty('--primary', primary);
-  document.documentElement.style.setProperty('--primary-hover', hover);
-  localStorage.setItem('themePrimary', primary);
-  localStorage.setItem('themeHover', hover);
+/* DELETE SELECTED */
+
+async function deleteSelected(){
+ const ids=[...selectedIds];
+ if(!ids.length)return alert("Please select at least one note.");
+ if(!confirm("Delete "+ids.length+" selected notes permanently?"))return;
+
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("notes","readwrite");
+   const store=tx.objectStore("notes");
+   ids.forEach(id=>store.delete(id));
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error||new Error("Delete aborted"));
+  });
+  selectedIds.clear();
+  await loadNotes();
+  refreshStats();
+  alert(ids.length+" notes deleted successfully.");
+ }catch(err){alert("Delete failed: "+err.message);}
 }
 
-function setFont(fontFamily) {
-  document.documentElement.style.setProperty('--font-family', fontFamily);
-  localStorage.setItem('fontFamily', fontFamily);
-  document.getElementById('fontSelect').value = fontFamily;
+function resetForm(){
+ document.getElementById("editId").value="";
+ document.getElementById("noteDate").value=today();
+ document.getElementById("noteCategory").value="Work";
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteText").value="";
+ document.getElementById("formTitle").textContent="✍ Create New Note";
 }
 
-function loadPreferences() {
-  const savedPrimary = localStorage.getItem('themePrimary');
-  const savedHover = localStorage.getItem('themeHover');
-  const savedFont = localStorage.getItem('fontFamily');
+/* THEMES */
 
-  if (savedPrimary && savedHover) {
-    setTheme(savedPrimary, savedHover);
-  }
-  if (savedFont) {
-    setFont(savedFont);
-  }
+const themes=[
+ {id:"forest",name:"🌲 Forest",bg:"#edf5ef",card:"#fff",text:"#20372a",muted:"#718477",border:"#d9e7dc",primary:"#176b45",hover:"#105437",soft:"#e5f2e9"},
+ {id:"ocean",name:"🌊 Ocean",bg:"#eaf5fa",card:"#fff",text:"#173849",muted:"#6d8795",border:"#cfe3ed",primary:"#087eaa",hover:"#056486",soft:"#d9f0fa"},
+ {id:"sunset",name:"🌅 Sunset",bg:"#fff2e9",card:"#fff",text:"#573727",muted:"#977768",border:"#f0d9ca",primary:"#e87939",hover:"#c75c23",soft:"#ffe4d3"},
+ {id:"meadow",name:"🌻 Meadow",bg:"#f5f7e8",card:"#fff",text:"#3e4a26",muted:"#849064",border:"#e1e8c8",primary:"#789b35",hover:"#5e7c27",soft:"#edf3d9"},
+ {id:"lavender",name:"💜 Lavender",bg:"#f4effb",card:"#fff",text:"#3e3157",muted:"#887c9f",border:"#e2d7f2",primary:"#8662b5",hover:"#694a96",soft:"#eee5fa"},
+ {id:"mountain",name:"🏔 Mountain",bg:"#edf1f6",card:"#fff",text:"#27384e",muted:"#7c8da0",border:"#d7e0eb",primary:"#52749c",hover:"#395b83",soft:"#e0eaf5"},
+ {id:"sakura",name:"🌸 Sakura",bg:"#fff0f4",card:"#fff",text:"#593440",muted:"#9b7883",border:"#f1d8e0",primary:"#d65b83",hover:"#b83c66",soft:"#fde1eb"},
+ {id:"autumn",name:"🍂 Autumn",bg:"#f8f0e6",card:"#fff",text:"#503b28",muted:"#927e67",border:"#e9dcc9",primary:"#a96930",hover:"#875124",soft:"#f4e5d1"},
+ {id:"tropical",name:"🌴 Tropical",bg:"#eaf7f0",card:"#fff",text:"#214639",muted:"#718c7d",border:"#d1e9dc",primary:"#0d9975",hover:"#087557",soft:"#d8f1e5"},
+ {id:"night",name:"🌌 Night Sky",bg:"#111b30",card:"#1d2b43",text:"#edf3ff",muted:"#a3b3ce",border:"#354662",primary:"#7c9cf5",hover:"#597cdb",soft:"#293c5c"}
+];
+
+function renderThemes(){
+ const grid=document.getElementById("themeGrid");
+ grid.replaceChildren();
+ const current=localStorage.getItem("notesTheme")||"forest";
+ themes.forEach(t=>{
+  const box=document.createElement("div");
+  box.className="theme-option"+(current===t.id?" selected":"");
+  box.onclick=()=>applyTheme(t.id);
+  const preview=document.createElement("div");
+  preview.className="theme-preview";
+  preview.style.background=t.primary;
+  const name=document.createElement("div");
+  name.className="theme-name";
+  name.textContent=t.name+(current===t.id?" ✓":"");
+  box.append(preview,name);
+  grid.appendChild(box);
+ });
+}
+function applyTheme(id){
+ const t=themes.find(x=>x.id===id);
+ if(!t)return;
+ const root=document.documentElement;
+ ["bg","card","text","muted","border","primary","hover","soft"].forEach(k=>root.style.setProperty("--"+k,t[k]));
+ document.querySelector('meta[name="theme-color"]').content=t.primary;
+ localStorage.setItem("notesTheme",id);
+ renderThemes();
+}
+renderThemes();
+
+/* FONTS */
+
+const fonts=[
+ {name:"Modern Sans",value:"system-ui,sans-serif"},
+ {name:"Arial",value:"Arial,sans-serif"},
+ {name:"Roboto",value:"Roboto,Arial,sans-serif"},
+ {name:"Georgia Serif",value:"Georgia,serif"},
+ {name:"Times New Roman",value:"'Times New Roman',serif"},
+ {name:"Courier New",value:"'Courier New',monospace"},
+ {name:"Trebuchet",value:"'Trebuchet MS',sans-serif"},
+ {name:"Verdana",value:"Verdana,sans-serif"},
+ {name:"Tahoma",value:"Tahoma,sans-serif"},
+ {name:"Palatino",value:"'Palatino Linotype',serif"}
+];
+
+function renderFonts(){
+ const list=document.getElementById("fontList");
+ list.replaceChildren();
+ const current=localStorage.getItem("notesFont")||fonts[0].value;
+ fonts.forEach(f=>{
+  const item=document.createElement("div");
+  item.className="font-option"+(current===f.value?" selected":"");
+  item.style.fontFamily=f.value;
+  item.textContent=f.name+" — Daily Notes Sample";
+  item.onclick=()=>applyFont(f.value);
+  list.appendChild(item);
+ });
+}
+function applyFont(value){
+ document.documentElement.style.setProperty("--font",value);
+ localStorage.setItem("notesFont",value);
+ renderFonts();
+}
+function changeFontSize(value){
+ document.documentElement.style.setProperty("--font-size",value+"px");
+ document.getElementById("sizeLabel").textContent=value+"px";
+ localStorage.setItem("notesFontSize",value);
+}
+renderFonts();
+function loadPreferences(){
+ applyTheme(localStorage.getItem("notesTheme")||"forest");
+ applyFont(localStorage.getItem("notesFont")||fonts[0].value);
+ const size=localStorage.getItem("notesFontSize")||"14";
+ document.getElementById("fontSize").value=size;
+ changeFontSize(size);
 }
 
-function escapeHtml(str) {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* EXPORT */
+
+async function exportNotes(){
+ try{
+  const all=await getAllNotes();
+  const backup={format:"SMART_DAILY_NOTES_V1",exportedAt:new Date().toISOString(),totalNotes:all.length,notes:all};
+  const content="SMART DAILY NOTES PRO - TEXT BACKUP\n====================================\n\nFormat: SMART_DAILY_NOTES_V1\nGenerated: "+backup.exportedAt+"\nTotal Notes: "+all.length+"\n\n----- DATA START -----\n"+JSON.stringify(backup,null,2)+"\n----- DATA END -----\n";
+  const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="Daily_Notes_"+today()+".txt";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  alert("Exported "+all.length+" notes successfully.");
+ }catch(err){alert("Export failed: "+err.message);}
 }
 
-function escapeQuotes(str) {
-  return str.replace(/`/g, "\\`").replace(/'/g, "\\'");
+/* IMPORT */
+
+async function importNotes(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file)return alert("Please select a backup file.");
+ try{
+  const content=await file.text();
+  const marker=content.indexOf("----- DATA START -----");
+  const start=marker>=0?content.indexOf("{",marker):0;
+  if(start<0)throw new Error("Backup data not found.");
+  const end=content.lastIndexOf("}");
+  if(end<start)throw new Error("Backup data incomplete.");
+  const data=JSON.parse(content.substring(start,end+1));
+  let imported=data.notes||data;
+  if(!Array.isArray(imported))throw new Error("Invalid backup format.");
+  imported=imported.filter(n=>n&&typeof n==="object"&&typeof n.text==="string"&&typeof n.date==="string");
+  if(!imported.length)throw new Error("No valid notes found.");
+
+  const mode=document.getElementById("importMode").value;
+  const msg=mode==="replace"?"This will DELETE all existing notes and replace them with "+imported.length+" imported notes.":"This will add "+imported.length+" notes to your existing notes.";
+  if(!confirm(msg+"\nContinue?"))return;
+
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("notes","readwrite");
+   const store=tx.objectStore("notes");
+   if(mode==="replace")store.clear();
+   imported.forEach(n=>store.add({
+    date:n.date,
+    category:typeof n.category==="string"?n.category:"Other",
+    title:typeof n.title==="string"?n.title:"",
+    text:n.text,
+    createdAt:n.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+   }));
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error||new Error("Import aborted"));
+  });
+
+  selectedIds.clear();
+  document.getElementById("importFile").value="";
+  clearFilters();
+  alert("Successfully imported "+imported.length+" notes!");
+  await loadNotes();
+  refreshStats();
+  showTab("notes");
+ }catch(err){alert("Import failed: "+err.message);}
 }
+
+/* STORAGE STATS */
+
+async function refreshStats(){
+ if(!db)return;
+ try{
+  const all=await getAllNotes();
+  const categories={};
+  all.forEach(n=>{
+   const cat=n.category||"General";
+   categories[cat]=(categories[cat]||0)+1;
+  });
+  const box=document.getElementById("backupStats");
+  box.replaceChildren();
+  const summary=document.createElement("div");
+  summary.textContent="Total Notes: "+all.length;
+  box.appendChild(summary);
+  Object.entries(categories).forEach(([name,count])=>{
+   const line=document.createElement("div");
+   line.textContent=name+": "+count;
+   box.appendChild(line);
+  });
+  if(!all.length)box.textContent="No saved notes yet.";
+ }catch(err){
+  document.getElementById("backupStats").textContent="Unable to read storage.";
+ }
+}
+
+/* POPUP */
+
+document.getElementById("quickPanel").addEventListener("click",e=>{
+ if(e.target.id==="quickPanel")closeQuick();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeQuick();
+});
 </script>
-
 </body>
 </html>
