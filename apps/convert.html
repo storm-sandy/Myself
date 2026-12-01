@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#138a4b">
+<title>Swayam Converter Hub</title>
+<style>
+:root{--bg:#f3f8f4;--panel:#fff;--ink:#173326;--muted:#668071;--brand:#138a4b;--brand2:#086b38;--line:#dce9df;--soft:#e8f5ec;--shadow:0 8px 26px #17452a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#086b38,#1a9b5b);color:white;padding:20px max(16px,calc((100% - 1050px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.sub{opacity:.85;font-size:12px}.themebtn{border:1px solid #ffffff66;background:#ffffff20;color:white;border-radius:12px;padding:9px 12px;font-weight:700}
+main{max-width:1050px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;scrollbar-width:thin}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:10px 14px;white-space:nowrap;font-weight:700}.tab.active{background:var(--brand);color:white;border-color:var(--brand)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hero h2{margin:0 0 4px;font-size:20px}.muted{color:var(--muted);font-size:13px}.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.tile{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;min-height:112px;color:var(--ink);transition:.15s}.tile:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}.ico{font-size:28px;display:block;margin-bottom:7px}.tile b{font-size:13px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}.result{background:var(--soft);border:1px solid #c9e8d2;border-radius:14px;padding:16px;margin-top:14px}.result small{color:var(--muted);font-weight:700}.result strong{display:block;font-size:25px;overflow-wrap:anywhere;margin-top:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--brand);color:white;font-weight:700;cursor:pointer}.btn.alt{background:var(--soft);color:var(--brand2);border:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.mathgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.mathcard{background:var(--bg);border:1px solid var(--line);padding:13px;border-radius:13px}.mathcard b{display:block;margin-bottom:5px}.mathcard code{font-size:13px;color:var(--brand2);white-space:normal}
+body.dark{--bg:#101a15;--panel:#19271f;--ink:#e4f1e8;--muted:#a0b7a8;--line:#30483a;--soft:#203d2c;--shadow:0 8px 26px #0004}body.dark .result{border-color:#345d43}
+@media(max-width:560px){main{padding:12px}.panel{padding:14px}.fields{grid-template-columns:1fr}.brand{font-size:19px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:12px 5px;min-height:100px}.ico{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🔄 Swayam Converter Hub</div><div class="sub">Everyday units • time zones • geometry • mathematics</div></div><button class="themebtn" id="themeBtn">☾ Theme</button></div></header>
+<main>
+<nav class="tabs" id="tabs"></nav>
+<section id="home" class="panel">
+ <div class="hero"><div><h2>All converters in one place</h2><div class="muted">Choose a category below to open its dedicated converter tab.</div></div><span class="muted" id="count"></span></div>
+ <input id="search" class="search" placeholder="🔎 Search converters (e.g. height, litre, timezone)…">
+ <div class="grid" id="tiles"></div>
+</section>
+<section id="workspace" class="panel hidden">
+ <div class="hero"><div><h2 id="toolTitle"></h2><div class="muted" id="toolDesc"></div></div><button class="btn alt" id="backBtn">← All converters</button></div>
+ <div id="toolControls"></div>
+ <div id="toolOutput"></div>
+</section>
+<section id="mathInfo" class="panel hidden">
+ <h2>📐 Geometry & Mathematics reference</h2><div class="muted">Useful formulas and quick calculations.</div>
+ <div class="mathgrid" style="margin-top:14px">
+ <div class="mathcard"><b>Circle</b><code>Area = πr²</code><br><code>Circumference = 2πr</code></div>
+ <div class="mathcard"><b>Rectangle</b><code>Area = length × width</code><br><code>Perimeter = 2(l + w)</code></div>
+ <div class="mathcard"><b>Triangle</b><code>Area = ½ × base × height</code><br><code>Heron: √[s(s-a)(s-b)(s-c)]</code></div>
+ <div class="mathcard"><b>Cube</b><code>Volume = a³</code><br><code>Surface area = 6a²</code></div>
+ <div class="mathcard"><b>Cuboid</b><code>Volume = l × w × h</code><br><code>Surface area = 2(lw+lh+wh)</code></div>
+ <div class="mathcard"><b>Cylinder</b><code>Volume = πr²h</code><br><code>Curved area = 2πrh</code></div>
+ <div class="mathcard"><b>Sphere</b><code>Volume = ⁴⁄₃πr³</code><br><code>Surface area = 4πr²</code></div>
+ <div class="mathcard"><b>Cone</b><code>Volume = ⅓πr²h</code><br><code>Slant height = √(r²+h²)</code></div>
+ <div class="mathcard"><b>Density</b><code>Density = mass ÷ volume</code></div>
+ <div class="mathcard"><b>Speed</b><code>Speed = distance ÷ time</code></div>
+ <div class="mathcard"><b>Percentage</b><code>(part ÷ whole) × 100</code></div>
+ <div class="mathcard"><b>Simple interest</b><code>SI = (P × R × T) ÷ 100</code></div>
+ </div>
+ <h3>Quick geometry calculator</h3>
+ <div class="fields">
+  <div class="field"><label>Shape</label><select id="shape"><option value="circle">Circle (radius)</option><option value="rectangle">Rectangle (length, width)</option><option value="triangle">Triangle (base, height)</option><option value="cube">Cube (side)</option><option value="cuboid">Cuboid (length, width, height)</option><option value="cylinder">Cylinder (radius, height)</option><option value="sphere">Sphere (radius)</option><option value="cone">Cone (radius, height)</option></select></div>
+  <div class="field"><label>Dimension 1</label><input id="d1" type="number" value="5" step="any"></div>
+  <div class="field"><label>Dimension 2</label><input id="d2" type="number" value="4" step="any"></div>
+  <div class="field"><label>Dimension 3 (if needed)</label><input id="d3" type="number" value="3" step="any"></div>
+ </div><div class="result"><small>Calculated result</small><strong id="geoResult">Area: 78.54</strong></div>
+</section>
+<footer class="note" style="text-align:center;padding:8px">Offline-ready • Conversions run on your device • Time-zone offsets use your browser's built-in time-zone database</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const categories=[
+{id:'time',name:'World Time',icon:'🌍',desc:'Compare local times across countries and cities'},
+{id:'length',name:'Length & Height',icon:'📏',desc:'Metric, imperial, height and distance'},
+{id:'area',name:'Area',icon:'🗺️',desc:'Square units, acres and hectares'},
+{id:'volume',name:'Liquid & Volume',icon:'🧪',desc:'Litres, millilitres, gallons and cubic units'},
+{id:'mass',name:'Weight & Mass',icon:'⚖️',desc:'Grams, kilograms, pounds and tonnes'},
+{id:'temp',name:'Temperature',icon:'🌡️',desc:'Celsius, Fahrenheit and Kelvin'},
+{id:'density',name:'Density',icon:'🧱',desc:'Mass per unit volume'},
+{id:'speed',name:'Speed',icon:'🚀',desc:'km/h, mph, m/s and knots'},
+{id:'pressure',name:'Pressure',icon:'💨',desc:'Pascal, bar, atmosphere and psi'},
+{id:'energy',name:'Energy',icon:'⚡',desc:'Joule, calorie and kilowatt-hour'},
+{id:'power',name:'Power',icon:'🔌',desc:'Watt, kilowatt and horsepower'},
+{id:'data',name:'Digital Storage',icon:'💾',desc:'Bit, byte, KB, MB, GB and TB'},
+{id:'angle',name:'Angle',icon:'📐',desc:'Degrees, radians and turns'},
+{id:'scale',name:'Scale & Ratio',icon:'🔍',desc:'Map scale, ratio and magnification'},
+{id:'math',name:'Math Tools',icon:'➗',desc:'Percentage, fraction, average and more'},
+{id:'geometry',name:'Geometry',icon:'📐',desc:'Shape formulas and geometry calculator'}
+];
+const units={
+length:{m:1,km:1000,cm:.01,mm:.001,µm:1e-6,inch:.0254,ft:.3048,yd:.9144,mile:1609.344,nautical_mile:1852},
+area:{'m²':1,'km²':1e6,'cm²':.0001,'mm²':1e-6,hectare:10000,acre:4046.8564224,'ft²':.09290304,'yd²':.83612736,'mile²':2589988.11},
+volume:{L:1,mL:.001,'m³':1000,'cm³':.001,'US gallon':3.785411784,'UK gallon':4.54609,'US quart':.946352946,'US cup':.2365882365,'US fl oz':.0295735296,'tablespoon':.0147867648,'teaspoon':.0049289216},
+mass:{kg:1,g:.001,mg:1e-6,tonne:1000,lb:.45359237,oz:.028349523125,stone:6.35029318},
+speed:{'m/s':1,'km/h':1/3.6,mph:.44704,knot:.514444, 'ft/s':.3048},
+pressure:{Pa:1,kPa:1000,MPa:1e6,bar:100000,mbar:100,atm:101325,psi:6894.757293,mmHg:133.322368},
+energy:{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3600000,BTU:1055.056},
+power:{W:1,kW:1000,MW:1e6,hp:745.699872,'metric hp':735.49875},
+data:{bit:1,byte:8,KB:8000,KiB:8192,MB:8e6,MiB:8388608,GB:8e9,GiB:8589934592,TB:8e12,TiB:8796093022208},
+angle:{degree:Math.PI/180,radian:1,gradian:Math.PI/200,turn:2*Math.PI}
+};
+const timezones=[
+['India · Mumbai','Asia/Kolkata'],['United Kingdom · London','Europe/London'],['USA · New York','America/New_York'],['USA · Los Angeles','America/Los_Angeles'],['USA · Chicago','America/Chicago'],['Canada · Toronto','America/Toronto'],['UAE · Dubai','Asia/Dubai'],['Singapore','Asia/Singapore'],['Japan · Tokyo','Asia/Tokyo'],['China · Beijing','Asia/Shanghai'],['Australia · Sydney','Australia/Sydney'],['New Zealand · Auckland','Pacific/Auckland'],['Germany · Berlin','Europe/Berlin'],['France · Paris','Europe/Paris'],['South Africa · Johannesburg','Africa/Johannesburg'],['Brazil · São Paulo','America/Sao_Paulo'],['Thailand · Bangkok','Asia/Bangkok'],['Nepal · Kathmandu','Asia/Kathmandu'],['Pakistan · Karachi','Asia/Karachi'],['Sri Lanka · Colombo','Asia/Colombo']
+];
+let active='home', dark=localStorage.getItem('swayam-converter-dark')==='1';
+if(dark)document.body.classList.add('dark');
+$('themeBtn').onclick=()=>{dark=!dark;document.body.classList.toggle('dark',dark);localStorage.setItem('swayam-converter-dark',dark?'1':'0')};
+function nav(){ $('tabs').innerHTML=[['home','⌂ Home'],...categories.map(c=>[c.id,c.icon+' '+c.name])].map(([id,n])=>`<button class="tab ${active===id?'active':''}" data-tab="${id}">${n}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));}
+function openTab(id){active=id;nav();$('home').classList.toggle('hidden',id!=='home');$('workspace').classList.toggle('hidden',!categories.some(c=>c.id===id));$('mathInfo').classList.toggle('hidden',id!=='geometry'&&id!=='math');if(id==='home')return;if(id==='geometry'||id==='math'){ $('workspace').classList.add('hidden');return;}renderTool(id);}
+function renderTiles(filter=''){let list=categories.filter(c=>(c.name+' '+c.desc).toLowerCase().includes(filter.toLowerCase()));$('tiles').innerHTML=list.map(c=>`<button class="tile" data-open="${c.id}"><span class="ico">${c.icon}</span><b>${c.name}</b><small>${c.desc}</small></button>`).join('');$('count').textContent=list.length+' categories';$('tiles').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openTab(b.dataset.open));}
+$('search').oninput=e=>renderTiles(e.target.value);$('backBtn').onclick=()=>openTab('home');
+function field(label,id,value='1',type='number'){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${value}" ${type==='number'?'step="any"':''}></div>`}
+function select(label,id,opts){return `<div class="field"><label>${label}</label><select id="${id}">${opts.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></div>`}
+function setResult(text,sub='Converted value'){ $('toolOutput').innerHTML=`<div class="result"><small>${sub}</small><strong id="outVal">${text}</strong></div><div class="actions"><button class="btn" id="copyBtn">Copy result</button><button class="btn alt" id="swapBtn">⇄ Swap units</button></div>`;$('copyBtn').onclick=()=>navigator.clipboard?.writeText($('outVal').textContent);$('swapBtn').onclick=()=>{let a=$('fromUnit'),b=$('toUnit');if(a&&b){let t=a.value;a.value=b.value;b.value=t;convert();}}}
+function renderTool(id){let c=categories.find(x=>x.id===id);$('toolTitle').textContent=c.icon+' '+c.name;$('toolDesc').textContent=c.desc;$('toolControls').innerHTML='';$('toolOutput').innerHTML='';
+if(id==='time'){ $('toolControls').innerHTML=`<div class="fields">${field('Date','dateInput',new Date().toISOString().slice(0,10),'date')}${field('Time','timeInput',new Date().toTimeString().slice(0,5),'time')}${select('From country / city','fromZone',timezones.map(x=>x[0]))}${select('To country / city','toZone',timezones.map(x=>x[0]))}</div><div class="note">Uses daylight-saving rules for the selected city. Select a date to compare future or past times.</div><div class="actions"><button class="btn" id="calc">Convert time</button></div>`;fillZoneValues();$('fromZone').value='India · Mumbai';$('toZone').value='United Kingdom · London';$('calc').onclick=convertTime;convertTime();return;}
+if(id==='density'){ $('toolControls').innerHTML=`<div class="fields">${field('Mass','massVal',1000)}${select('Mass unit','massUnit',['kg','g','lb'])}${field('Volume','volVal',1)}${select('Volume unit','volUnit',['m³','L','mL','cm³'])}${select('Output density unit','densityUnit',['kg/m³','g/cm³','g/mL','lb/ft³'])}</div><div class="actions"><button class="btn" id="calc">Calculate density</button></div>`;$('calc').onclick=convertDensity;convertDensity();return;}
+if(id==='scale'){ $('toolControls').innerHTML=`<div class="fields">${field('Real-world distance','realVal',1000)}${select('Real distance unit','realUnit',['mm','cm','m','km','inch','ft'])}${field('Drawing / map distance','mapVal',2)}${select('Drawing distance unit','mapUnit',['mm','cm','m','inch','ft'])}</div><div class="actions"><button class="btn" id="calc">Calculate scale ratio</button></div>`;$('calc').onclick=convertScale;convertScale();return;}
+let u=units[id];if(!u)return;let names=Object.keys(u);$('toolControls').innerHTML=`<div class="fields">${field('Enter value','amount',1)}${select('From unit','fromUnit',names)}${select('To unit','toUnit',names)}</div><div class="actions"><button class="btn" id="calc">Convert</button><button class="btn alt" id="reset">Reset</button></div>`;$('fromUnit').value=names[0];$('toUnit').value=names[1]||names[0];$('calc').onclick=convert;$('reset').onclick=()=>{$('amount').value=1;convert()};convert();}
+function convert(){let id=active,v=Number($('amount').value),a=$('fromUnit').value,b=$('toUnit').value;if(!Number.isFinite(v)){setResult('Enter a valid number');return;}let r=v*units[id][a]/units[id][b];setResult(`${fmt(r)} ${b}`,`${fmt(v)} ${a} =`);}
+function fmt(n){return Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})}
+function fillZoneValues(){for(let id of ['fromZone','toZone'])$(id).innerHTML=timezones.map(z=>`<option value="${z[1]}">${z[0]}</option>`).join('');}
+function zonedParts(date,tz){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);let o={};parts.forEach(p=>o[p.type]=p.value);return o;}
+function convertTime(){let d=$('dateInput').value,t=$('timeInput').value;if(!d||!t)return;let [y,m,day]=d.split('-').map(Number),[h,min]=t.split(':').map(Number),from=$('fromZone').value,to=$('toZone').value;let guess=new Date(Date.UTC(y,m-1,day,h,min));let p=zonedParts(guess,from);let delta=Date.UTC(y,m-1,day,h,min)-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);let instant=new Date(guess.getTime()+delta);let out=zonedParts(instant,to);let formatted=`${out.year}-${out.month}-${out.day} ${out.hour}:${out.minute}`;let label=$('toZone').selectedOptions[0].textContent;setResult(`${formatted} (${label})`,`Equivalent local time · ${$('fromZone').selectedOptions[0].textContent}`);}
+function convertDensity(){let m=Number($('massVal').value),v=Number($('volVal').value),mu=$('massUnit').value,vu=$('volUnit').value,du=$('densityUnit').value;if(!(v>0)){setResult('Volume must be greater than zero');return;}let kg=m*(mu==='kg'?1:mu==='g'?.001:.45359237),m3=v*(vu==='m³'?1:vu==='L'?.001:vu==='mL'?1e-6:1e-6);let rho=kg/m3,fac={'kg/m³':1,'g/cm³':.001,'g/mL':.001,'lb/ft³':.06242796};let out=rho*fac[du];setResult(`${fmt(out)} ${du}`,`Density = mass ÷ volume · ${fmt(rho)} kg/m³`);}
+function toMeters(v,u){return v*({mm:.001,cm:.01,m:1,km:1000,inch:.0254,ft:.3048}[u]);}
+function convertScale(){let real=Number($('realVal').value),map=Number($('mapVal').value);if(!(real>0&&map>0)){setResult('Both distances must be greater than zero');return;}let r=toMeters(real,$('realUnit').value),m=toMeters(map,$('mapUnit').value),ratio=r/m;setResult(`1 : ${fmt(ratio)}`,`Scale ratio (drawing : real world) · ${fmt(m/r*100)}%`);}
+function geo(){let s=$('shape').value,a=+$('d1').value,b=+$('d2').value,c=+$('d3').value,pi=Math.PI,res='';switch(s){case'circle':res=`Area: ${fmt(pi*a*a)} · Circumference: ${fmt(2*pi*a)}`;break;case'rectangle':res=`Area: ${fmt(a*b)} · Perimeter: ${fmt(2*(a+b))}`;break;case'triangle':res=`Area: ${fmt(.5*a*b)}`;break;case'cube':res=`Volume: ${fmt(a**3)} · Surface area: ${fmt(6*a*a)}`;break;case'cuboid':res=`Volume: ${fmt(a*b*c)} · Surface area: ${fmt(2*(a*b+a*c+b*c))}`;break;case'cylinder':res=`Volume: ${fmt(pi*a*a*b)} · Curved area: ${fmt(2*pi*a*b)}`;break;case'sphere':res=`Volume: ${fmt(4/3*pi*a**3)} · Surface area: ${fmt(4*pi*a*a)}`;break;case'cone':res=`Volume: ${fmt(pi*a*a*b/3)} · Slant height: ${fmt(Math.sqrt(a*a+b*b))}`;break;} $('geoResult').textContent=res;}
+$('shape').onchange=geo;['d1','d2','d3'].forEach(id=>$(id).oninput=geo);geo();
+renderTiles();nav();
+</script>
+</body></html>
