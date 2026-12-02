@@ -5,22 +5,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#137c4d">
-<title>Daily Tasks Pro 3.1</title>
+<title>Daily Tasks Pro 3.5</title>
+
 <style>
 :root{
 --bg:#f0f5f1;--card:#fff;--text:#20352a;--muted:#687a6d;
---primary:#137c4d;--soft:#e2f2e7;--border:#d9e5dc;
---danger:#d44848
+--primary:#137c4d;--soft:#e2f2e7;--border:#d9e5dc;--danger:#d44848
 }
 [data-theme=ocean]{--bg:#edf5fa;--card:#fff;--text:#1d384a;--primary:#087fae;--soft:#e0f2fa;--border:#d6e6ee}
 [data-theme=sunset]{--bg:#fff4ed;--card:#fff;--text:#52382c;--primary:#d66b3f;--soft:#ffebdf;--border:#f0ded2}
 [data-theme=lavender]{--bg:#f4f0fa;--card:#fff;--text:#40334e;--primary:#8661b5;--soft:#eee6f8;--border:#e3d9ee}
 [data-theme=dark]{--bg:#141d18;--card:#202c25;--text:#edf5ef;--muted:#a8b8ac;--primary:#4dc18a;--soft:#294738;--border:#35483c}
 [data-theme=rose]{--bg:#fff2f5;--card:#fff;--text:#51313c;--primary:#c95178;--soft:#f9e5ec;--border:#efdbe2}
+
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:700 13px Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+
 .app{max-width:1050px;margin:auto;padding:10px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
 .brand{font-size:19px;font-weight:900;color:var(--primary)}
@@ -29,47 +31,55 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;mar
 .avatar{width:37px;height:37px;border-radius:50%;object-fit:cover;background:var(--soft);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .profile-name{font-size:12px;font-weight:900;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .date-head{font-size:10px;color:var(--muted);text-align:right;margin-top:3px}
+
 .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px;min-width:0}
 .stat small{display:block;color:var(--muted);font-size:10px;font-weight:800}
 .stat strong{display:block;font-size:20px;font-weight:900;margin-top:2px}
 .progress{height:5px;background:var(--border);border-radius:20px;overflow:hidden;margin-top:6px}
-.progress div{height:100%;background:var(--primary)}
+.progress div{height:100%;background:var(--primary);width:0}
+
 .tabs{display:flex;gap:4px;overflow-x:auto;background:var(--card);border:1px solid var(--border);padding:4px;border-radius:9px;margin-bottom:8px}
 .tabs button{flex:1;min-width:65px;border:0;background:transparent;color:var(--muted);padding:9px 4px;border-radius:6px;font-size:11px;font-weight:900;white-space:nowrap}
 .tabs button.active{background:var(--soft);color:var(--primary)}
-.panel{display:none}.panel.active{display:block}
+
+.panel{display:none}
+.panel.active{display:block}
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:9px}
 h3{font-size:14px;font-weight:900;margin:0}
 .muted{font-size:10px;color:var(--muted);font-weight:700}
+
 .filters{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
 .btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 9px;border-radius:6px;font-size:11px;font-weight:900}
 .btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
 .btn.selected{background:var(--soft);color:var(--primary);border-color:var(--primary)}
 .btn.danger{color:var(--danger)}
 .pill{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:4px 7px;font-size:10px;font-weight:900;white-space:nowrap}
-.task{display:flex;align-items:center;gap:8px;padding:9px 1px;border-bottom:1px solid var(--border)}
+
+.task{display:flex;align-items:center;gap:8px;padding:10px 1px;border-bottom:1px solid var(--border)}
 .task:last-child{border-bottom:0}
-.task>input[type=checkbox]{width:19px;height:19px;accent-color:var(--primary);flex-shrink:0}
 .task-info{flex:1;min-width:0}
 .task-name{font-size:13px;font-weight:900;overflow-wrap:anywhere}
-.task.done .task-name{text-decoration:line-through;color:var(--muted)}
 .task-meta{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.5}
+.task-notes{font-size:11px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:5px;overflow-wrap:anywhere;white-space:pre-wrap}
 .task-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.task-status{max-width:125px;padding:5px 4px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:10px;font-weight:900}
+.task-status{width:auto;max-width:155px;min-width:125px;padding:7px 5px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:10px;font-weight:900}
 .iconbtn{border:0;border-radius:5px;padding:5px 7px;background:var(--soft);color:var(--primary);font-weight:900}
 .empty{text-align:center;padding:22px 8px;color:var(--muted);font-weight:800}
 .empty b{display:block;font-size:25px;margin-bottom:5px}
+
 label{display:block;font-size:11px;font-weight:900;margin:9px 0 4px}
 input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);outline:none;font-size:12px;font-weight:700}
 input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .full{grid-column:1/-1}
 .days{display:flex;flex-wrap:wrap;gap:5px}
 .day{display:flex;align-items:center;gap:4px;padding:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:10px}
 .day input{accent-color:var(--primary)}
 .formactions{display:flex;gap:6px;margin-top:12px}
+
 .heatmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .heatcell{aspect-ratio:1;min-width:0;border-radius:5px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--muted);cursor:pointer;font-weight:900}
 .heatcell small{font-size:9px;margin-top:1px}
@@ -86,8 +96,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary)}
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;color:var(--muted);font-size:9px;margin-bottom:4px}
 .legend{display:flex;justify-content:flex-end;gap:4px;align-items:center;margin-top:8px;font-size:9px;color:var(--muted)}
 .legend i{width:10px;height:10px;border-radius:3px;background:var(--bg)}
-.legend i:nth-of-type(2){background:#d7eddd}.legend i:nth-of-type(3){background:#a8dbb6}.legend i:nth-of-type(4){background:#65bb80}.legend i:nth-of-type(5){background:#137c4d}
+.legend i:nth-of-type(2){background:#d7eddd}
+.legend i:nth-of-type(3){background:#a8dbb6}
+.legend i:nth-of-type(4){background:#65bb80}
+.legend i:nth-of-type(5){background:#137c4d}
+
 .historyrow{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:9px 1px;border-bottom:1px solid var(--border)}
+.historyrow:last-child{border-bottom:0}
 .themegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .themeoption{padding:10px 5px;text-align:center;border:2px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);font-size:11px;font-weight:900}
 .themeoption.selected{border-color:var(--primary);background:var(--soft)}
@@ -96,16 +111,67 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary)}
 .avatar-choice.selected{border-color:var(--primary)}
 .smallnote{font-size:10px;line-height:1.6;color:var(--muted);margin-top:7px}
 footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
-@media(min-width:700px){.app{padding:17px}.card{padding:14px}.summary{gap:10px}.stat{padding:10px}.task{padding:11px 3px}.heatmap{gap:6px}}
-@media(max-width:430px){.app{padding:7px}.summary{gap:4px}.stat{padding:7px 5px}.stat strong{font-size:18px}.stat small{font-size:9px}.brand{font-size:17px}.tabs button{font-size:10px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.themegrid{grid-template-columns:repeat(2,1fr)}.task-status{max-width:112px;font-size:9px}}
+
+.fab{position:fixed;right:max(18px,calc((100vw - 1050px)/2 + 20px));bottom:22px;width:56px;height:56px;border:0;border-radius:50%;background:var(--primary);color:#fff;font-size:30px;font-weight:400;box-shadow:0 4px 14px #0003;z-index:1000;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.94)}
+
+.all-task{border-bottom:1px solid var(--border);padding:8px 0}
+.all-task:last-child{border-bottom:0}
+.all-task-top{display:flex;align-items:flex-start;gap:8px}
+.all-task-info{flex:1;min-width:0}
+.all-task-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+.all-task-controls select{max-width:190px}
+.state-active{color:var(--primary)}
+.state-paused{color:#b7791f}
+.state-archived{color:var(--muted)}
+
+.status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+.status-mini{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px;min-width:0;text-align:center}
+.status-mini small{display:block;font-size:9px;color:var(--muted)}
+.status-mini strong{font-size:17px}
+
+.range-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bulkbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;margin:8px 0;border:1px solid var(--border);border-radius:7px;background:var(--bg)}
+.bulkbar label{display:flex;align-items:center;gap:5px;margin:0}
+.select-check{width:18px;height:18px;flex-shrink:0;accent-color:var(--primary)}
+.date-group{background:var(--bg);border-radius:7px;padding:7px 9px;margin:10px 0 4px;font-weight:900;color:var(--primary);font-size:11px}
+
+@media(min-width:700px){
+ .app{padding:17px}
+ .card{padding:14px}
+ .summary{gap:10px}
+ .stat{padding:10px}
+ .task{padding:11px 3px}
+ .heatmap{gap:6px}
+}
+@media(max-width:430px){
+ .app{padding:7px}
+ .summary{gap:4px}
+ .stat{padding:7px 5px}
+ .stat strong{font-size:18px}
+ .stat small{font-size:9px}
+ .brand{font-size:17px}
+ .tabs button{font-size:10px}
+ .grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .themegrid{grid-template-columns:repeat(2,1fr)}
+ .task-status{max-width:145px;min-width:115px;font-size:9px}
+ .fab{right:17px;bottom:18px;width:53px;height:53px}
+ .status-mini{padding:6px 3px}
+ .status-mini small{font-size:8px}
+ .status-mini strong{font-size:15px}
+ .range-row{gap:5px}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
  <div>
   <div class="brand">✓ Daily Tasks Pro</div>
-  <div class="subtitle">Smart recurring routine manager · 3.1</div>
+  <div class="subtitle">Smart recurring routine manager · 3.5</div>
  </div>
  <div class="profile">
   <img id="topAvatar" class="avatar" alt="Avatar" hidden>
@@ -117,35 +183,112 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
  </div>
 </header>
 
-<div class="summary">
- <div class="stat"><small>Today's Tasks</small><strong id="sTotal">0</strong></div>
- <div class="stat"><small>Pending</small><strong id="sPending">0</strong></div>
- <div class="stat"><small>Completed</small><strong id="sDone">0</strong></div>
- <div class="stat"><small>Progress</small><strong id="sPercent">0%</strong><div class="progress"><div id="sBar"></div></div></div>
-</div>
-
 <nav class="tabs">
  <button class="active" data-tab="today">☑ Today</button>
+ <button data-tab="all">▤ All Tasks</button>
  <button data-tab="history">▦ History</button>
  <button data-tab="add">＋ Add Task</button>
  <button data-tab="settings">⚙ Settings</button>
 </nav>
 
+<!-- TODAY TAB -->
 <section id="today" class="panel active">
  <div class="card">
   <div class="head">
-   <div><h3>Today's Checklist</h3><div class="muted" id="todayLabel"></div></div>
+   <div>
+    <h3>Today's Tasks</h3>
+    <div class="muted" id="todayLabel"></div>
+   </div>
    <span class="pill" id="todayBadge">0 / 0</span>
   </div>
+
   <div class="filters">
-   <button class="btn selected" data-filter="pending">Pending</button>
+   <button class="btn selected" data-filter="all">All</button>
+   <button class="btn" data-filter="pending">Pending</button>
+   <button class="btn" data-filter="progress">In Progress</button>
+   <button class="btn" data-filter="onhold">On Hold</button>
+   <button class="btn" data-filter="testing">Testing</button>
    <button class="btn" data-filter="done">Completed</button>
-   <button class="btn" data-filter="all">All</button>
+   <button class="btn" data-filter="issue">Issue</button>
   </div>
+
+  <div class="status-summary">
+   <div class="status-mini"><small>Pending</small><strong id="todayPending">0</strong></div>
+   <div class="status-mini"><small>In Progress</small><strong id="todayProgress">0</strong></div>
+   <div class="status-mini"><small>On Hold</small><strong id="todayOnHold">0</strong></div>
+   <div class="status-mini"><small>Testing</small><strong id="todayTesting">0</strong></div>
+   <div class="status-mini"><small>Issue</small><strong id="todayIssue">0</strong></div>
+   <div class="status-mini"><small>Completed</small><strong id="todayCompleted">0</strong></div>
+  </div>
+
   <div id="taskList"></div>
  </div>
 </section>
 
+<button class="fab" id="floatingAdd" type="button" aria-label="Add new task">＋</button>
+
+<!-- ALL TASKS TAB -->
+<section id="all" class="panel">
+ <div class="card">
+  <div class="head">
+   <div>
+    <h3>Date-wise All Tasks</h3>
+    <div class="muted">View and manage tasks across a date range</div>
+   </div>
+   <span class="pill" id="allCount">0 tasks</span>
+  </div>
+
+  <div class="range-row">
+   <div>
+    <label>From date</label>
+    <input type="date" id="allFromDate">
+   </div>
+   <div>
+    <label>To date</label>
+    <input type="date" id="allToDate">
+   </div>
+  </div>
+
+  <div class="filters" id="allFilters">
+   <button class="btn selected" data-all-filter="all">All</button>
+   <button class="btn" data-all-filter="Pending">Pending</button>
+   <button class="btn" data-all-filter="Work in Progress">In Progress</button>
+   <button class="btn" data-all-filter="On Hold">On Hold</button>
+   <button class="btn" data-all-filter="Testing">Testing</button>
+   <button class="btn" data-all-filter="Issue">Issue</button>
+   <button class="btn" data-all-filter="Completed">Completed</button>
+  </div>
+
+  <input id="allSearch" type="search" placeholder="Search task name or category...">
+
+  <div class="summary" style="margin-top:9px">
+   <div class="stat"><small>Total</small><strong id="aTotal">0</strong></div>
+   <div class="stat"><small>Pending</small><strong id="aPending">0</strong></div>
+   <div class="stat"><small>Completed</small><strong id="aDone">0</strong></div>
+   <div class="stat"><small>Progress</small><strong id="aPercent">0%</strong></div>
+  </div>
+
+  <div class="progress"><div id="aBar"></div></div>
+
+  <div class="bulkbar">
+   <label>
+    <input type="checkbox" id="selectAllTasks" class="select-check">
+    Select All
+   </label>
+   <span class="muted" id="selectedCount">0 selected</span>
+   <button class="btn danger" id="deleteSelected" type="button">Delete Selected</button>
+  </div>
+
+  <div id="allTaskList" style="margin-top:8px"></div>
+
+  <div class="smallnote">
+   Select individual tasks or Select All to delete multiple recurring tasks.
+   Deletion removes the selected task and all its date-wise history.
+  </div>
+ </div>
+</section>
+
+<!-- HISTORY TAB -->
 <section id="history" class="panel">
  <div class="card">
   <div class="head">
@@ -155,55 +298,104 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
     <button class="btn" id="nextMonth">›</button>
    </div>
   </div>
-  <div class="head"><b id="heatMonth"></b><span class="pill" id="monthTotal">0 tasks</span></div>
-  <div class="weekdays">
-   <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+
+  <div class="head">
+   <b id="heatMonth"></b>
+   <span class="pill" id="monthTotal">0 tasks</span>
   </div>
+
+  <div class="weekdays">
+   <span>Sun</span><span>Mon</span><span>Tue</span>
+   <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+  </div>
+
   <div class="heatmap" id="heatmap"></div>
-  <div class="legend"><span>Count</span><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="smallnote">Each square shows the total number of tasks scheduled for that day. Select a date to see its history. Colour intensity represents task count, not completion percentage.</div>
+
+  <div class="legend">
+   <span>Task count</span><i></i><i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="smallnote">
+   Each square shows scheduled tasks / completed tasks.
+   Select a date to view its history.
+  </div>
  </div>
+
  <div class="card">
   <div class="head"><h3>Date-wise History</h3></div>
   <label>Select date</label>
   <input type="date" id="historyDate">
+
   <div class="filters">
    <button class="btn" id="histToday">Today</button>
    <button class="btn" id="histYesterday">Yesterday</button>
   </div>
+
   <div class="summary" style="margin-top:9px">
    <div class="stat"><small>Total</small><strong id="hTotal">0</strong></div>
-   <div class="stat"><small>Done</small><strong id="hDone">0</strong></div>
    <div class="stat"><small>Pending</small><strong id="hPending">0</strong></div>
+   <div class="stat"><small>Completed</small><strong id="hDone">0</strong></div>
    <div class="stat"><small>Progress</small><strong id="hPercent">0%</strong></div>
   </div>
+
   <div class="progress"><div id="hBar"></div></div>
   <div id="historyList" style="margin-top:8px"></div>
  </div>
 </section>
 
+<!-- ADD TASK TAB -->
 <section id="add" class="panel">
  <div class="card">
   <div class="head"><h3 id="formTitle">Add Recurring Task</h3></div>
+
   <form id="taskForm">
    <input type="hidden" id="editId">
+
    <label>Task name *</label>
    <input id="taskName" maxlength="100" placeholder="e.g. Morning exercise" required>
+
    <div class="grid">
-    <div><label>Category</label>
-     <select id="category"><option>Personal</option><option>Health</option><option>Family</option><option>Work</option><option>Learning</option><option>Home</option><option>Other</option></select>
-    </div>
-    <div><label>Priority</label>
-     <select id="priority"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select>
-    </div>
-    <div><label>Frequency</label>
-     <select id="frequency">
-      <option value="daily">Every day</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Custom weekdays</option>
+    <div>
+     <label>Category</label>
+     <select id="category">
+      <option>Personal</option><option>Health</option><option>Family</option>
+      <option>Work</option><option>Learning</option><option>Home</option><option>Other</option>
      </select>
     </div>
-    <div><label>Reminder time</label><input id="time" type="time"></div>
-    <div><label>Start date *</label><input id="startDate" type="date" required></div>
-    <div><label>End date (optional)</label><input id="endDate" type="date"></div>
+
+    <div>
+     <label>Priority</label>
+     <select id="priority">
+      <option>Normal</option><option>High</option><option>Urgent</option><option>Low</option>
+     </select>
+    </div>
+
+    <div>
+     <label>Frequency</label>
+     <select id="frequency">
+      <option value="daily">Every day</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+      <option value="yearly">Yearly</option>
+      <option value="custom">Custom weekdays</option>
+     </select>
+    </div>
+
+    <div>
+     <label>Reminder time</label>
+     <input id="time" type="time">
+    </div>
+
+    <div>
+     <label>Start date *</label>
+     <input id="startDate" type="date" required>
+    </div>
+
+    <div>
+     <label>End date (optional)</label>
+     <input id="endDate" type="date">
+    </div>
+
     <div class="full" id="weekdayArea" hidden>
      <label>Select weekdays</label>
      <div class="days" id="weekdayChecks">
@@ -216,25 +408,39 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
       <label class="day"><input type="checkbox" value="6">Sat</label>
      </div>
     </div>
-    <div class="full"><label>Notes</label><textarea id="notes" rows="2" maxlength="300" placeholder="Optional details"></textarea></div>
+
+    <div class="full">
+     <label>Notes</label>
+     <textarea id="notes" rows="2" maxlength="300" placeholder="Optional details"></textarea>
+    </div>
    </div>
+
    <div class="formactions">
     <button class="btn primary" type="submit" id="saveBtn">＋ Save Task</button>
     <button class="btn" type="button" id="cancelEdit" hidden>Cancel</button>
    </div>
   </form>
  </div>
+
  <div class="card">
   <h3>Recurrence guide</h3>
-  <div class="smallnote">Daily: every day. Weekly: selected weekdays. Monthly: same day of month. Yearly: same month and day. Custom: selected weekdays. Tasks appear only between start and end dates.</div>
+  <div class="smallnote">
+   Daily: every day. Weekly: selected weekdays.
+   Monthly: same day of month. Yearly: same month and day.
+   Custom: selected weekdays. Tasks appear only between start and end dates.
+  </div>
  </div>
 </section>
 
+<!-- SETTINGS TAB -->
 <section id="settings" class="panel">
+
  <div class="card">
   <h3>My Profile</h3>
+
   <label>Your name</label>
   <input id="profileName" type="text" maxlength="40" placeholder="Enter your name">
+
   <label>Choose avatar</label>
   <div class="avatar-grid" id="avatarGrid">
    <button type="button" class="avatar-choice" data-avatar="👤">👤</button>
@@ -268,15 +474,24 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
    <button type="button" class="avatar-choice" data-avatar="🌺">🌺</button>
    <button type="button" class="avatar-choice" data-avatar="⚡">⚡</button>
   </div>
+
   <label>Or upload your photo</label>
   <input id="avatarFile" type="file" accept="image/*">
-  <div class="filters"><button class="btn primary" id="saveProfile" type="button">Save Profile</button><button class="btn" id="removePhoto" type="button">Use Emoji Avatar</button></div>
+
+  <div class="filters">
+   <button class="btn primary" id="saveProfile" type="button">Save Profile</button>
+   <button class="btn" id="removePhoto" type="button">Use Emoji Avatar</button>
+  </div>
  </div>
+
  <div class="card">
   <h3>Task Management</h3>
-  <div class="filters"><button class="btn" id="showPaused">Show Paused / Archived</button></div>
+  <div class="filters">
+   <button class="btn" id="showPaused">Show Paused / Archived</button>
+  </div>
   <div id="pausedList" style="display:none"></div>
  </div>
+
  <div class="card">
   <h3>Data Management</h3>
   <div class="filters">
@@ -285,8 +500,11 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
    <button class="btn" id="importBtn">↑ Restore JSON</button>
    <input type="file" id="file" accept=".json,application/json" hidden>
   </div>
-  <div class="smallnote">JSON backup includes tasks, statuses, recurrence, profile, themes and completion history.</div>
+  <div class="smallnote">
+   JSON backup includes tasks, date-wise statuses, recurrence, profile, themes and history.
+  </div>
  </div>
+
  <div class="card">
   <h3>Appearance & Themes</h3>
   <div class="themegrid">
@@ -298,244 +516,776 @@ footer{text-align:center;color:var(--muted);font-size:9px;padding:10px}
    <button class="themeoption" data-theme="rose">🌸 Rose</button>
   </div>
  </div>
+
  <div class="card">
   <h3>Storage Information</h3>
   <div class="historyrow"><span>Active tasks</span><b id="activeCount">0</b></div>
   <div class="historyrow"><span>Paused tasks</span><b id="pausedCount">0</b></div>
   <div class="historyrow"><span>Archived tasks</span><b id="archivedCount">0</b></div>
-  <div class="historyrow"><span>Completion records</span><b id="recordCount">0</b></div>
+  <div class="historyrow"><span>Date-wise status records</span><b id="recordCount">0</b></div>
   <div class="historyrow"><span>Storage</span><b>Local device</b></div>
  </div>
+
  <div class="card">
   <h3>Danger Zone</h3>
   <p class="smallnote">Delete all tasks and history permanently. Backup first.</p>
   <button class="btn danger" id="reset">Delete All Data</button>
  </div>
 </section>
-<footer>Daily Tasks Pro 3.1 · Offline · Private local storage</footer>
+
+<footer>Daily Tasks Pro 3.5 · Offline · Private local storage</footer>
 </div>
 
 <script>
 "use strict";
+
 const KEY="dailyRecurringTasksPro_v3";
 const $=id=>document.getElementById(id);
 const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const STATUSES=["Pending","Work in Progress","On Hold","Testing","Issue","Completed"];
+
 const dateNow=()=>localDate(new Date());
 
 function localDate(d){
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-function dateObj(s){return new Date(s+"T12:00:00")}
-function shiftDate(s,n){let d=dateObj(s);d.setDate(d.getDate()+n);return localDate(d)}
-function pretty(s){return s?dateObj(s).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):""}
-function uid(){return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
-let db={tasks:[],records:{},theme:"forest",profile:{name:"My Tasks",avatar:"👤",photo:""}};
-let filter="pending",monthDate=dateObj(dateNow());
+function dateObj(s){return new Date(s+"T12:00:00")}
+
+function shiftDate(s,n){
+ let d=dateObj(s);
+ d.setDate(d.getDate()+n);
+ return localDate(d);
+}
+
+function pretty(s){
+ return s?dateObj(s).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
+}
+
+function uid(){
+ return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+let db={
+ tasks:[],
+ records:{},
+ theme:"forest",
+ profile:{name:"My Tasks",avatar:"👤",photo:""}
+};
+
+let filter="all";
+let allFilter="all";
+let monthDate=dateObj(dateNow());
+let selectedTasks=new Set();
+
+/* DATA AND MIGRATION */
 
 function load(){
  try{
   let x=JSON.parse(localStorage.getItem(KEY));
+
   if(x&&Array.isArray(x.tasks)&&x.records){
    db={...db,...x,profile:{...db.profile,...(x.profile||{})}};
   }else if(!x){
    let old=localStorage.getItem("dailyRecurringTasksPro_v2");
+
    if(old){
     let o=JSON.parse(old);
     if(Array.isArray(o.tasks)){
-     db.tasks=o.tasks;db.records=o.records||{};db.theme=o.theme||"forest";
+     db.tasks=o.tasks;
+     db.records=o.records||{};
+     db.theme=o.theme||"forest";
     }
    }
+
    if(!db.tasks.length){
     let v1=localStorage.getItem("dailyRecurringTasksPro_v1");
+
     if(v1){
      let o=JSON.parse(v1);
-     db.tasks=(o.tasks||[]).map(t=>({...t,frequency:"daily",startDate:t.created||dateNow(),endDate:"",priority:"Normal",paused:false,archived:false,weekdays:[]}));
+     db.tasks=(o.tasks||[]).map(t=>({
+      ...t,
+      frequency:"daily",
+      startDate:t.created||dateNow(),
+      endDate:"",
+      priority:"Normal",
+      paused:false,
+      archived:false,
+      weekdays:[]
+     }));
      db.records=o.records||{};
     }
    }
   }
- }catch(e){console.error(e)}
+ }catch(e){
+  console.error(e);
+ }
+
+ migrateRecords();
+}
+
+function migrateRecords(){
+ Object.keys(db.records||{}).forEach(date=>{
+  let rec=db.records[date]||{};
+
+  Object.keys(rec).forEach(id=>{
+   if(typeof rec[id]==="boolean"){
+    rec[id]=rec[id]?"Completed":"Pending";
+   }else if(!STATUSES.includes(rec[id])){
+    rec[id]="Pending";
+   }
+  });
+ });
 }
 
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db))}
- catch(e){alert("Storage is full. Export a backup or use a smaller profile photo.")}
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+ }catch(e){
+  alert("Storage is full. Export a backup or use a smaller profile photo.");
+ }
  updateStorage();
 }
 
-function record(date){if(!db.records[date])db.records[date]={};return db.records[date]}
-function done(date,id){return !!(db.records[date]&&db.records[date][id])}
+function record(date){
+ if(!db.records[date])db.records[date]={};
+ return db.records[date];
+}
+
+function getStatus(date,id){
+ let value=db.records[date]&&db.records[date][id];
+ return STATUSES.includes(value)?value:"Pending";
+}
+
+function setStatus(date,id,value){
+ if(!STATUSES.includes(value))return;
+ record(date)[id]=value;
+ save();
+ refreshViews();
+}
+
+function statusOptions(date,id){
+ let current=getStatus(date,id);
+
+ return STATUSES.map(s=>
+  `<option value="${esc(s)}" ${current===s?"selected":""}>${esc(s)}</option>`
+ ).join("");
+}
+
+function statusSelect(date,id,attribute){
+ return `<select class="task-status"
+  ${attribute}="${esc(id)}"
+  data-status-date="${esc(date)}"
+  aria-label="Task status">
+  ${statusOptions(date,id)}
+ </select>`;
+}
+
+function bindStatus(container,attribute){
+ $(container).querySelectorAll("["+attribute+"]").forEach(el=>{
+  el.onchange=()=>{
+   setStatus(el.dataset.statusDate,el.getAttribute(attribute),el.value);
+  };
+ });
+}
 
 function scheduled(t,date){
  if(t.archived||t.paused||!t.startDate||date<t.startDate||(t.endDate&&date>t.endDate))return false;
- let d=dateObj(date),s=dateObj(t.startDate);
+
+ let d=dateObj(date);
+ let s=dateObj(t.startDate);
+
  switch(t.frequency||"daily"){
   case "daily":return true;
-  case "weekly":case "custom":return (t.weekdays||[]).includes(d.getDay());
+  case "weekly":
+  case "custom":return (t.weekdays||[]).includes(d.getDay());
   case "monthly":return d.getDate()===s.getDate();
   case "yearly":return d.getDate()===s.getDate()&&d.getMonth()===s.getMonth();
   default:return false;
  }
 }
 
-function scheduledTasks(date){return db.tasks.filter(t=>scheduled(t,date))}
-function active(){return db.tasks.filter(t=>!t.paused&&!t.archived)}
+function scheduledTasks(date){
+ return db.tasks.filter(t=>scheduled(t,date));
+}
 
 function freqLabel(t){
  let f=t.frequency||"daily";
- if(f==="weekly"||f==="custom")return "Weekly · "+(t.weekdays||[]).map(x=>weekdays[x]).join(",");
+
+ if(f==="weekly"||f==="custom"){
+  return "Weekly · "+(t.weekdays||[]).map(x=>weekdays[x]).join(",");
+ }
+
  return ({daily:"Daily",monthly:"Monthly",yearly:"Yearly"})[f]||f;
 }
 
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notesHTML(t){
+ return t.notes?`<div class="task-notes">📝 ${esc(t.notes)}</div>`:"";
 }
+
+function taskState(t){
+ return t.archived?"Archived":t.paused?"Paused":"Active";
+}
+
+function stateClass(t){
+ return t.archived?"state-archived":t.paused?"state-paused":"state-active";
+}
+
+/* THEMES AND PROFILE */
 
 function theme(){
  document.body.dataset.theme=db.theme;
- document.querySelectorAll(".themeoption").forEach(b=>b.classList.toggle("selected",b.dataset.theme===db.theme));
+
+ document.querySelectorAll(".themeoption").forEach(b=>{
+  b.classList.toggle("selected",b.dataset.theme===db.theme);
+ });
 }
 
 function updateProfile(){
  $("topName").textContent=db.profile.name||"My Tasks";
  $("topEmoji").textContent=db.profile.avatar||"👤";
+
  let photo=db.profile.photo||"";
+
  $("topAvatar").hidden=!photo;
  $("topEmoji").hidden=!!photo;
+
  if(photo)$("topAvatar").src=photo;
+
  $("profileName").value=db.profile.name||"";
- document.querySelectorAll(".avatar-choice").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===db.profile.avatar));
+
+ document.querySelectorAll(".avatar-choice").forEach(b=>{
+  b.classList.toggle("selected",b.dataset.avatar===db.profile.avatar);
+ });
 }
+
+/* NAVIGATION */
 
 function switchTab(tab){
- document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab));
- document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ document.querySelectorAll(".panel").forEach(p=>{
+  p.classList.toggle("active",p.id===tab);
+ });
+
+ document.querySelectorAll("[data-tab]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===tab);
+ });
+
+ $("floatingAdd").style.display=tab==="today"?"flex":"none";
+
  if(tab==="today")renderToday();
- if(tab==="history"){renderHeatmap();renderHistory()}
- if(tab==="settings"){renderPaused();updateProfile()}
+ if(tab==="all")renderAllTasks();
+
+ if(tab==="history"){
+  renderHeatmap();
+  renderHistory();
+ }
+
+ if(tab==="settings"){
+  renderPaused();
+  updateProfile();
+ }
 }
 
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.onclick=()=>{
+  if(b.dataset.tab==="add"&&!$("editId").value)clearForm();
+  switchTab(b.dataset.tab);
+ };
+});
+
+$("floatingAdd").onclick=()=>{
+ clearForm();
+ switchTab("add");
+ $("taskName").focus();
+};
+
+/* DAILY SUMMARY */
+
+function dateStats(date){
+ let tasks=scheduledTasks(date);
+
+ let completed=tasks.filter(t=>
+  getStatus(date,t.id)==="Completed"
+ ).length;
+
+ return {
+  tasks,
+  total:tasks.length,
+  completed,
+  pending:tasks.length-completed,
+  percent:tasks.length?Math.round(completed/tasks.length*100):0
+ };
+}
 
 function renderSummary(){
- let tasks=scheduledTasks(dateNow()),d=tasks.filter(t=>done(dateNow(),t.id)).length;
- let total=tasks.length,pct=total?Math.round(d/total*100):0;
- $("sTotal").textContent=total;
- $("sDone").textContent=d;
- $("sPending").textContent=total-d;
- $("sPercent").textContent=pct+"%";
- $("sBar").style.width=pct+"%";
- $("todayBadge").textContent=d+" / "+total+" done";
+ let s=dateStats(dateNow());
+
+ // Header and today's task information
+ $("todayBadge").textContent=s.completed+" / "+s.total+" completed";
  $("todayLabel").textContent=pretty(dateNow());
  $("headerDate").textContent=pretty(dateNow());
+
+ // Individual task status counts
+ let counts={};
+ STATUSES.forEach(x=>counts[x]=0);
+
+ s.tasks.forEach(t=>{
+  counts[getStatus(dateNow(),t.id)]++;
+ });
+
+ $("todayPending").textContent=counts["Pending"];
+ $("todayProgress").textContent=counts["Work in Progress"];
+ $("todayOnHold").textContent=counts["On Hold"];
+ $("todayTesting").textContent=counts["Testing"];
+ $("todayIssue").textContent=counts["Issue"];
+ $("todayCompleted").textContent=counts["Completed"];
 }
 
-const statuses=["Work in Progress","On Hold","Testing","Issue"];
+
+
+/* TODAY TASKS */
 
 function renderToday(){
  renderSummary();
+
  let tasks=scheduledTasks(dateNow()).filter(t=>{
-  let d=done(dateNow(),t.id);
-  return filter==="all"||(filter==="done"&&d)||(filter==="pending"&&!d);
+  let s=getStatus(dateNow(),t.id);
+
+  if(filter==="all")return true;
+  if(filter==="pending")return s==="Pending";
+  if(filter==="progress")return s==="Work in Progress";
+  if(filter==="onhold")return s==="On Hold";
+  if(filter==="testing")return s==="Testing";
+  if(filter==="done")return s==="Completed";
+  if(filter==="issue")return s==="Issue";
+
+  return true;
  });
 
  if(!tasks.length){
-  $("taskList").innerHTML='<div class="empty"><b>✓</b>'+(scheduledTasks(dateNow()).length===0?"No tasks scheduled today.":"No tasks in this filter.")+'</div>';
+  $("taskList").innerHTML=
+   '<div class="empty"><b>✓</b>'+
+   (scheduledTasks(dateNow()).length===0?
+    "No tasks scheduled today.":
+    "No tasks in this status filter.")+
+   '</div>';
   return;
  }
 
- $("taskList").innerHTML=tasks.map(t=>{
-  let d=done(dateNow(),t.id);
-  return `<div class="task ${d?"done":""}">
-   <input type="checkbox" data-check="${esc(t.id)}" ${d?"checked":""} aria-label="Complete task">
+ $("taskList").innerHTML=tasks.map(t=>`
+  <div class="task">
    <div class="task-info">
     <div class="task-name">${esc(t.name)}</div>
-    <div class="task-meta">${esc(t.category||"Personal")} · ${esc(t.priority||"Normal")} · ${esc(freqLabel(t))}${t.time?" · "+esc(t.time):""}</div>
+
+    <div class="task-meta">
+     ${esc(t.category||"Personal")} ·
+     ${esc(t.priority||"Normal")} ·
+     ${esc(freqLabel(t))}
+     ${t.time?" · "+esc(t.time):""}
+    </div>
+
+    ${notesHTML(t)}
    </div>
+
    <div class="task-right">
-    ${d?'<span class="pill">Completed</span>':`<select class="task-status" data-status="${esc(t.id)}" aria-label="Task status">
-     <option value="">Set status</option>
-     ${statuses.map(s=>`<option value="${s}" ${t.status===s?"selected":""}>${s}</option>`).join("")}
-    </select>`}
+    ${statusSelect(dateNow(),t.id,"data-today-status")}
+
     <div style="display:flex;gap:4px">
-     <button class="iconbtn" data-edit="${esc(t.id)}" title="Edit">✎</button>
-     <button class="iconbtn" data-archive="${esc(t.id)}" title="Archive">⌑</button>
+     <button class="iconbtn" data-edit="${esc(t.id)}" title="Edit task">✎</button>
+     <button class="iconbtn" data-archive="${esc(t.id)}" title="Archive task">⌑</button>
     </div>
    </div>
-  </div>`;
- }).join("");
+  </div>
+ `).join("");
 
- $("taskList").querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{
-  record(dateNow())[el.dataset.check]=el.checked;
-  save();renderToday();renderHeatmap();
+ bindStatus("taskList","data-today-status");
+
+ $("taskList").querySelectorAll("[data-edit]").forEach(el=>{
+  el.onclick=()=>editTask(el.dataset.edit);
  });
 
- $("taskList").querySelectorAll("[data-status]").forEach(el=>el.onchange=()=>{
-  let t=db.tasks.find(x=>x.id===el.dataset.status);
-  if(t){t.status=el.value;save();renderToday()}
- });
+ $("taskList").querySelectorAll("[data-archive]").forEach(el=>{
+  el.onclick=()=>{
+   let t=db.tasks.find(x=>x.id===el.dataset.archive);
 
- $("taskList").querySelectorAll("[data-edit]").forEach(el=>el.onclick=()=>editTask(el.dataset.edit));
-
- $("taskList").querySelectorAll("[data-archive]").forEach(el=>el.onclick=()=>{
-  let t=db.tasks.find(x=>x.id===el.dataset.archive);
-  if(t){t.archived=true;save();renderToday();renderPaused()}
+   if(t){
+    t.archived=true;
+    save();
+    refreshViews();
+   }
+  };
  });
 }
 
-document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{
- filter=b.dataset.filter;
- document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("selected",x===b));
- renderToday();
+document.querySelectorAll("[data-filter]").forEach(b=>{
+ b.onclick=()=>{
+  filter=b.dataset.filter;
+
+  document.querySelectorAll("[data-filter]").forEach(x=>{
+   x.classList.toggle("selected",x===b);
+  });
+
+  renderToday();
+ };
 });
 
-function renderHistory(){
- let date=$("historyDate").value||dateNow(),tasks=scheduledTasks(date);
- let d=tasks.filter(t=>done(date,t.id)).length,total=tasks.length,pct=total?Math.round(d/total*100):0;
- $("hTotal").textContent=total;
- $("hDone").textContent=d;
- $("hPending").textContent=total-d;
- $("hPercent").textContent=pct+"%";
- $("hBar").style.width=pct+"%";
+/* ALL TASKS - DATE RANGE AND MULTI DELETE */
 
- $("historyList").innerHTML=tasks.length?tasks.map(t=>`
- <div class="historyrow">
- <div><div class="task-name">${esc(t.name)}</div><div class="muted">${esc(t.category||"Personal")} · ${esc(freqLabel(t))}</div></div>
- <span class="pill">${done(date,t.id)?"✓ Completed":"○ Pending"}</span>
- </div>`).join(""):'<div class="empty">No tasks scheduled on this date.</div>';
+function getAllRange(){
+ let from=$("allFromDate").value||dateNow();
+ let to=$("allToDate").value||dateNow();
+
+ if(from>to){
+  alert("From date cannot be after To date.");
+  $("allToDate").value=from;
+  to=from;
+ }
+
+ return {from,to};
+}
+
+function renderAllTasks(){
+ let {from,to}=getAllRange();
+ let q=$("allSearch").value.trim().toLowerCase();
+
+ let rows=[];
+ let total=0;
+ let pending=0;
+ let completed=0;
+
+ // Generate date-wise scheduled task occurrences.
+ for(let date=from;date<=to;date=shiftDate(date,1)){
+  let tasks=scheduledTasks(date);
+
+  tasks.forEach(t=>{
+   total++;
+
+   let status=getStatus(date,t.id);
+
+   if(status==="Pending")pending++;
+   if(status==="Completed")completed++;
+
+   let statusMatch=allFilter==="all"||status===allFilter;
+
+   let searchMatch=!q||
+    (t.name||"").toLowerCase().includes(q)||
+    (t.category||"").toLowerCase().includes(q)||
+    (t.notes||"").toLowerCase().includes(q);
+
+   if(statusMatch&&searchMatch){
+    rows.push({date,t,status});
+   }
+  });
+ }
+
+ let percent=total?Math.round(completed/total*100):0;
+
+ $("allCount").textContent=rows.length+" shown · "+total+" total";
+ $("aTotal").textContent=total;
+ $("aPending").textContent=pending;
+ $("aDone").textContent=completed;
+ $("aPercent").textContent=percent+"%";
+ $("aBar").style.width=percent+"%";
+
+ // Remove selections for tasks no longer in database.
+ selectedTasks=new Set(
+  [...selectedTasks].filter(id=>db.tasks.some(t=>t.id===id))
+ );
+
+ if(!rows.length){
+  $("allTaskList").innerHTML=
+   '<div class="empty"><b>☑</b>No tasks found in this date range.</div>';
+
+  updateSelectionUI();
+  return;
+ }
+
+ let html="";
+ let currentDate="";
+
+ rows.forEach(({date,t,status})=>{
+  if(currentDate!==date){
+   currentDate=date;
+   html+=`<div class="date-group">📅 ${esc(pretty(date))}</div>`;
+  }
+
+  html+=`
+   <div class="all-task">
+    <div class="all-task-top">
+
+     <input type="checkbox"
+      class="select-check task-select"
+      data-select-task="${esc(t.id)}"
+      ${selectedTasks.has(t.id)?"checked":""}
+      aria-label="Select task">
+
+     <div class="all-task-info">
+      <div class="task-name">${esc(t.name)}</div>
+
+      <div class="task-meta">
+       ${esc(t.category||"Personal")} ·
+       ${esc(t.priority||"Normal")} ·
+       ${esc(freqLabel(t))}
+      </div>
+
+      ${t.time?
+       `<div class="task-meta">Reminder: ${esc(t.time)}</div>`:""}
+
+      ${notesHTML(t)}
+     </div>
+
+     <span class="pill">${esc(status)}</span>
+    </div>
+
+    <div class="all-task-controls">
+     <span class="muted">Status:</span>
+
+     ${statusSelect(date,t.id,"data-all-status")}
+
+     <button class="iconbtn"
+      data-all-edit="${esc(t.id)}"
+      title="Edit task">✎ Edit</button>
+    </div>
+   </div>`;
+ });
+
+ $("allTaskList").innerHTML=html;
+
+ bindStatus("allTaskList","data-all-status");
+
+ $("allTaskList").querySelectorAll("[data-all-edit]").forEach(b=>{
+  b.onclick=()=>editTask(b.dataset.allEdit);
+ });
+
+ // Individual selection
+ $("allTaskList").querySelectorAll(".task-select").forEach(c=>{
+  c.onchange=()=>{
+   let id=c.dataset.selectTask;
+
+   if(c.checked)selectedTasks.add(id);
+   else selectedTasks.delete(id);
+
+   updateSelectionUI();
+  };
+ });
+
+ updateSelectionUI();
+}
+
+function updateSelectionUI(){
+ let visible=$("allTaskList").querySelectorAll(".task-select");
+
+ let visibleIds=[...new Set(
+  [...visible].map(c=>c.dataset.selectTask)
+ )];
+
+ // Keep duplicate date-wise occurrences visually synchronized.
+ visible.forEach(c=>{
+  c.checked=selectedTasks.has(c.dataset.selectTask);
+ });
+
+ let selectedVisible=visibleIds.filter(id=>selectedTasks.has(id));
+
+ $("selectedCount").textContent=selectedTasks.size+" selected";
+
+ $("selectAllTasks").checked=
+  visibleIds.length>0&&selectedVisible.length===visibleIds.length;
+
+ $("selectAllTasks").indeterminate=
+  selectedVisible.length>0&&selectedVisible.length<visibleIds.length;
+}
+
+// Select all visible tasks
+$("selectAllTasks").onchange=()=>{
+ let checked=$("selectAllTasks").checked;
+
+ $("allTaskList").querySelectorAll(".task-select").forEach(c=>{
+  let id=c.dataset.selectTask;
+
+  if(checked)selectedTasks.add(id);
+  else selectedTasks.delete(id);
+
+  c.checked=checked;
+ });
+
+ updateSelectionUI();
+};
+
+// Bulk delete selected task definitions and complete history.
+$("deleteSelected").onclick=()=>{
+ if(!selectedTasks.size){
+  alert("Please select at least one task.");
+  return;
+ }
+
+ let count=selectedTasks.size;
+
+ if(!confirm(
+  "Permanently delete "+count+
+  " selected task(s) and their complete date-wise history?"
+ ))return;
+
+ let ids=new Set(selectedTasks);
+
+ db.tasks=db.tasks.filter(t=>!ids.has(t.id));
+
+ Object.keys(db.records).forEach(date=>{
+  ids.forEach(id=>{
+   if(db.records[date])delete db.records[date][id];
+  });
+
+  if(!Object.keys(db.records[date]||{}).length){
+   delete db.records[date];
+  }
+ });
+
+ selectedTasks.clear();
+
+ save();
+ refreshViews();
+};
+
+// Date range and search events
+$("allFromDate").value=dateNow();
+$("allToDate").value=dateNow();
+
+$("allFromDate").onchange=renderAllTasks;
+$("allToDate").onchange=renderAllTasks;
+$("allSearch").oninput=renderAllTasks;
+
+document.querySelectorAll("[data-all-filter]").forEach(b=>{
+ b.onclick=()=>{
+  allFilter=b.dataset.allFilter;
+
+  document.querySelectorAll("[data-all-filter]").forEach(x=>{
+   x.classList.toggle("selected",x===b);
+  });
+
+  renderAllTasks();
+ };
+});
+
+/* HISTORY */
+
+function renderHistory(){
+ let date=$("historyDate").value||dateNow();
+ let stats=dateStats(date);
+
+ $("hTotal").textContent=stats.total;
+ $("hDone").textContent=stats.completed;
+ $("hPending").textContent=stats.pending;
+ $("hPercent").textContent=stats.percent+"%";
+ $("hBar").style.width=stats.percent+"%";
+
+ $("historyList").innerHTML=stats.tasks.length?
+  stats.tasks.map(t=>`
+   <div class="historyrow">
+    <div style="flex:1;min-width:0">
+     <div class="task-name">${esc(t.name)}</div>
+     <div class="muted">${esc(t.category||"Personal")} · ${esc(freqLabel(t))}</div>
+     ${notesHTML(t)}
+     <div style="max-width:175px;margin-top:6px">
+      ${statusSelect(date,t.id,"data-history-status")}
+     </div>
+    </div>
+
+    <button class="iconbtn" data-history-edit="${esc(t.id)}">✎ Edit</button>
+   </div>
+  `).join("")
+  :
+  '<div class="empty">No tasks scheduled on this date.</div>';
+
+ bindStatus("historyList","data-history-status");
+
+ $("historyList").querySelectorAll("[data-history-edit]").forEach(b=>{
+  b.onclick=()=>editTask(b.dataset.historyEdit);
+ });
 }
 
 $("historyDate").value=dateNow();
 $("historyDate").onchange=renderHistory;
-$("histToday").onclick=()=>{$("historyDate").value=dateNow();renderHistory()};
-$("histYesterday").onclick=()=>{$("historyDate").value=shiftDate(dateNow(),-1);renderHistory()};
+
+$("histToday").onclick=()=>{
+ $("historyDate").value=dateNow();
+ renderHistory();
+};
+
+$("histYesterday").onclick=()=>{
+ $("historyDate").value=shiftDate(dateNow(),-1);
+ renderHistory();
+};
+
+/* HEATMAP */
 
 function renderHeatmap(){
- let y=monthDate.getFullYear(),m=monthDate.getMonth();
- let first=new Date(y,m,1),last=new Date(y,m+1,0);
- $("heatMonth").textContent=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
- let html="",monthCount=0,maxCount=0;
+ let y=monthDate.getFullYear();
+ let m=monthDate.getMonth();
 
- for(let i=0;i<first.getDay();i++)html+='<div class="heatcell emptycell"></div>';
+ let first=new Date(y,m,1);
+ let last=new Date(y,m+1,0);
+
+ $("heatMonth").textContent=
+  first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+
+ let html="";
+ let monthCount=0;
+ let monthDone=0;
+ let maxCount=0;
+
+ for(let i=0;i<first.getDay();i++){
+  html+='<div class="heatcell emptycell"></div>';
+ }
 
  for(let day=1;day<=last.getDate();day++){
   let date=localDate(new Date(y,m,day,12));
-  let total=scheduledTasks(date).length;
-  monthCount+=total;
-  maxCount=Math.max(maxCount,total);
-  html+=`<div class="heatcell" data-date="${date}" title="${esc(pretty(date))}: ${total} tasks"><span>${day}</span><small>${total}</small></div>`;
+  let s=dateStats(date);
+
+  monthCount+=s.total;
+  monthDone+=s.completed;
+  maxCount=Math.max(maxCount,s.total);
+
+  html+=`
+   <div class="heatcell" data-date="${date}"
+    title="${esc(pretty(date))}: ${s.total} scheduled, ${s.completed} completed">
+    <span>${day}</span>
+    <small>${s.total}/${s.completed}</small>
+   </div>`;
  }
 
  $("heatmap").innerHTML=html;
- $("monthTotal").textContent=monthCount+" total tasks";
+ $("monthTotal").textContent=monthCount+" tasks · "+monthDone+" done";
 
  $("heatmap").querySelectorAll("[data-date]").forEach(el=>{
-  let count=scheduledTasks(el.dataset.date).length;
-  let level=count===0?0:maxCount<=1?4:count<=Math.ceil(maxCount*.25)?1:count<=Math.ceil(maxCount*.5)?2:count<=Math.ceil(maxCount*.75)?3:4;
+  let count=dateStats(el.dataset.date).total;
+
+  let level=count===0?0:
+   maxCount<=1?4:
+   count<=Math.ceil(maxCount*.25)?1:
+   count<=Math.ceil(maxCount*.5)?2:
+   count<=Math.ceil(maxCount*.75)?3:4;
+
   if(level)el.classList.add("level"+level);
-  if(el.dataset.date===dateNow())el.classList.add("todaycell");
-  el.onclick=()=>{$("historyDate").value=el.dataset.date;renderHistory()};
+
+  if(el.dataset.date===dateNow()){
+   el.classList.add("todaycell");
+  }
+
+  el.onclick=()=>{
+   $("historyDate").value=el.dataset.date;
+   $("allFromDate").value=el.dataset.date;
+   $("allToDate").value=el.dataset.date;
+
+   renderHistory();
+   renderAllTasks();
+
+   switchTab("history");
+  };
  });
 }
 
@@ -547,13 +1297,21 @@ $("prevMonth").onclick=()=>{
 $("nextMonth").onclick=()=>{
  let next=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,1);
  let current=new Date();
+
  current.setDate(1);
  current.setHours(12,0,0,0);
- if(next<=current){monthDate=next;renderHeatmap()}
+
+ if(next<=current){
+  monthDate=next;
+  renderHeatmap();
+ }
 };
 
+/* FORM */
+
 $("frequency").onchange=()=>{
- $("weekdayArea").hidden=!["weekly","custom"].includes($("frequency").value);
+ $("weekdayArea").hidden=
+  !["weekly","custom"].includes($("frequency").value);
 };
 
 function clearForm(){
@@ -561,24 +1319,43 @@ function clearForm(){
  $("editId").value="";
  $("startDate").value=dateNow();
  $("endDate").value="";
+
  $("frequency").value="daily";
  $("weekdayArea").hidden=true;
+
  $("formTitle").textContent="Add Recurring Task";
  $("saveBtn").textContent="＋ Save Task";
  $("cancelEdit").hidden=true;
- document.querySelectorAll("#weekdayChecks input").forEach(c=>c.checked=false);
+
+ document.querySelectorAll("#weekdayChecks input").forEach(c=>{
+  c.checked=false;
+ });
 }
 
-$("cancelEdit").onclick=clearForm;
+$("cancelEdit").onclick=()=>{
+ clearForm();
+ switchTab("today");
+};
 
 $("taskForm").onsubmit=e=>{
  e.preventDefault();
- let name=$("taskName").value.trim(),start=$("startDate").value,end=$("endDate").value;
+
+ let name=$("taskName").value.trim();
+ let start=$("startDate").value;
+ let end=$("endDate").value;
+
  if(!name||!start)return;
- if(end&&end<start){alert("End date cannot be before start date.");return}
+
+ if(end&&end<start){
+  alert("End date cannot be before start date.");
+  return;
+ }
 
  let f=$("frequency").value;
- let days=[...document.querySelectorAll("#weekdayChecks input:checked")].map(c=>Number(c.value));
+
+ let days=[
+  ...document.querySelectorAll("#weekdayChecks input:checked")
+ ].map(c=>Number(c.value));
 
  if(["weekly","custom"].includes(f)&&!days.length){
   alert("Select at least one weekday.");
@@ -586,9 +1363,15 @@ $("taskForm").onsubmit=e=>{
  }
 
  let fields={
-  name,category:$("category").value,priority:$("priority").value,
-  frequency:f,weekdays:days,time:$("time").value,
-  startDate:start,endDate:end,notes:$("notes").value.trim()
+  name,
+  category:$("category").value,
+  priority:$("priority").value,
+  frequency:f,
+  weekdays:days,
+  time:$("time").value,
+  startDate:start,
+  endDate:end,
+  notes:$("notes").value.trim()
  };
 
  let id=$("editId").value;
@@ -597,13 +1380,18 @@ $("taskForm").onsubmit=e=>{
   let t=db.tasks.find(x=>x.id===id);
   if(t)Object.assign(t,fields);
  }else{
-  db.tasks.push({id:uid(),...fields,status:"",paused:false,archived:false,created:dateNow()});
+  db.tasks.push({
+   id:uid(),
+   ...fields,
+   paused:false,
+   archived:false,
+   created:dateNow()
+  });
  }
 
  save();
  clearForm();
- renderToday();
- renderHeatmap();
+ refreshViews();
  switchTab("today");
 };
 
@@ -621,62 +1409,133 @@ function editTask(id){
  $("endDate").value=t.endDate||"";
  $("notes").value=t.notes||"";
 
- $("weekdayArea").hidden=!["weekly","custom"].includes($("frequency").value);
- document.querySelectorAll("#weekdayChecks input").forEach(c=>c.checked=(t.weekdays||[]).includes(Number(c.value)));
+ $("weekdayArea").hidden=
+  !["weekly","custom"].includes($("frequency").value);
+
+ document.querySelectorAll("#weekdayChecks input").forEach(c=>{
+  c.checked=(t.weekdays||[]).includes(Number(c.value));
+ });
 
  $("formTitle").textContent="Edit Recurring Task";
  $("saveBtn").textContent="Save Changes";
  $("cancelEdit").hidden=false;
+
  switchTab("add");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
+
+/* PAUSED AND ARCHIVED MANAGEMENT */
 
 function renderPaused(){
  let list=db.tasks.filter(t=>t.paused||t.archived);
 
- $("pausedList").innerHTML=list.length?list.map(t=>`
- <div class="historyrow">
- <div><div class="task-name">${esc(t.name)}</div><div class="muted">${t.archived?"Archived":"Paused"} · ${esc(freqLabel(t))}</div></div>
- <div style="display:flex;gap:3px">
- ${!t.archived?`<button class="iconbtn" data-pause="${esc(t.id)}">Resume</button>`:""}
- <button class="iconbtn" data-restore="${esc(t.id)}">Restore</button>
- <button class="iconbtn" data-remove="${esc(t.id)}">×</button>
- </div></div>`).join(""):'<div class="empty">No paused or archived tasks.</div>';
+ $("pausedList").innerHTML=list.length?
+  list.map(t=>`
+   <div class="historyrow">
+    <div style="flex:1;min-width:0">
+     <div class="task-name">${esc(t.name)}</div>
+     <div class="muted">${t.archived?"Archived":"Paused"} · ${esc(freqLabel(t))}</div>
+     ${notesHTML(t)}
+    </div>
 
- $("pausedList").querySelectorAll("[data-pause]").forEach(b=>b.onclick=()=>{
-  let t=db.tasks.find(x=>x.id===b.dataset.pause);
-  if(t)t.paused=false;
-  save();renderPaused();renderToday();
+    <div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">
+     <button class="iconbtn" data-paused-edit="${esc(t.id)}">✎</button>
+     ${!t.archived?`<button class="iconbtn" data-pause="${esc(t.id)}">Resume</button>`:""}
+     <button class="iconbtn" data-restore="${esc(t.id)}">Restore</button>
+     <button class="iconbtn" data-remove="${esc(t.id)}">×</button>
+    </div>
+   </div>
+  `).join("")
+  :
+  '<div class="empty">No paused or archived tasks.</div>';
+
+ $("pausedList").querySelectorAll("[data-paused-edit]").forEach(b=>{
+  b.onclick=()=>editTask(b.dataset.pausedEdit);
  });
 
- $("pausedList").querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{
-  let t=db.tasks.find(x=>x.id===b.dataset.restore);
-  if(t){t.archived=false;t.paused=false}
-  save();renderPaused();renderToday();
+ $("pausedList").querySelectorAll("[data-pause]").forEach(b=>{
+  b.onclick=()=>{
+   let t=db.tasks.find(x=>x.id===b.dataset.pause);
+   if(t)t.paused=false;
+   save();
+   refreshViews();
+  };
  });
 
- $("pausedList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
-  if(!confirm("Permanently delete this task?"))return;
-  db.tasks=db.tasks.filter(x=>x.id!==b.dataset.remove);
-  save();renderPaused();renderToday();renderHeatmap();
+ $("pausedList").querySelectorAll("[data-restore]").forEach(b=>{
+  b.onclick=()=>{
+   let t=db.tasks.find(x=>x.id===b.dataset.restore);
+
+   if(t){
+    t.archived=false;
+    t.paused=false;
+   }
+
+   save();
+   refreshViews();
+  };
  });
+
+ $("pausedList").querySelectorAll("[data-remove]").forEach(b=>{
+  b.onclick=()=>{
+   if(!confirm("Permanently delete this task and its date-wise history?"))return;
+   deleteTask(b.dataset.remove);
+  };
+ });
+}
+
+function deleteTask(id){
+ db.tasks=db.tasks.filter(x=>x.id!==id);
+
+ Object.keys(db.records).forEach(date=>{
+  if(db.records[date])delete db.records[date][id];
+ });
+
+ selectedTasks.delete(id);
+
+ save();
+ refreshViews();
 }
 
 $("showPaused").onclick=()=>{
  let el=$("pausedList");
  el.style.display=el.style.display==="none"?"block":"none";
- $("showPaused").textContent=el.style.display==="none"?"Show Paused / Archived":"Hide Paused / Archived";
+
+ $("showPaused").textContent=
+  el.style.display==="none"?
+  "Show Paused / Archived":
+  "Hide Paused / Archived";
 };
 
-document.querySelectorAll(".themeoption").forEach(b=>b.onclick=()=>{
- db.theme=b.dataset.theme;
- save();theme();
+/* SHARED REFRESH */
+
+function refreshViews(){
+ renderSummary();
+ renderToday();
+ renderAllTasks();
+ renderHistory();
+ renderHeatmap();
+ renderPaused();
+ updateStorage();
+}
+
+/* PROFILE AND THEMES */
+
+document.querySelectorAll(".themeoption").forEach(b=>{
+ b.onclick=()=>{
+  db.theme=b.dataset.theme;
+  save();
+  theme();
+ };
 });
 
-$("avatarGrid").querySelectorAll("[data-avatar]").forEach(b=>b.onclick=()=>{
- db.profile.avatar=b.dataset.avatar;
- db.profile.photo="";
- updateProfile();
- save();
+$("avatarGrid").querySelectorAll("[data-avatar]").forEach(b=>{
+ b.onclick=()=>{
+  db.profile.avatar=b.dataset.avatar;
+  db.profile.photo="";
+  updateProfile();
+  save();
+ };
 });
 
 $("saveProfile").onclick=()=>{
@@ -688,29 +1547,54 @@ $("saveProfile").onclick=()=>{
 $("avatarFile").onchange=async e=>{
  let file=e.target.files[0];
  if(!file)return;
- if(!file.type.startsWith("image/")){alert("Select an image.");return}
- if(file.size>2*1024*1024){alert("Please select an image below 2 MB.");e.target.value="";return}
+
+ if(!file.type.startsWith("image/")){
+  alert("Select an image.");
+  return;
+ }
+
+ if(file.size>2*1024*1024){
+  alert("Please select an image below 2 MB.");
+  e.target.value="";
+  return;
+ }
 
  try{
-  let img=new Image(),url=URL.createObjectURL(file);
+  let img=new Image();
+  let url=URL.createObjectURL(file);
+
   img.onload=()=>{
-   let c=document.createElement("canvas"),size=160;
-   c.width=size;c.height=size;
+   let c=document.createElement("canvas");
+   let size=160;
+
+   c.width=size;
+   c.height=size;
+
    let ctx=c.getContext("2d");
    let scale=Math.max(size/img.width,size/img.height);
-   let w=img.width*scale,h=img.height*scale;
+   let w=img.width*scale;
+   let h=img.height*scale;
+
    ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+
    db.profile.photo=c.toDataURL("image/jpeg",.75);
+
    URL.revokeObjectURL(url);
-   save();updateProfile();
+   save();
+   updateProfile();
    e.target.value="";
   };
+
   img.onerror=()=>{
    URL.revokeObjectURL(url);
    alert("Unable to read image.");
   };
+
   img.src=url;
- }catch(err){alert("Image could not be processed.")}
+
+ }catch(err){
+  alert("Image could not be processed.");
+ }
 };
 
 $("removePhoto").onclick=()=>{
@@ -719,39 +1603,102 @@ $("removePhoto").onclick=()=>{
  save();
 };
 
+/* STORAGE */
+
 function updateStorage(){
- $("activeCount").textContent=db.tasks.filter(t=>!t.paused&&!t.archived).length;
- $("pausedCount").textContent=db.tasks.filter(t=>t.paused&&!t.archived).length;
- $("archivedCount").textContent=db.tasks.filter(t=>t.archived).length;
- $("recordCount").textContent=Object.values(db.records).reduce((n,r)=>n+Object.keys(r||{}).length,0);
+ $("activeCount").textContent=
+  db.tasks.filter(t=>!t.paused&&!t.archived).length;
+
+ $("pausedCount").textContent=
+  db.tasks.filter(t=>t.paused&&!t.archived).length;
+
+ $("archivedCount").textContent=
+  db.tasks.filter(t=>t.archived).length;
+
+ $("recordCount").textContent=
+  Object.values(db.records).reduce(
+   (n,r)=>n+Object.keys(r||{}).length,0
+  );
 }
 
 function download(content,name,type){
  let url=URL.createObjectURL(new Blob([content],{type}));
  let a=document.createElement("a");
+
  a.href=url;
  a.download=name;
  a.click();
+
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 
+/* JSON BACKUP */
+
 $("backup").onclick=()=>{
- download(JSON.stringify({...db,backupDate:new Date().toISOString()},null,2),"daily-tasks-backup.json","application/json");
+ download(
+  JSON.stringify({...db,backupDate:new Date().toISOString()},null,2),
+  "daily-tasks-backup.json",
+  "application/json"
+ );
 };
 
-$("csv").onclick=()=>{
- let rows=[["Date","Task","Category","Frequency","Status","Completed"]];
+/* CSV EXPORT */
 
- Object.entries(db.records).sort().forEach(([date,rec])=>{
-  Object.entries(rec||{}).forEach(([id,yes])=>{
+$("csv").onclick=()=>{
+ let rows=[
+  ["Date","Task","Category","Frequency","Priority","Status","Notes"]
+ ];
+
+ Object.keys(db.records).sort().forEach(date=>{
+  let rec=db.records[date]||{};
+
+  Object.entries(rec).forEach(([id,status])=>{
    let t=db.tasks.find(x=>x.id===id);
-   if(t)rows.push([date,t.name,t.category,freqLabel(t),t.status||"",yes?"Yes":"No"]);
+
+   if(t){
+    rows.push([
+     date,
+     t.name,
+     t.category||"Personal",
+     freqLabel(t),
+     t.priority||"Normal",
+     status,
+     t.notes||""
+    ]);
+   }
   });
  });
 
- let csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- download("\uFEFF"+csv,"daily-tasks-history.csv","text/csv;charset=utf-8");
+ db.tasks.forEach(t=>{
+  let hasRecord=Object.values(db.records).some(r=>
+   r&&Object.prototype.hasOwnProperty.call(r,t.id)
+  );
+
+  if(!hasRecord){
+   rows.push([
+    "",
+    t.name,
+    t.category||"Personal",
+    freqLabel(t),
+    t.priority||"Normal",
+    "Pending",
+    t.notes||""
+   ]);
+  }
+ });
+
+ let csv=rows.map(r=>
+  r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")
+ ).join("\r\n");
+
+ download(
+  "\uFEFF"+csv,
+  "daily-tasks-datewise-status.csv",
+  "text/csv;charset=utf-8"
+ );
 };
+
+/* RESTORE JSON */
 
 $("importBtn").onclick=()=>$("file").click();
 
@@ -761,34 +1708,78 @@ $("file").onchange=async e=>{
 
  try{
   let d=JSON.parse(await f.text());
-  if(!Array.isArray(d.tasks)||!d.records||typeof d.records!=="object")throw Error();
+
+  if(!Array.isArray(d.tasks)||!d.records||typeof d.records!=="object"){
+   throw Error();
+  }
 
   if(!confirm("Replace current data with this backup?"))return;
 
-  db={...db,...d,profile:{...db.profile,...(d.profile||{})}};
-  save();theme();updateProfile();renderToday();renderHeatmap();renderHistory();renderPaused();
+  db={
+   ...db,
+   ...d,
+   profile:{...db.profile,...(d.profile||{})}
+  };
+
+  selectedTasks.clear();
+  migrateRecords();
+  save();
+  theme();
+  updateProfile();
+  clearForm();
+  refreshViews();
+
   alert("Backup restored successfully.");
- }catch(err){alert("Invalid backup file.")}
+
+ }catch(err){
+  alert("Invalid backup file.");
+ }
+
  e.target.value="";
 };
+
+/* RESET */
 
 $("reset").onclick=()=>{
  if(!confirm("Delete all tasks, history and profile?"))return;
  if(!confirm("This cannot be undone. Continue?"))return;
 
- db={tasks:[],records:{},theme:"forest",profile:{name:"My Tasks",avatar:"👤",photo:""}};
- save();theme();updateProfile();clearForm();renderToday();renderHeatmap();renderHistory();renderPaused();
+ db={
+  tasks:[],
+  records:{},
+  theme:"forest",
+  profile:{name:"My Tasks",avatar:"👤",photo:""}
+ };
+
+ selectedTasks.clear();
+
+ save();
+ theme();
+ updateProfile();
+ clearForm();
+
+ $("allFromDate").value=dateNow();
+ $("allToDate").value=dateNow();
+ $("historyDate").value=dateNow();
+
+ refreshViews();
+ switchTab("today");
 };
+
+/* START */
 
 load();
 theme();
 updateProfile();
 clearForm();
-renderToday();
-renderHeatmap();
-renderHistory();
-renderPaused();
-updateStorage();
+
+$("allFromDate").value=dateNow();
+$("allToDate").value=dateNow();
+$("historyDate").value=dateNow();
+
+refreshViews();
+switchTab("today");
+
 </script>
 </body>
 </html>
