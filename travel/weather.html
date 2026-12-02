@@ -1,0 +1,906 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#137c4d">
+<title>Regional Weather Explorer Pro 2.0</title>
+
+<style>
+:root{
+--bg:#eef5f0;--card:#fff;--text:#20372b;
+--muted:#718078;--primary:#137c4d;--line:#dce8df;
+--soft:#e4f3e9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#086b3c,#19a36a);color:white;padding:22px 16px}
+header h2{margin:0 0 6px;font-size:22px}
+header p{margin:0;font-size:13px}
+main{max-width:1100px;margin:auto;padding:13px}
+.card{background:var(--card);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 3px 14px #183b2510}
+h3{font-size:16px;margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:6px}
+input,select{
+width:100%;padding:12px;border:1px solid var(--line);
+border-radius:9px;background:white;color:var(--text);
+font-size:14px;min-width:0
+}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.full{grid-column:1/-1}
+button{
+border:0;border-radius:9px;padding:12px 15px;
+background:var(--primary);color:white;font-weight:bold;
+font-size:13px;cursor:pointer
+}
+button.secondary{background:#e5efe8;color:#24583b}
+button:disabled{opacity:.5;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.error{color:#c0392b}
+.success{color:#137c4d}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;min-width:0}
+.stat small{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+.stat span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#edf5ef;color:#315640}
+.pill{display:inline-block;background:#e5f4e9;color:#137c4d;padding:4px 8px;border-radius:20px;font-size:10px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+canvas{width:100%;height:230px;display:block}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.note{background:#f0f6f1;padding:10px;border-radius:8px;font-size:12px;color:#55705d;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:600px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.card{padding:12px}
+header h2{font-size:20px}
+.stat strong{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌤 Regional Weather Explorer Pro</h2>
+<p>Temperature history, date range and regional weather analysis</p>
+</header>
+
+<main>
+
+<!-- LOCATION -->
+<section class="card">
+<h3>📍 Location Selection</h3>
+
+<div class="grid">
+
+<div class="full">
+<label>Search City / Region / Country</label>
+<input id="city" placeholder="Example: Mumbai, Delhi, London">
+</div>
+
+<div class="full">
+<button id="searchBtn" onclick="searchCity()">🔍 Search Location</button>
+</div>
+
+<div class="full" id="resultsBox" style="display:none">
+<label>Select Your Location From Results</label>
+<select id="locationResults" onchange="selectLocation()">
+<option value="">Choose a location</option>
+</select>
+</div>
+
+<div>
+<label>Latitude (-90 to 90)</label>
+<input id="lat" type="number" step="any" min="-90" max="90" placeholder="19.0760">
+</div>
+
+<div>
+<label>Longitude (-180 to 180)</label>
+<input id="lon" type="number" step="any" min="-180" max="180" placeholder="72.8777">
+</div>
+
+<div class="full">
+<button class="secondary" style="width:100%" onclick="useCoordinates()">
+📌 Use Coordinates
+</button>
+</div>
+
+<div class="full">
+<label>Confirmed Location</label>
+<input id="place" readonly placeholder="Search a city or use coordinates">
+</div>
+
+</div>
+
+<div class="actions">
+<button class="secondary" onclick="useMumbai()">Mumbai</button>
+<button class="secondary" onclick="useDelhi()">Delhi</button>
+<button class="secondary" onclick="useLondon()">London</button>
+<button class="secondary" onclick="clearLocation()">Clear</button>
+</div>
+
+<div id="locationStatus" class="status">
+Search a location or directly enter latitude and longitude.
+</div>
+</section>
+
+<!-- DATE RANGE -->
+<section class="card">
+<h3>📅 Temperature Date Range</h3>
+
+<div class="grid">
+<div>
+<label>Start Date</label>
+<input type="date" id="startDate">
+</div>
+<div>
+<label>End Date</label>
+<input type="date" id="endDate">
+</div>
+
+<div class="full">
+<label>Temperature Unit</label>
+<select id="unit" onchange="renderAll()">
+<option value="celsius">Celsius (°C)</option>
+<option value="fahrenheit">Fahrenheit (°F)</option>
+</select>
+</div>
+</div>
+
+<div class="actions">
+<button class="secondary" onclick="quickRange(7)">7 Days</button>
+<button class="secondary" onclick="quickRange(30)">30 Days</button>
+<button class="secondary" onclick="quickRange(90)">90 Days</button>
+<button class="secondary" onclick="quickRange(365)">1 Year</button>
+</div>
+
+<div class="actions">
+<button id="loadBtn" onclick="loadWeather()">🌡 Get Temperature Details</button>
+</div>
+
+<div id="status" class="status">Select location and date range.</div>
+</section>
+
+<!-- SUMMARY -->
+<section class="card">
+<div class="section-title">
+<h3>📊 Temperature Summary</h3>
+<span class="pill" id="recordCount">0 Records</span>
+</div>
+
+<div class="status" id="locationName">No region selected</div>
+
+<div class="stats">
+<div class="stat">
+<small>Highest Temperature</small>
+<strong id="highest">--</strong>
+<span>Maximum</span>
+</div>
+<div class="stat">
+<small>Lowest Temperature</small>
+<strong id="lowest">--</strong>
+<span>Minimum</span>
+</div>
+<div class="stat">
+<small>Average Temperature</small>
+<strong id="average">--</strong>
+<span>Daily average</span>
+</div>
+<div class="stat">
+<small>Total Rainfall</small>
+<strong id="rainfall">--</strong>
+<span>Millimetres</span>
+</div>
+</div>
+</section>
+
+<!-- CHART -->
+<section class="card">
+<h3>📈 Temperature Trend</h3>
+<canvas id="chart"></canvas>
+<div class="status">🔴 Maximum temperature &nbsp; 🔵 Minimum temperature</div>
+</section>
+
+<!-- TABLE -->
+<section class="card">
+<div class="section-title">
+<h3>📋 Daily Temperature Records</h3>
+<span class="pill" id="rangeLabel">Date wise</span>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Minimum</th>
+<th>Maximum</th>
+<th>Average</th>
+<th>Rain mm</th>
+<th>Wind km/h</th>
+<th>Sunrise</th>
+<th>Sunset</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody id="records">
+<tr><td colspan="9" class="empty">No records available.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="actions">
+<button class="secondary" onclick="exportCSV()">⬇ Export CSV</button>
+<button class="secondary" onclick="exportJSON()">⬇ Export JSON</button>
+</div>
+</section>
+
+<section class="card">
+<h3>ℹ️ Data Information</h3>
+<div class="note">
+• Historical weather: Open-Meteo Archive API.<br>
+• Current and future weather: Open-Meteo Forecast API.<br>
+• No API key required.<br>
+• Historical data availability depends on the selected dates and region.<br>
+• Future forecasts are generally available for approximately 16 days.<br>
+• All daily temperatures are in the selected region's local timezone.
+</div>
+</section>
+
+</main>
+
+<footer>Regional Weather Explorer Pro 2.0 · Powered by Open-Meteo</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let weatherData=[];
+let selectedPlace="";
+let selectedTimezone="";
+
+let locationConfirmed=false;
+let locationResults=[];
+
+function localDate(d){
+return d.getFullYear()+"-"+
+String(d.getMonth()+1).padStart(2,"0")+"-"+
+String(d.getDate()).padStart(2,"0");
+}
+
+function addDays(date,days){
+let d=new Date(date+"T12:00:00");
+d.setDate(d.getDate()+days);
+return localDate(d);
+}
+
+function setLocation(lat,lon,name){
+$("lat").value=lat;
+$("lon").value=lon;
+$("place").value=name;
+$("locationStatus").textContent="Location confirmed successfully.";
+$("locationStatus").className="status success";
+selectedPlace=name;
+locationConfirmed=true;
+}
+
+function useCoordinates(){
+let latRaw=$("lat").value.trim();
+let lonRaw=$("lon").value.trim();
+
+if(latRaw===""||lonRaw===""){
+alert("Please enter both latitude and longitude.");
+return;
+}
+
+let lat=Number(latRaw);
+let lon=Number(lonRaw);
+
+if(!Number.isFinite(lat)||lat < -90||lat > 90){
+alert("Latitude must be between -90 and 90.");
+return;
+}
+
+if(!Number.isFinite(lon)||lon < -180||lon > 180){
+alert("Longitude must be between -180 and 180.");
+return;
+}
+
+setLocation(lat,lon,"Coordinates: "+lat+", "+lon);
+$("resultsBox").style.display="none";
+}
+
+function useMumbai(){
+$("city").value="Mumbai";
+setLocation(19.0760,72.8777,"Mumbai, Maharashtra, India");
+}
+
+function useDelhi(){
+$("city").value="Delhi";
+setLocation(28.6139,77.2090,"Delhi, India");
+}
+
+function useLondon(){
+$("city").value="London";
+setLocation(51.5072,-0.1276,"London, United Kingdom");
+}
+
+function clearLocation(){
+$("city").value="";
+$("lat").value="";
+$("lon").value="";
+$("place").value="";
+$("resultsBox").style.display="none";
+$("locationStatus").textContent="Enter coordinates or search a city.";
+selectedPlace="";
+locationConfirmed=false;
+}
+
+async function searchCity(){
+
+let query=$("city").value.trim();
+
+if(!query){
+alert("Please enter a city or region name.");
+return;
+}
+
+let btn=$("searchBtn");
+btn.disabled=true;
+
+$("locationStatus").textContent="Searching locations...";
+$("locationStatus").className="status";
+
+try{
+
+let url="https://geocoding-api.open-meteo.com/v1/search?name="+
+encodeURIComponent(query)+
+"&count=10&language=en&format=json";
+
+let response=await fetch(url);
+
+if(!response.ok)throw new Error("Location search service unavailable.");
+
+let data=await response.json();
+
+if(!data.results||!data.results.length){
+throw new Error("No location found. Try another city name.");
+}
+
+locationResults=data.results;
+
+let select=$("locationResults");
+select.innerHTML='<option value="">-- Select your location --</option>';
+
+locationResults.forEach((r,index)=>{
+let option=document.createElement("option");
+option.value=index;
+
+option.textContent=[
+r.name,
+r.admin1,
+r.admin2,
+r.country
+].filter(Boolean).join(", ");
+
+select.appendChild(option);
+});
+
+$("resultsBox").style.display="block";
+
+if(locationResults.length===1){
+select.value="0";
+selectLocation();
+}else{
+$("locationStatus").textContent=
+locationResults.length+" locations found. Select the correct region from the list.";
+}
+
+}catch(error){
+$("locationStatus").textContent=error.message;
+$("locationStatus").className="status error";
+$("resultsBox").style.display="none";
+}finally{
+btn.disabled=false;
+}
+}
+
+function selectLocation(){
+
+let index=$("locationResults").value;
+
+if(index==="")return;
+
+let r=locationResults[Number(index)];
+
+if(!r)return;
+
+let name=[
+r.name,
+r.admin1,
+r.admin2,
+r.country
+].filter(Boolean).join(", ");
+
+setLocation(r.latitude,r.longitude,name);
+
+$("locationStatus").textContent=
+"Selected: "+name+
+" | Latitude: "+r.latitude+
+" | Longitude: "+r.longitude;
+}
+
+function quickRange(days){
+let today=localDate(new Date());
+$("endDate").value=today;
+$("startDate").value=addDays(today,-(days-1));
+}
+
+function getCoordinates(){
+
+let latRaw=$("lat").value.trim();
+let lonRaw=$("lon").value.trim();
+
+if(!latRaw||!lonRaw){
+throw new Error("Enter both latitude and longitude.");
+}
+
+let lat=Number(latRaw);
+let lon=Number(lonRaw);
+
+if(!Number.isFinite(lat)||lat < -90||lat > 90)
+throw new Error("Invalid latitude.");
+
+if(!Number.isFinite(lon)||lon < -180||lon > 180)
+throw new Error("Invalid longitude.");
+
+return {lat,lon};
+}
+
+async function fetchJSON(url){
+
+let response=await fetch(url);
+
+if(!response.ok){
+throw new Error("Weather service error: "+response.status);
+}
+
+return response.json();
+}
+
+async function loadWeather(){
+
+let btn=$("loadBtn");
+btn.disabled=true;
+
+weatherData=[];
+
+$("status").className="status";
+$("status").textContent="Connecting to weather service...";
+
+try{
+
+// Manual coordinates are accepted even without city selection.
+let {lat,lon}=getCoordinates();
+
+// Automatically confirm typed coordinates.
+if(!locationConfirmed){
+useCoordinates();
+}
+
+let start=$("startDate").value;
+let end=$("endDate").value;
+
+if(!start||!end)
+throw new Error("Select both start and end dates.");
+
+if(start>end)
+throw new Error("Start date cannot be later than end date.");
+
+let today=localDate(new Date());
+let forecastEnd=addDays(today,16);
+
+if(end>forecastEnd){
+throw new Error(
+"Forecast data is available only up to approximately 16 days ahead. Please select an earlier end date."
+);
+}
+
+let common=
+"latitude="+lat+
+"&longitude="+lon+
+"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,wind_speed_10m_max,sunrise,sunset"+
+"&temperature_unit=celsius"+
+"&wind_speed_unit=kmh"+
+"&timezone=auto";
+
+let jobs=[];
+
+// Historical dates
+let yesterday=addDays(today,-1);
+
+if(start<=yesterday){
+
+let historicalEnd=end<yesterday?end:yesterday;
+
+let url=
+"https://archive-api.open-meteo.com/v1/archive?"+
+common+
+"&start_date="+start+
+"&end_date="+historicalEnd;
+
+jobs.push({
+type:"Historical",
+promise:fetchJSON(url)
+});
+}
+
+// Today and future
+if(end>=today){
+
+let forecastStart=start>today?start:today;
+
+let url=
+"https://api.open-meteo.com/v1/forecast?"+
+common+
+"&forecast_days=16";
+
+jobs.push({
+type:"Forecast",
+promise:fetchJSON(url)
+});
+}
+
+if(!jobs.length)
+throw new Error("No matching dates found.");
+
+let results=await Promise.all(
+jobs.map(async job=>({
+type:job.type,
+data:await job.promise
+}))
+);
+
+let all=[];
+
+results.forEach(item=>{
+
+let daily=item.data.daily;
+
+if(!daily||!daily.time)return;
+
+if(item.data.timezone){
+selectedTimezone=item.data.timezone;
+}
+
+daily.time.forEach((date,i)=>{
+
+if(date<start||date>end)return;
+
+all.push({
+date:date,
+min:daily.temperature_2m_min?.[i]??null,
+max:daily.temperature_2m_max?.[i]??null,
+avg:daily.temperature_2m_mean?.[i]??null,
+rain:daily.precipitation_sum?.[i]??null,
+wind:daily.wind_speed_10m_max?.[i]??null,
+sunrise:daily.sunrise?.[i]??"--",
+sunset:daily.sunset?.[i]??"--",
+type:item.type
+});
+
+});
+
+});
+
+// Remove duplicates
+let unique={};
+
+all.forEach(r=>unique[r.date]=r);
+
+weatherData=Object.values(unique)
+.sort((a,b)=>a.date.localeCompare(b.date));
+
+if(!weatherData.length){
+throw new Error("No weather records returned for the selected dates.");
+}
+
+$("status").textContent=
+"Successfully loaded "+weatherData.length+
+" daily records. Timezone: "+selectedTimezone;
+
+$("status").className="status success";
+
+renderAll();
+
+}catch(error){
+
+$("status").textContent=error.message;
+$("status").className="status error";
+
+$("records").innerHTML=
+'<tr><td colspan="9" class="empty">Unable to load weather data.</td></tr>';
+
+clearSummary();
+
+}finally{
+btn.disabled=false;
+}
+}
+
+// Celsius to Fahrenheit display
+function convertTemp(v){
+if(v===null||v===undefined||!Number.isFinite(Number(v)))return null;
+
+let value=Number(v);
+
+if($("unit").value==="fahrenheit"){
+value=value*9/5+32;
+}
+
+return value;
+}
+
+function tempText(v){
+let value=convertTemp(v);
+if(value===null)return "--";
+
+return value.toFixed(1)+
+($("unit").value==="fahrenheit"?" °F":" °C");
+}
+
+function clearSummary(){
+["highest","lowest","average","rainfall"].forEach(id=>{
+$(id).textContent="--";
+});
+$("recordCount").textContent="0 Records";
+}
+
+function renderAll(){
+
+if(!weatherData.length)return;
+
+let maximum=weatherData
+.map(r=>r.max).filter(Number.isFinite);
+
+let minimum=weatherData
+.map(r=>r.min).filter(Number.isFinite);
+
+let average=weatherData
+.map(r=>r.avg).filter(Number.isFinite);
+
+const mean=arr=>arr.length?
+arr.reduce((a,b)=>a+b,0)/arr.length:null;
+
+$("highest").textContent=tempText(
+maximum.length?Math.max(...maximum):null
+);
+
+$("lowest").textContent=tempText(
+minimum.length?Math.min(...minimum):null
+);
+
+$("average").textContent=tempText(mean(average));
+
+let rain=weatherData.reduce(
+(sum,r)=>sum+(Number(r.rain)||0),0
+);
+
+$("rainfall").textContent=rain.toFixed(1)+" mm";
+
+$("recordCount").textContent=weatherData.length+" Records";
+
+$("locationName").textContent=
+selectedPlace+" | "+selectedTimezone;
+
+$("rangeLabel").textContent=
+weatherData[0].date+" to "+
+weatherData[weatherData.length-1].date;
+
+$("records").innerHTML=weatherData.map(r=>`
+
+<tr>
+<td>${r.date}</td>
+<td>${tempText(r.min)}</td>
+<td>${tempText(r.max)}</td>
+<td>${tempText(r.avg)}</td>
+<td>${r.rain==null?"--":Number(r.rain).toFixed(1)}</td>
+<td>${r.wind==null?"--":Number(r.wind).toFixed(1)}</td>
+<td>${r.sunrise==="--"?"--":r.sunrise.split("T")[1]||r.sunrise}</td>
+<td>${r.sunset==="--"?"--":r.sunset.split("T")[1]||r.sunset}</td>
+<td><span class="pill">${r.type}</span></td>
+</tr>
+
+`).join("");
+
+drawChart();
+}
+
+function drawChart(){
+
+let canvas=$("chart");
+let width=Math.max(300,canvas.clientWidth);
+let height=230;
+let ratio=window.devicePixelRatio||1;
+
+canvas.width=width*ratio;
+canvas.height=height*ratio;
+
+let ctx=canvas.getContext("2d");
+ctx.setTransform(ratio,0,0,ratio,0,0);
+
+ctx.clearRect(0,0,width,height);
+
+if(!weatherData.length)return;
+
+let values=weatherData.flatMap(r=>[
+convertTemp(r.min),convertTemp(r.max)
+]).filter(v=>v!==null);
+
+if(!values.length)return;
+
+let low=Math.floor(Math.min(...values)-2);
+let high=Math.ceil(Math.max(...values)+2);
+
+if(low===high){low-=2;high+=2;}
+
+let left=38,right=12,top=22,bottom=35;
+let w=width-left-right;
+let h=height-top-bottom;
+
+function x(i){
+return left+(weatherData.length===1?0:
+i/(weatherData.length-1)*w);
+}
+
+function y(v){
+return top+(high-v)/(high-low)*h;
+}
+
+// Grid
+ctx.font="10px Arial";
+ctx.fillStyle="#718078";
+ctx.strokeStyle="#e2ebe4";
+
+for(let i=0;i<=4;i++){
+let v=low+(high-low)*i/4;
+let yy=y(v);
+
+ctx.beginPath();
+ctx.moveTo(left,yy);
+ctx.lineTo(width-right,yy);
+ctx.stroke();
+
+ctx.fillText(v.toFixed(0)+"°",3,yy+3);
+}
+
+// Lines
+function line(key,color){
+
+ctx.beginPath();
+let started=false;
+
+weatherData.forEach((r,i)=>{
+
+let value=convertTemp(r[key]);
+
+if(value===null){
+started=false;
+return;
+}
+
+if(!started){
+ctx.moveTo(x(i),y(value));
+started=true;
+}else{
+ctx.lineTo(x(i),y(value));
+}
+
+});
+
+ctx.strokeStyle=color;
+ctx.lineWidth=2;
+ctx.stroke();
+}
+
+line("max","#e45151");
+line("min","#2787cf");
+
+// Date labels
+ctx.fillStyle="#718078";
+let count=Math.min(6,weatherData.length);
+
+for(let i=0;i<count;i++){
+let index=count===1?0:
+Math.round(i*(weatherData.length-1)/(count-1));
+
+ctx.fillText(
+weatherData[index].date.slice(5),
+x(index)-15,height-12
+);
+}
+
+ctx.fillStyle="#e45151";
+ctx.fillRect(left,4,9,9);
+ctx.fillStyle="#718078";
+ctx.fillText("Maximum",left+13,13);
+
+ctx.fillStyle="#2787cf";
+ctx.fillRect(left+85,4,9,9);
+ctx.fillStyle="#718078";
+ctx.fillText("Minimum",left+98,13);
+}
+
+function downloadFile(content,name,type){
+
+let blob=new Blob([content],{
+type:type+";charset=utf-8"
+});
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+
+a.href=url;
+a.download=name;
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportCSV(){
+
+if(!weatherData.length){
+alert("Load temperature records first.");
+return;
+}
+
+let headers=[
+"Date","Minimum_C","Maximum_C","Average_C",
+"Rainfall_mm","Wind_kmh","Sunrise","Sunset","Source"
+];
+
+let rows=weatherData.map(r=>[
+r.date,r.min,r.max,r.avg,r.rain,r.wind,
+r.sunrise,r.sunset,r.type
+]);
+
+let csv=[headers,...rows].map(row=>
+row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+).join("\n");
+
+downloadFile(csv,"regional_temperature.csv","text/csv");
+}
+
+function exportJSON(){
+
+if(!weatherData.length){
+alert("Load temperature records first.");
+return;
+}
+
+downloadFile(JSON.stringify({
+location:selectedPlace,
+timezone:selectedTimezone,
+unit:$("unit").value,
+startDate:$("startDate").value,
+endDate:$("endDate").value,
+records:weatherData
+},null,2),"regional_temperature.json","application/json");
+}
+
+// Initial setup
+quickRange(30);
+
+// Resize chart
+window.addEventListener("resize",()=>{
+if(weatherData.length)drawChart();
+});
+
+</script>
+</body>
+</html>
