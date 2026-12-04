@@ -1,0 +1,989 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b45">
+<title>Swayam Personal Diary Blog Pro</title>
+<style>
+:root{
+ --bg:#eef4ef;--card:#fff;--ink:#20372a;--muted:#718276;
+ --line:#dce7de;--pri:#176b45;--soft:#e5f2e9;
+ --danger:#b94141;--shadow:0 5px 20px #173c2410
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 12px;background:var(--soft);color:var(--pri);font-weight:650}
+button.primary{background:var(--pri);color:white}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.danger{background:#fff0f0;color:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;outline:none}
+textarea{resize:vertical;min-height:100px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 5px}
+.hidden{display:none!important}
+.app{max-width:1250px;margin:auto;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--pri);color:white;display:grid;place-items:center;font-size:21px}
+.brand h1{font-size:19px;margin:0}
+.brand small{color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:14px}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.side{padding:13px;height:max-content;position:sticky;top:10px}
+.nav{display:grid;gap:5px;margin:10px 0}
+.nav button{text-align:left;background:transparent;color:var(--ink);font-weight:550}
+.nav button.active{background:var(--soft);color:var(--pri)}
+.main{min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+.stat{padding:12px}
+.stat strong{display:block;font-size:22px}
+.stat span,.muted{color:var(--muted);font-size:12px}
+.entries{display:grid;gap:12px}
+.entry{overflow:hidden;cursor:pointer}
+.entry:hover{border-color:#9abda5}
+.entry-content{padding:14px}
+.entry h3{margin:0 0 6px;font-size:18px}
+.entry p{white-space:pre-wrap;line-height:1.7;margin:10px 0}
+.meta{font-size:11px;color:var(--muted);display:flex;gap:9px;flex-wrap:wrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;padding:3px 8px;border-radius:30px;background:var(--soft);color:var(--pri)}
+.editor{padding:16px}
+.editorgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field.full{grid-column:1/-1}
+.editorfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:40px 15px;color:var(--muted)}
+.calendar{padding:14px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid div{min-height:38px;border-radius:9px;display:grid;place-items:center;font-size:12px}
+.calgrid .dayname{min-height:25px;color:var(--muted);font-weight:700}
+.calday{background:#f3f7f3;cursor:pointer;position:relative}
+.calday.has:after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--pri)}
+.calday.selected{background:var(--pri);color:white}
+.calday.today{outline:1px solid var(--pri)}
+.authback,.modalback{position:fixed;inset:0;background:#10251988;display:grid;place-items:center;padding:15px;z-index:50;overflow:auto}
+.authback{z-index:100;background:var(--bg)}
+.authcard,.modal{background:var(--card);border-radius:17px;padding:22px;width:min(440px,100%);box-shadow:0 15px 50px #0002}
+.secure{background:var(--soft);border-radius:11px;padding:10px;font-size:12px;color:var(--pri);margin:12px 0}
+.authBtns{display:grid;gap:8px;margin-top:12px}
+.authBtns button{width:100%}
+.smalllink{background:none;padding:4px;color:var(--pri);text-decoration:underline}
+.warn{font-size:12px;color:var(--danger)}
+.block-tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:8px;background:var(--bg);border-radius:10px;margin-bottom:8px}
+.block-tools button{padding:6px 9px}
+.block-tools select{width:auto;padding:6px;font-size:12px}
+.block-tools input[type=color]{width:35px;height:32px;padding:2px}
+.content-block{border:1px solid var(--line);border-radius:12px;padding:11px;margin:10px 0;background:var(--card)}
+.block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.block-head strong{font-size:12px;color:var(--muted)}
+.block-actions{display:flex;gap:4px;flex-wrap:wrap}
+.block-actions button{padding:5px 8px;font-size:12px}
+.block-text{min-height:95px;outline:none;line-height:1.8;padding:8px;border:1px dashed var(--line);border-radius:8px;overflow-wrap:anywhere}
+.block-text:empty:before{content:"Write your text here...";color:var(--muted)}
+.block-media{max-width:100%;display:block;margin:auto;border-radius:10px}
+.block-media.image{max-height:360px;object-fit:contain}
+.block-media video,.block-media audio{width:100%}
+.media-info{font-size:12px;color:var(--muted);padding:8px}
+.insertbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px;background:var(--soft);border-radius:12px;margin:12px 0}
+.insertbar b{width:100%;font-size:12px;color:var(--pri)}
+.block-hint{font-size:11px;color:var(--muted);margin:4px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#20372a;color:white;padding:10px 15px;border-radius:12px;z-index:150;max-width:90vw}
+.viewmedia{position:fixed;inset:0;background:#000e;z-index:120;display:grid;place-items:center;padding:15px}
+.viewmedia img,.viewmedia video{max-width:95vw;max-height:80vh;border-radius:12px}
+.viewmedia audio{width:min(600px,90vw)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:760px){
+ .app{padding:9px}.layout{grid-template-columns:1fr}.side{position:static;padding:9px}
+ .side .nav{display:flex;overflow:auto;margin:0}.nav button{white-space:nowrap;padding:8px 10px}
+ .side .filters{display:none}.stats{grid-template-columns:repeat(2,1fr)}
+ .editorgrid{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .top{align-items:flex-start}.brand h1{font-size:16px}.actions button{padding:8px}
+}
+</style>
+</head>
+<body>
+
+<div id="auth" class="authback">
+ <div class="authcard">
+  <div class="brand"><div class="logo">✎</div><div><h1>Swayam Personal Diary</h1><small>Encrypted private blog journal</small></div></div>
+  <div class="secure">🔒 AES-256-GCM · PBKDF2-SHA-256 · Local IndexedDB · Recovery code</div>
+
+  <div id="setupBox" class="hidden">
+   <h2>Create your diary</h2>
+   <label>MASTER PASSWORD</label><input id="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+   <label>CONFIRM PASSWORD</label><input id="confirmPass" type="password" autocomplete="new-password">
+   <div class="authBtns"><button class="primary" id="createAccount">Create secure diary</button></div>
+  </div>
+
+  <div id="loginBox" class="hidden">
+   <h2>Welcome back</h2><p class="muted">Unlock your private diary.</p>
+   <label>MASTER PASSWORD</label><input id="loginPass" type="password" autocomplete="current-password">
+   <div class="authBtns"><button class="primary" id="loginBtn">Unlock diary</button><button class="smalllink" id="forgotBtn">Forgot password? Use recovery code</button></div>
+  </div>
+
+  <div id="recoverBox" class="hidden">
+   <h2>Reset master password</h2>
+   <p class="muted">Enter the recovery code you saved during setup.</p>
+   <label>RECOVERY CODE</label>
+   <input id="recoveryInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste your recovery code">
+   <label>NEW MASTER PASSWORD</label><input id="resetPass" type="password" autocomplete="new-password">
+   <label>CONFIRM PASSWORD</label><input id="resetConfirm" type="password" autocomplete="new-password">
+   <div class="authBtns"><button class="primary" id="resetBtn">Verify code and reset password</button><button class="smalllink" id="backLogin">Back to login</button></div>
+  </div>
+
+  <div id="recoveryShow" class="hidden">
+   <h2>Save your recovery code</h2>
+   <p class="muted">This code is shown only once. Save it somewhere private.</p>
+   <div id="recoveryCode" style="font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:10px"></div>
+   <div class="authBtns"><button id="copyRecovery">Copy recovery code</button><button class="primary" id="continueDiary">I saved it — continue</button></div>
+  </div>
+
+  <p id="authError" class="warn"></p>
+  <p class="muted">Local-only storage. Export encrypted backups regularly. Clearing browser data may erase your diary.</p>
+ </div>
+</div>
+
+<div id="app" class="hidden">
+ <div class="app">
+  <header class="top">
+   <div class="brand"><div class="logo">✎</div><div><h1>Swayam Personal Diary</h1><small>My thoughts · stories · memories</small></div></div>
+   <div class="actions">
+    <button class="ghost" id="themeBtn">◐ Theme</button>
+    <button class="ghost" id="backupBtn">↧ Backup</button>
+    <button class="ghost" id="importBtn">↥ Import</button>
+    <button class="danger" id="lockBtn">🔒 Lock</button>
+    <button class="primary" id="newBtn">＋ New</button>
+   </div>
+  </header>
+
+  <div class="layout">
+   <aside class="panel side">
+    <b>My Diary</b><small class="muted" id="totalLabel" style="float:right">0 entries</small>
+    <nav class="nav" id="nav">
+     <button class="active" data-view="all">▤ All entries</button>
+     <button data-view="favorites">♡ Favorites</button>
+     <button data-view="calendar">▦ Calendar</button>
+     <button data-view="trash">♲ Trash</button>
+    </nav>
+    <div class="filters">
+     <label>MOOD</label><select id="moodFilter"><option value="">All moods</option><option>😊 Happy</option><option>😌 Calm</option><option>❤️ Loved</option><option>🙏 Grateful</option><option>🤔 Thoughtful</option><option>😐 Okay</option><option>😔 Sad</option><option>😣 Stressed</option><option>😴 Tired</option><option>🔥 Motivated</option></select>
+     <label>TAG</label><select id="tagFilter"><option value="">All tags</option></select>
+     <label>MONTH</label><input type="month" id="monthFilter">
+    </div>
+    <hr><small class="muted">Diary text and attachments are encrypted before saving.</small>
+   </aside>
+
+   <main class="main">
+    <section id="listView">
+     <div class="stats">
+      <div class="card stat"><strong id="statTotal">0</strong><span>Total entries</span></div>
+      <div class="card stat"><strong id="statMonth">0</strong><span>This month</span></div>
+      <div class="card stat"><strong id="statFav">0</strong><span>Favorites</span></div>
+      <div class="card stat"><strong id="statDays">0</strong><span>Writing days</span></div>
+     </div>
+     <div class="toolbar">
+      <input id="search" placeholder="🔎 Search diary, thoughts, tags...">
+      <select id="sort" style="width:auto"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Title A–Z</option></select>
+      <button class="ghost" id="clearFilters">Clear</button>
+     </div>
+     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b id="listTitle">All entries</b><small class="muted" id="resultCount"></small></div>
+     <div class="entries" id="entries"></div>
+    </section>
+
+    <section id="editorView" class="hidden">
+     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b id="editorTitle">New diary story</b><button class="ghost" id="backBtn">← Back</button></div>
+     <div class="panel editor">
+      <div class="editorgrid">
+       <div class="field full"><label>STORY TITLE</label><input id="entryTitle" maxlength="120" placeholder="Give this memory a title..."></div>
+       <div><label>DATE</label><input type="date" id="entryDate"></div>
+       <div><label>MOOD</label><select id="entryMood"><option value="">Choose mood</option><option>😊 Happy</option><option>😌 Calm</option><option>❤️ Loved</option><option>🙏 Grateful</option><option>🤔 Thoughtful</option><option>😐 Okay</option><option>😔 Sad</option><option>😣 Stressed</option><option>😴 Tired</option><option>🔥 Motivated</option></select></div>
+      </div>
+
+      <div class="insertbar">
+       <b>INSERT CONTENT — choose where the new block should go</b>
+       <button type="button" id="addText">＋ Text</button>
+       <button type="button" id="addImage">＋ Image</button>
+       <button type="button" id="addAudio">＋ Audio</button>
+       <button type="button" id="addVideo">＋ Video</button>
+       <span class="block-hint" id="insertHint">New blocks are added at the end. Select a block to insert after it.</span>
+      </div>
+      <div id="blocks"></div>
+      <div class="block-hint">Tip: select a block, then add another block to insert it immediately after the selected block. Use ↑ and ↓ to reorder blocks.</div>
+      <input id="blockFileInput" type="file" class="hidden" multiple>
+      <div class="editorgrid" style="margin-top:12px">
+       <div class="field full"><label>TAGS (comma separated)</label><input id="entryTags" placeholder="family, travel, learning"></div>
+       <div><label>WEATHER</label><select id="entryWeather"><option value="">Not set</option><option>☀️ Sunny</option><option>🌤️ Partly cloudy</option><option>☁️ Cloudy</option><option>🌧️ Rainy</option><option>⛈️ Stormy</option><option>🌫️ Foggy</option></select></div>
+       <div><label>ENERGY LEVEL</label><select id="entryEnergy"><option value="">Not set</option><option>1 – Very low</option><option>2 – Low</option><option>3 – Normal</option><option>4 – High</option><option>5 – Excellent</option></select></div>
+       <div class="field full"><label><input type="checkbox" id="entryFav" style="width:auto"> Mark as favorite</label></div>
+      </div>
+      <div class="editorfoot">
+       <div style="display:flex;gap:7px"><button class="primary" id="saveBtn">Save encrypted story</button><button class="ghost" id="printEntry">Print</button></div>
+       <div style="display:flex;gap:7px"><button class="danger hidden" id="deleteBtn">Move to trash</button><button class="ghost" id="cancelBtn">Cancel</button></div>
+      </div>
+     </div>
+    </section>
+
+    <section id="calendarView" class="hidden">
+     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Diary calendar</b><button class="primary" id="calendarNew">＋ Add entry</button></div>
+     <div class="panel calendar">
+      <div class="calhead"><button class="ghost" id="prevMonth">‹</button><b id="calTitle"></b><button class="ghost" id="nextMonth">›</button></div>
+      <div class="calgrid" id="calendar"></div>
+     </div>
+     <h3 id="selectedDateTitle"></h3><div class="entries" id="dayEntries"></div>
+    </section>
+
+    <section id="trashView" class="hidden">
+     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Recently deleted</b><button class="danger" id="emptyTrash">Empty trash</button></div>
+     <div class="entries" id="trashEntries"></div>
+    </section>
+   </main>
+  </div>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modalRoot"></div>
+
+<script>
+(()=>{'use strict';
+
+const DB='SwayamDiaryBlogDB',META='meta',DATA='records',CONFIG='config';
+let db,key=null,view='all',editing=null,blocks=[],selectedBlock=-1;
+let calDate=new Date(),selectedDay=new Date().toISOString().slice(0,10);
+let toastTimer,activeFileKind='image',pendingCode='';
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+
+function notify(s){
+ $('toast').textContent=s;$('toast').classList.remove('hidden');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2800);
+}
+function authError(s){$('authError').textContent=s||''}
+function authMode(mode){
+ ['setupBox','loginBox','recoverBox','recoveryShow'].forEach(id=>$(id).classList.toggle('hidden',id!==mode));
+ authError('');
+}
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  let r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>{
+   let d=r.result;
+   if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:'id'});
+   if(!d.objectStoreNames.contains(DATA))d.createObjectStore(DATA,{keyPath:'id'});
+  };
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ });
+}
+function store(name,mode,fn){
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction(name,mode),r=fn(tx.objectStore(name));
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+const getMeta=()=>store(META,'readonly',s=>s.get(CONFIG));
+const setMeta=x=>store(META,'readwrite',s=>s.put(x));
+const getRecords=()=>store(DATA,'readonly',s=>s.getAll());
+const putRecord=x=>store(DATA,'readwrite',s=>s.put(x));
+const deleteRecord=id=>store(DATA,'readwrite',s=>s.delete(id));
+
+function rand(n=16){return crypto.getRandomValues(new Uint8Array(n))}
+function b64(bytes){
+ let s='';for(let b of new Uint8Array(bytes))s+=String.fromCharCode(b);return btoa(s);
+}
+function un64(s){
+ let x=atob(s),a=new Uint8Array(x.length);
+ for(let i=0;i<x.length;i++)a[i]=x.charCodeAt(i);
+ return a;
+}
+function hex(bytes){return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
+
+/* FIX: Keep every alphanumeric character.
+   Old recovery codes may contain letters G-Z. */
+function normalizeCode(s){
+ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+}
+
+async function derive(pass,salt){
+ let material=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey(
+  {name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},
+  material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
+ );
+}
+async function wrap(raw,pass,salt){
+ let k=await derive(pass,salt),iv=rand(12);
+ let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw);
+ return {salt:b64(salt),iv:b64(iv),wrapped:b64(cipher)};
+}
+async function unwrap(obj,pass){
+ if(!obj||!obj.salt||!obj.iv||!obj.wrapped)throw Error('Missing key information');
+ let k=await derive(pass,un64(obj.salt));
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:un64(obj.iv)},k,un64(obj.wrapped));
+}
+async function importDataKey(raw){
+ return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+}
+async function encryptData(value){
+ if(!key)throw Error('Diary is locked');
+ let iv=rand(12),plain=enc.encode(JSON.stringify(value));
+ let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+ return {id:value.id,iv:b64(iv),cipher:b64(cipher),updated:Date.now()};
+}
+async function decryptRecord(r){
+ let plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(r.iv)},key,un64(r.cipher));
+ return JSON.parse(dec.decode(plain));
+}
+async function all(){
+ let rows=await getRecords(),out=[];
+ for(let r of rows){
+  try{out.push(await decryptRecord(r))}
+  catch(e){console.warn('Could not decrypt diary entry',r.id)}
+ }
+ return out;
+}
+
+/* Setup */
+function makeRecoveryCode(){return hex(rand(24))}
+async function setup(){
+ let p=$('newPass').value,c=$('confirmPass').value;
+ if(p.length<8)return authError('Master password must contain at least 8 characters.');
+ if(p!==c)return authError('Master passwords do not match.');
+ try{
+  let raw=rand(32),code=makeRecoveryCode();
+  let passwordWrap=await wrap(raw,p,rand(16));
+  let recoveryWrap=await wrap(raw,code,rand(16));
+
+  // Verify both wrappers before saving the configuration.
+  let checkPassword=await unwrap(passwordWrap,p);
+  let checkRecovery=await unwrap(recoveryWrap,code);
+  if(checkPassword.byteLength!==32||checkRecovery.byteLength!==32)
+   throw Error('Key verification failed');
+
+  let newKey=await importDataKey(raw);
+  await setMeta({
+   id:CONFIG,passwordWrap,recoveryWrap,
+   created:Date.now(),version:3
+  });
+  key=newKey;pendingCode=code;
+  $('recoveryCode').textContent=code;
+  $('newPass').value='';$('confirmPass').value='';
+  authMode('recoveryShow');
+ }catch(e){key=null;authError('Setup failed: '+e.message)}
+}
+async function login(){
+ let password=$('loginPass').value;
+ if(!password)return authError('Enter your master password.');
+ try{
+  let cfg=await getMeta();
+  if(!cfg)throw Error('Diary configuration not found');
+  let raw=await unwrap(cfg.passwordWrap,password);
+  if(raw.byteLength!==32)throw Error('Invalid key');
+  key=await importDataKey(raw);
+  $('loginPass').value='';
+  showApp();
+ }catch(e){
+  key=null;authError('Master password is incorrect. Check the exact password and try again.');
+ }
+}
+
+/* FIXED RECOVERY FUNCTION */
+async function resetPassword(){
+ const code=normalizeCode($('recoveryInput').value);
+ const p=$('resetPass').value;
+ const c=$('resetConfirm').value;
+
+ if(!code)return authError('Please enter your recovery code.');
+
+ // Older codes may be 29-32 characters after Base64 symbols were removed.
+ // New codes are 48 hexadecimal characters.
+ if(code.length<20||code.length>48)
+  return authError('Invalid recovery code length. Check the original saved code.');
+
+ if(!/^[A-Z0-9]+$/.test(code))
+  return authError('Recovery code contains invalid characters.');
+
+ if(p.length<8)
+  return authError('New master password must contain at least 8 characters.');
+
+ if(p!==c)
+  return authError('New master passwords do not match.');
+
+ const btn=$('resetBtn');
+ btn.disabled=true;
+ btn.textContent='Verifying...';
+
+ try{
+  const cfg=await getMeta();
+  if(!cfg||!cfg.recoveryWrap)
+   throw Error('Recovery information not found.');
+
+  // Decrypt the original 32-byte data key using the recovery code.
+  const raw=await unwrap(cfg.recoveryWrap,code);
+  if(raw.byteLength!==32)
+   throw Error('Invalid encryption key.');
+
+  const recoveredKey=await importDataKey(raw);
+
+  // Create a new password wrapper around the SAME data key.
+  const newPasswordWrap=await wrap(raw,p,rand(16));
+
+  // Verify new password wrapper before changing database metadata.
+  const verification=await unwrap(newPasswordWrap,p);
+  if(verification.byteLength!==32)
+   throw Error('New password verification failed.');
+
+  // Only replace passwordWrap.
+  // Do not change recoveryWrap; the original recovery code remains valid.
+  cfg.passwordWrap=newPasswordWrap;
+  cfg.version=3;
+  cfg.updated=Date.now();
+
+  await setMeta(cfg);
+
+  key=recoveredKey;
+  $('recoveryInput').value='';
+  $('resetPass').value='';
+  $('resetConfirm').value='';
+  $('loginPass').value='';
+
+  authError('');
+  showApp();
+  notify('Master password reset successfully. Diary entries preserved.');
+
+ }catch(e){
+  console.error('Recovery error:',e);
+  key=null;
+  authError('Recovery failed. Check the original code carefully. Your existing diary data has not been intentionally deleted.');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='Verify code and reset password';
+ }
+}
+
+function safe(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+function dateFmt(s){
+ return s?new Date(s+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+}
+function tagsHTML(x){return(x.tags||[]).map(t=>`<span class="chip">#${safe(t)}</span>`).join('')}
+function kindIcon(k){return k==='image'?'🖼️':k==='video'?'🎬':'🎵'}
+
+function legacyBlocks(x){
+ if(Array.isArray(x.blocks))return x.blocks;
+ let result=[];
+ if(x.body)result.push({id:uid(),type:'text',html:safe(x.body).replace(/\n/g,'<br>')});
+ (x.media||[]).forEach(m=>{
+  result.push({id:m.id||uid(),type:m.kind||'image',name:m.name||'Attachment',mime:m.type||'',data:m.data||''});
+ });
+ return result;
+}
+function textFromBlocks(list){
+ return list.filter(b=>b.type==='text').map(b=>{
+  let d=document.createElement('div');d.innerHTML=b.html||'';return d.innerText||d.textContent||'';
+ }).join(' ').trim();
+}
+function cleanHTML(html){
+ let template=document.createElement('template');template.innerHTML=html||'';
+ const allowed=['B','STRONG','I','EM','U','S','BR','P','DIV','SPAN','UL','OL','LI','BLOCKQUOTE','H1','H2','H3'];
+ function clean(node){
+  [...node.childNodes].forEach(child=>{
+   if(child.nodeType===1){
+    if(!allowed.includes(child.tagName)){
+     child.replaceWith(...child.childNodes);return;
+    }
+    [...child.attributes].forEach(a=>{
+     if(!['style'].includes(a.name.toLowerCase()))child.removeAttribute(a.name);
+    });
+    if(child.hasAttribute('style')){
+     let st=child.getAttribute('style');
+     let safeStyles=[];
+     st.split(';').forEach(rule=>{
+      let p=rule.split(':');if(p.length<2)return;
+      let name=p[0].trim().toLowerCase(),val=p.slice(1).join(':').trim();
+      if(['color','background-color','font-size','font-family','text-align'].includes(name)&&
+         !/url|expression|javascript/i.test(val))safeStyles.push(name+':'+val);
+     });
+     if(safeStyles.length)child.setAttribute('style',safeStyles.join(';'));
+     else child.removeAttribute('style');
+    }
+    clean(child);
+   }else if(child.nodeType!==3)child.remove();
+  });
+ }
+ clean(template.content);
+ return template.innerHTML;
+}
+
+/* Editor blocks */
+function insertBlock(block){
+ let at=selectedBlock>=0?selectedBlock+1:blocks.length;
+ blocks.splice(at,0,block);selectedBlock=at;renderBlocks();
+}
+function newTextBlock(){insertBlock({id:uid(),type:'text',html:''})}
+function renderBlocks(){
+ const root=$('blocks');
+ root.innerHTML='';
+ if(!blocks.length){
+  root.innerHTML='<div class="panel empty">Your story is empty. Start by adding a text block, image, audio or video.</div>';
+  return;
+ }
+ blocks.forEach((b,i)=>{
+  let box=document.createElement('div');
+  box.className='content-block';
+  box.dataset.index=i;
+  let head=document.createElement('div');
+  head.className='block-head';
+  let title=document.createElement('strong');
+  title.textContent=(i+1)+'. '+(b.type==='text'?'TEXT':b.type.toUpperCase());
+  let actions=document.createElement('div');actions.className='block-actions';
+  const action=(label,fn,cls='')=>{
+   let bt=document.createElement('button');bt.type='button';bt.textContent=label;
+   if(cls)bt.className=cls;bt.onclick=fn;actions.appendChild(bt);
+  };
+  action('Select',()=>{selectedBlock=i;renderBlocks()});
+  action('↑',()=>moveBlock(i,-1));
+  action('↓',()=>moveBlock(i,1));
+  action('＋ After',()=>{selectedBlock=i;notify('New block will be inserted after this block')});
+  action('Delete',()=>{if(confirm('Delete this content block?')){blocks.splice(i,1);selectedBlock=Math.min(i,blocks.length-1);renderBlocks()}},'danger');
+  head.append(title,actions);box.appendChild(head);
+
+  if(b.type==='text'){
+   let tools=document.createElement('div');tools.className='block-tools';
+   const cmd=(label,command,value=null)=>{
+    let bt=document.createElement('button');bt.type='button';bt.textContent=label;
+    bt.onmousedown=e=>e.preventDefault();
+    bt.onclick=()=>{editor.focus();document.execCommand(command,false,value);b.html=cleanHTML(editor.innerHTML)};
+    tools.appendChild(bt);
+   };
+   let font=document.createElement('select');
+   font.innerHTML='<option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option>';
+   font.title='Font family';
+   font.onchange=()=>{editor.focus();document.execCommand('fontName',false,font.value);b.html=cleanHTML(editor.innerHTML)};
+   tools.appendChild(font);
+   let size=document.createElement('select');
+   size.title='Text size';
+   size.innerHTML='<option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Very large</option><option value="6">Heading</option>';
+   size.onchange=()=>{editor.focus();document.execCommand('fontSize',false,size.value);b.html=cleanHTML(editor.innerHTML)};
+   tools.appendChild(size);
+   let color=document.createElement('input');color.type='color';color.value='#20372a';color.title='Text colour';
+   color.oninput=()=>{editor.focus();document.execCommand('foreColor',false,color.value);b.html=cleanHTML(editor.innerHTML)};
+   tools.appendChild(color);
+   cmd('B','bold');cmd('I','italic');cmd('U','underline');
+   cmd('Left','justifyLeft');cmd('Center','justifyCenter');cmd('Right','justifyRight');
+   box.appendChild(tools);
+
+   let editor=document.createElement('div');
+   editor.className='block-text';editor.contentEditable='true';editor.spellcheck=true;
+   editor.innerHTML=b.html||'';
+   editor.onfocus=()=>{selectedBlock=i;};
+   editor.oninput=()=>{b.html=cleanHTML(editor.innerHTML)};
+   editor.onblur=()=>{b.html=cleanHTML(editor.innerHTML)};
+   box.appendChild(editor);
+  }else{
+   let info=document.createElement('div');info.className='media-info';
+   info.textContent=kindIcon(b.type)+' '+(b.name||'Media attachment')+' · '+(b.mime||b.type);
+   box.appendChild(info);
+   if(b.type==='image'){
+    let img=document.createElement('img');img.className='block-media image';img.loading='lazy';img.alt=b.name||'Diary image';img.src=b.data;box.appendChild(img);
+   }else{
+    let btn=document.createElement('button');btn.type='button';
+    btn.textContent=b.type==='video'?'▶ Load and play video':'▶ Load and play audio';
+    btn.onclick=()=>{
+     if(box.querySelector('video,audio'))return;
+     let el=document.createElement(b.type);el.controls=true;el.preload='none';el.className='block-media';
+     el.src=b.data;el.style.width='100%';box.appendChild(el);
+     btn.remove();el.play().catch(()=>{});
+    };
+    box.appendChild(btn);
+   }
+  }
+  if(i===selectedBlock)box.style.borderColor='var(--pri)';
+  root.appendChild(box);
+ });
+}
+function moveBlock(i,dir){
+ let n=i+dir;if(n<0||n>=blocks.length)return;
+ [blocks[i],blocks[n]]=[blocks[n],blocks[i]];
+ selectedBlock=n;renderBlocks();
+}
+
+/* Media processing */
+function readData(file){
+ return new Promise((resolve,reject)=>{
+  let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file);
+ });
+}
+async function compressImage(file){
+ let src=await readData(file);
+ let img=await new Promise((resolve,reject)=>{
+  let i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src;
+ });
+ let scale=Math.min(1,1800/Math.max(img.width,img.height));
+ let w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+ let c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').drawImage(img,0,0,w,h);
+ return c.toDataURL('image/jpeg',.78);
+}
+async function pickMedia(kind){
+ activeFileKind=kind;
+ let inp=$('blockFileInput');
+ inp.accept=kind==='image'?'image/*':kind==='audio'?'audio/*':'video/*';
+ inp.multiple=true;inp.click();
+}
+async function handleFiles(files){
+ for(let f of files){
+  if(blocks.filter(b=>b.type!=='text').length>=20){notify('Maximum 20 media blocks per entry');break}
+  if(activeFileKind==='image'&&!f.type.startsWith('image/'))continue;
+  if(activeFileKind==='audio'&&!f.type.startsWith('audio/'))continue;
+  if(activeFileKind==='video'&&!f.type.startsWith('video/'))continue;
+  if(activeFileKind!=='image'&&f.size>15*1024*1024){notify(f.name+' exceeds the 15 MB audio/video limit');continue}
+  if(activeFileKind==='image'&&f.size>25*1024*1024){notify(f.name+' exceeds the 25 MB image limit');continue}
+  try{
+   notify('Processing '+f.name+'…');
+   let data=activeFileKind==='image'?await compressImage(f):await readData(f);
+   insertBlock({id:uid(),type:activeFileKind,name:f.name.slice(0,120),mime:activeFileKind==='image'?'image/jpeg':f.type,data});
+  }catch(e){notify('Could not load '+f.name)}
+ }
+}
+$('blockFileInput').onchange=async e=>{await handleFiles([...e.target.files]);e.target.value=''};
+$('addText').onclick=newTextBlock;
+$('addImage').onclick=()=>pickMedia('image');
+$('addAudio').onclick=()=>pickMedia('audio');
+$('addVideo').onclick=()=>pickMedia('video');
+
+function resetEditor(){
+ editing=null;blocks=[];selectedBlock=-1;
+ $('editorTitle').textContent='New diary story';
+ ['entryTitle','entryTags'].forEach(id=>$(id).value='');
+ $('entryDate').value=today();$('entryMood').value='';
+ $('entryWeather').value='';$('entryEnergy').value='';
+ $('entryFav').checked=false;
+ $('deleteBtn').classList.add('hidden');
+ $('saveBtn').textContent='Save encrypted story';
+ renderBlocks();
+}
+async function editEntry(id){
+ let x=(await all()).find(a=>a.id===id);if(!x)return;
+ editing=x.id;blocks=legacyBlocks(x).map(b=>({...b}));selectedBlock=-1;
+ $('editorTitle').textContent='Edit diary story';
+ $('entryTitle').value=x.title||'';
+ $('entryDate').value=x.date||today();
+ $('entryMood').value=x.mood||'';
+ $('entryTags').value=(x.tags||[]).join(', ');
+ $('entryWeather').value=x.weather||'';
+ $('entryEnergy').value=x.energy||'';
+ $('entryFav').checked=!!x.favorite;
+ $('deleteBtn').classList.remove('hidden');
+ $('saveBtn').textContent='Update encrypted story';
+ renderBlocks();show('editor');
+}
+async function save(){
+ document.querySelectorAll('#blocks .content-block').forEach((el,i)=>{
+  let ed=el.querySelector('.block-text');
+  if(ed&&blocks[i])blocks[i].html=cleanHTML(ed.innerHTML);
+ });
+ let title=$('entryTitle').value.trim();
+ let body=textFromBlocks(blocks);
+ if(!title&&!body&&!blocks.some(b=>b.type!=='text'))return notify('Add a title, text or attachment first');
+ try{
+  let prev=editing?(await all()).find(x=>x.id===editing):null;
+  let x={
+   ...(prev||{}),id:editing||uid(),
+   title:title||'Untitled story',
+   date:$('entryDate').value||today(),
+   mood:$('entryMood').value,
+   tags:[...new Set($('entryTags').value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))],
+   weather:$('entryWeather').value,energy:$('entryEnergy').value,
+   favorite:$('entryFav').checked,
+   blocks:blocks.map(b=>({...b})),
+   body,media:[],
+   updated:Date.now(),created:prev?.created||Date.now(),deleted:false
+  };
+  await putRecord(await encryptData(x));
+  notify('Story and media encrypted and saved');
+  show('all');
+ }catch(e){alert('Save failed. Browser storage may be full: '+e.message)}
+}
+
+/* List view */
+async function renderList(){
+ if(!key)return;
+ let data=await all(),active=data.filter(x=>!x.deleted);
+ let month=$('monthFilter').value,q=$('search').value.trim().toLowerCase();
+ let mood=$('moodFilter').value,tag=$('tagFilter').value;
+ let filtered=active.filter(x=>
+  (view!=='favorites'||x.favorite)&&(!month||String(x.date||'').startsWith(month))&&
+  (!mood||x.mood===mood)&&(!tag||(x.tags||[]).includes(tag))&&
+  (!q||[x.title,x.body,textFromBlocks(legacyBlocks(x)),(x.tags||[]).join(' '),x.mood].join(' ').toLowerCase().includes(q))
+ );
+ filtered.sort((a,b)=>$('sort').value==='old'?a.date.localeCompare(b.date):
+  $('sort').value==='az'?a.title.localeCompare(b.title):
+  b.date.localeCompare(a.date)||(b.updated||0)-(a.updated||0));
+ $('listTitle').textContent=view==='favorites'?'Favorite stories':'All diary stories';
+ $('resultCount').textContent=filtered.length+' shown';
+ $('totalLabel').textContent=active.length+' entries';
+ $('entries').innerHTML=filtered.length?filtered.map(x=>{
+  let count=legacyBlocks(x).filter(b=>b.type!=='text').length;
+  let snippet=textFromBlocks(legacyBlocks(x)).slice(0,260);
+  return `<article class="panel entry" data-id="${safe(x.id)}"><div class="entry-content">
+   <div class="meta"><span>▦ ${dateFmt(x.date)}</span><span>${safe(x.mood||'')}</span><span>${count} attachments</span></div>
+   <h3>${safe(x.title||'Untitled story')} ${x.favorite?'♡':''}</h3>
+   <p>${safe(snippet)}${snippet.length>=260?'…':''}</p>
+   <div class="chips">${tagsHTML(x)}</div>
+   <small class="muted">Open story to view text and media</small>
+  </div></article>`;
+ }).join(''):'<div class="panel empty"><b>No diary entries found</b><br>Change your search or create a new story.</div>';
+ $('entries').querySelectorAll('.entry').forEach(el=>{
+  el.onclick=async()=>{let x=filtered.find(a=>a.id===el.dataset.id);if(x)openStory(x)};
+ });
+ $('statTotal').textContent=active.length;
+ $('statMonth').textContent=active.filter(x=>(x.date||'').startsWith(today().slice(0,7))).length;
+ $('statFav').textContent=active.filter(x=>x.favorite).length;
+ $('statDays').textContent=new Set(active.filter(x=>(x.date||'').startsWith(today().slice(0,7))).map(x=>x.date)).size;
+ let tags=[...new Set(active.flatMap(x=>x.tags||[]))].sort(),old=$('tagFilter').value;
+ $('tagFilter').innerHTML='<option value="">All tags</option>'+tags.map(t=>`<option value="${safe(t)}">${safe(t)}</option>`).join('');
+ $('tagFilter').value=tags.includes(old)?old:'';
+}
+function show(v){
+ view=v;
+ ['listView','calendarView','editorView','trashView'].forEach(x=>
+  $(x).classList.toggle('hidden',x!==({all:'listView',favorites:'listView',calendar:'calendarView',editor:'editorView',trash:'trashView'}[v]))
+ );
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ if(v==='calendar')renderCalendar();
+ if(v==='trash')renderTrash();
+ if(v==='all'||v==='favorites')renderList();
+}
+function showApp(){
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');show('all');
+}
+function mediaElement(b){
+ let wrap=document.createElement('div');wrap.className='content-block';
+ let info=document.createElement('div');info.className='media-info';
+ info.textContent=kindIcon(b.type)+' '+(b.name||'Attachment');
+ wrap.appendChild(info);
+ if(b.type==='image'){
+  let img=document.createElement('img');img.src=b.data;img.loading='lazy';
+  img.className='block-media image';img.alt=b.name||'Diary image';wrap.appendChild(img);
+ }else{
+  let btn=document.createElement('button');btn.textContent=b.type==='video'?'▶ Load video':'▶ Load audio';
+  btn.onclick=()=>{
+   if(wrap.querySelector('video,audio'))return;
+   let el=document.createElement(b.type);el.controls=true;el.preload='none';el.src=b.data;
+   el.style.width='100%';wrap.appendChild(el);btn.remove();
+   el.play().catch(()=>{});
+  };
+  wrap.appendChild(btn);
+ }
+ return wrap;
+}
+async function openStory(x){
+ let content=legacyBlocks(x),root=$('modalRoot');
+ root.innerHTML='';
+ let back=document.createElement('div');back.className='modalback';back.id='storyBack';
+ let modal=document.createElement('div');modal.className='modal';
+ modal.style.cssText='width:min(780px,100%);max-height:90vh;overflow:auto';
+ let top=document.createElement('div');top.style='display:flex;justify-content:space-between;gap:8px';
+ let date=document.createElement('span');date.className='chip';date.textContent=dateFmt(x.date);
+ let close=document.createElement('button');close.className='ghost';close.textContent='✕';close.onclick=()=>root.innerHTML='';
+ top.append(date,close);
+ let h=document.createElement('h2');h.style='font-size:24px;margin:12px 0 5px';h.textContent=x.title||'Untitled story';
+ let meta=document.createElement('div');meta.className='meta';meta.textContent=[x.mood,x.weather,'Energy '+(x.energy||'—')].filter(Boolean).join(' · ');
+ let tags=document.createElement('div');tags.className='chips';tags.innerHTML=tagsHTML(x);
+ modal.append(top,h,meta,tags);
+ let hr=document.createElement('hr');modal.appendChild(hr);
+ content.forEach(b=>{
+  if(b.type==='text'){
+   let text=document.createElement('div');text.style='line-height:1.9;overflow-wrap:anywhere;margin:12px 0';
+   text.innerHTML=cleanHTML(b.html||'');modal.appendChild(text);
+  }else modal.appendChild(mediaElement(b));
+ });
+ let foot=document.createElement('hr');modal.appendChild(foot);
+ let actions=document.createElement('div');actions.className='actions';
+ let edit=document.createElement('button');edit.className='primary';edit.textContent='✎ Edit';
+ edit.onclick=()=>{root.innerHTML='';editEntry(x.id)};
+ let fav=document.createElement('button');fav.textContent=x.favorite?'♡ Remove favorite':'♥ Add favorite';
+ fav.onclick=async()=>{x.favorite=!x.favorite;await putRecord(await encryptData(x));root.innerHTML='';renderList();notify(x.favorite?'Added to favorites':'Removed from favorites')};
+ let trash=document.createElement('button');trash.className='danger';trash.textContent='Move to trash';
+ trash.onclick=async()=>{x.deleted=true;await putRecord(await encryptData(x));root.innerHTML='';renderList();notify('Moved to trash')};
+ actions.append(edit,fav,trash);modal.appendChild(actions);
+ back.appendChild(modal);root.appendChild(back);
+ back.onclick=e=>{if(e.target===back)root.innerHTML=''};
+}
+
+async function renderTrash(){
+ let a=(await all()).filter(x=>x.deleted);
+ $('trashEntries').innerHTML=a.length?a.map(x=>`
+ <article class="panel entry" style="padding:13px">
+ <b>${safe(x.title)}</b><div class="meta">${dateFmt(x.date)}</div>
+ <p>${safe(textFromBlocks(legacyBlocks(x)).slice(0,240))}</p>
+ <div class="actions"><button data-restore="${safe(x.id)}">Restore</button><button class="danger" data-remove="${safe(x.id)}">Delete permanently</button></div>
+ </article>`).join(''):'<div class="panel empty">Trash is empty.</div>';
+ $('trashEntries').querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{
+  let x=(await all()).find(x=>x.id===b.dataset.restore);if(!x)return;
+  x.deleted=false;await putRecord(await encryptData(x));renderTrash();notify('Restored');
+ });
+ $('trashEntries').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
+  if(confirm('Permanently delete this entry?')){await deleteRecord(b.dataset.remove);renderTrash()}
+ });
+}
+async function renderCalendar(){
+ let y=calDate.getFullYear(),m=calDate.getMonth(),data=(await all()).filter(x=>!x.deleted),counts={};
+ data.forEach(x=>counts[x.date]=(counts[x.date]||0)+1);
+ $('calTitle').textContent=calDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ let html=['S','M','T','W','T','F','S'].map(d=>`<div class="dayname">${d}</div>`).join('');
+ for(let i=0;i<first;i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){
+  let k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  html+=`<div class="calday ${counts[k]?'has':''} ${k===selectedDay?'selected':''} ${k===today()?'today':''}" data-date="${k}">${d}${counts[k]?`<small style="font-size:9px;position:absolute;top:1px;right:4px">${counts[k]}</small>`:''}</div>`;
+ }
+ $('calendar').innerHTML=html;
+ $('calendar').querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>{selectedDay=el.dataset.date;renderCalendar()});
+ let day=data.filter(x=>x.date===selectedDay);
+ $('selectedDateTitle').textContent=dateFmt(selectedDay)+' · '+day.length+' entries';
+ $('dayEntries').innerHTML=day.length?day.map(x=>`
+  <article class="panel entry" data-id="${safe(x.id)}" style="padding:13px">
+   <b>${safe(x.title)}</b><p>${safe(textFromBlocks(legacyBlocks(x)).slice(0,200))}</p>
+   <small class="muted">${legacyBlocks(x).filter(b=>b.type!=='text').length} attachments</small>
+  </article>`).join(''):'<div class="panel empty">No entries on this date.</div>';
+ $('dayEntries').querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openStory(day.find(x=>x.id===el.dataset.id)));
+}
+
+/* Backup */
+async function backup(){
+ let data=await getRecords(),cfg=await getMeta();
+ let payload={app:'Swayam Encrypted Diary',version:3,exported:new Date().toISOString(),config:cfg,records:data};
+ let blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+ let a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='swayam-diary-encrypted-backup-'+today()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);notify('Encrypted backup exported');
+}
+function importBackup(){
+ let inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+ inp.onchange=async()=>{
+  try{
+   if(!inp.files[0])return;
+   let j=JSON.parse(await inp.files[0].text());
+   if(j.app!=='Swayam Encrypted Diary'||!j.config||!Array.isArray(j.records))throw Error('Invalid backup');
+   if(!confirm('Replace the current diary with this backup? You will need the backup master password or its recovery code.'))return;
+   let tx=db.transaction([META,DATA],'readwrite');
+   tx.objectStore(META).clear();tx.objectStore(META).put(j.config);
+   tx.objectStore(DATA).clear();j.records.forEach(r=>tx.objectStore(DATA).put(r));
+   tx.oncomplete=()=>{
+    key=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden');
+    authMode('loginBox');notify('Backup imported. Log in using its password.');
+   };
+   tx.onerror=()=>alert('Import failed');
+  }catch(e){alert('Import failed: '+e.message)}
+ };
+ inp.click();
+}
+function printEntry(){
+ let html=blocks.map(b=>b.type==='text'?`<div>${cleanHTML(b.html||'')}</div>`:`<p>[${safe(b.type)}: ${safe(b.name)}]</p>`).join('');
+ let w=window.open('','_blank');if(!w)return notify('Allow pop-ups to print');
+ w.document.write(`<html><head><title>Diary</title></head><body style="font:16px Georgia;max-width:760px;margin:40px auto"><h1>${safe($('entryTitle').value||'Diary story')}</h1><p>${safe($('entryDate').value)} · ${safe($('entryMood').value)}</p><hr>${html}</body></html>`);
+ w.document.close();w.print();
+}
+function lock(){
+ key=null;blocks=[];selectedBlock=-1;
+ $('app').classList.add('hidden');$('auth').classList.remove('hidden');
+ $('loginPass').value='';authMode('loginBox');notify('Diary locked');
+}
+
+/* Themes */
+const themes=[
+ ['Forest','#eef4ef','#fff','#20372a','#176b45','#e5f2e9','#dce7de'],
+ ['Ocean','#edf5f8','#fff','#1d3541','#16728a','#e1f2f6','#d8e8ec'],
+ ['Sunset','#fbf1e9','#fff','#493329','#b85d37','#f9e5d8','#ead7ca'],
+ ['Lavender','#f3f0f8','#fff','#342b45','#7656a5','#eee7f8','#e1d8ed'],
+ ['Rose','#faf0f1','#fff','#482d35','#ad5369','#f8e5eb','#ead8de'],
+ ['Night','#151c1a','#202a25','#e8f1eb','#72bd91','#263c30','#35483e'],
+ ['Sand','#f5f1e8','#fff','#443d2e','#94763e','#eee7d5','#e4dccb']
+];
+let ti=0;
+function theme(){
+ ti=(ti+1)%themes.length;let t=themes[ti],r=document.documentElement.style;
+ ['--bg','--card','--ink','--pri','--soft','--line'].forEach((k,i)=>r.setProperty(k,t[i+1]));
+ notify(t[0]+' theme');
+}
+
+/* Events */
+$('createAccount').onclick=setup;
+$('loginBtn').onclick=login;
+$('forgotBtn').onclick=()=>authMode('recoverBox');
+$('backLogin').onclick=()=>authMode('loginBox');
+$('resetBtn').onclick=resetPassword;
+$('continueDiary').onclick=showApp;
+$('copyRecovery').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(pendingCode);
+  notify('Recovery code copied');
+ }catch(e){
+  const ta=document.createElement('textarea');
+  ta.value=pendingCode;
+  document.body.appendChild(ta);
+  ta.select();
+  try{document.execCommand('copy');notify('Recovery code copied')}
+  catch(err){notify('Copy the displayed recovery code manually')}
+  ta.remove();
+ }
+};
+$('loginPass').onkeydown=e=>{if(e.key==='Enter')login()};
+$('recoveryInput').onkeydown=e=>{if(e.key==='Enter')$('resetBtn').click()};
+$('nav').onclick=e=>{let b=e.target.closest('[data-view]');if(b)show(b.dataset.view)};
+$('newBtn').onclick=$('calendarNew').onclick=()=>{resetEditor();show('editor')};
+$('backBtn').onclick=$('cancelBtn').onclick=()=>show('all');
+$('saveBtn').onclick=save;
+$('printEntry').onclick=printEntry;
+$('deleteBtn').onclick=async()=>{
+ let x=(await all()).find(x=>x.id===editing);if(x){x.deleted=true;await putRecord(await encryptData(x));notify('Moved to trash');show('all')}
+};
+$('backupBtn').onclick=backup;
+$('importBtn').onclick=importBackup;
+$('lockBtn').onclick=lock;
+$('themeBtn').onclick=theme;
+['search','sort','moodFilter','tagFilter','monthFilter'].forEach(id=>
+ $(id).addEventListener(id==='search'?'input':'change',renderList)
+);
+$('clearFilters').onclick=()=>{
+ $('search').value='';$('monthFilter').value='';$('moodFilter').value='';$('tagFilter').value='';renderList();
+};
+$('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
+$('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+$('emptyTrash').onclick=async()=>{
+ if(confirm('Permanently delete every trashed entry?')){
+  for(let x of(await all()).filter(x=>x.deleted))await deleteRecord(x.id);
+  renderTrash();notify('Trash emptied');
+ }
+};
+
+async function init(){
+ try{
+  if(!window.crypto?.subtle)throw Error('Web Crypto unavailable. Open this app in a modern browser using HTTPS or localhost.');
+  if(!window.indexedDB)throw Error('IndexedDB is not available in this browser.');
+  db=await openDB();
+  let cfg=await getMeta();
+  authMode(cfg?'loginBox':'setupBox');
+ }catch(e){authMode('setupBox');authError(e.message)}
+}
+$('monthFilter').value=today().slice(0,7);
+$('entryDate').value=today();
+init();
+
+})();
+</script>
+</body>
+</html>
