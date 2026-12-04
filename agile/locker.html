@@ -1,0 +1,1394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#126b43">
+<title>Swayam Password Vault Pro 3.0</title>
+<style>
+:root{
+--bg:#edf4ef;--card:#fff;--text:#20372b;--muted:#718078;
+--primary:#13794b;--dark:#0b5936;--border:#dce8df;
+--soft:#e6f3ea;--input:#f8fbf9;--danger:#c43e48
+}
+[data-theme="ocean"]{--bg:#eaf3f8;--primary:#087eaa;--dark:#075c83;--soft:#e2f3fa}
+[data-theme="sunset"]{--bg:#fbf0e9;--primary:#c66b36;--dark:#91451e;--soft:#fce8da}
+[data-theme="lavender"]{--bg:#f2eff9;--primary:#7856ae;--dark:#523780;--soft:#eee7fa}
+[data-theme="rose"]{--bg:#fff0f2;--primary:#bd526e;--dark:#85354d;--soft:#fce4ea}
+[data-theme="dark"]{--bg:#111c19;--card:#1d2b26;--text:#e3eee7;--muted:#9aafa3;--border:#34473e;--soft:#263e32;--input:#17251f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--dark);color:white;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.brand{font-size:18px;font-weight:800}
+.brand small{display:block;font-size:10px;font-weight:400;opacity:.8}
+.container{max-width:1050px;margin:auto;padding:13px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 13px}
+.tab{white-space:nowrap;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;padding:10px 13px;font-weight:700}
+.tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 10px}
+p{line-height:1.55}.muted{color:var(--muted)}.small{font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stat{background:var(--card);border:1px solid var(--border);padding:12px;border-radius:11px}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.field{margin-bottom:11px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:9px;outline:none}
+textarea{min-height:85px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}
+.btn{border:0;background:var(--primary);color:white;padding:10px 14px;border-radius:9px;font-weight:700}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fbe7e8;color:var(--danger)}
+.btn.outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.full{width:100%}.btn.sm{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.notice{background:var(--soft);color:var(--primary);padding:11px;border-radius:9px;font-size:12px;margin:10px 0}
+.warning{background:#fff2df;color:#89531a;padding:11px;border-radius:9px;font-size:12px;margin:10px 0}
+.vault-item{border:1px solid var(--border);border-radius:10px;padding:12px;margin:9px 0}
+.itemtop{display:flex;justify-content:space-between;gap:8px}
+.itemname{font-weight:800;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.itemactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:10px;background:var(--soft);color:var(--primary);padding:4px 8px;border-radius:20px;height:max-content}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.checkbox{display:flex;align-items:center;gap:8px;font-size:12px}
+.checkbox input{width:auto}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.authbox{width:100%;max-width:460px;background:var(--card);border:1px solid var(--border);border-radius:17px;padding:22px}
+.logo{font-size:27px;background:var(--primary);color:white;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;margin-bottom:13px}
+.authbox h1{font-size:23px;margin:0}
+.authbox p{font-size:12px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+#authMessage,#recoveryMessage{color:var(--danger);font-size:12px;white-space:pre-wrap}
+.strength{height:7px;background:var(--border);border-radius:9px;margin:8px 0;overflow:hidden}
+.strength div{height:100%;width:0;background:var(--primary)}
+footer{text-align:center;color:var(--muted);padding:15px;font-size:11px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.container{padding:9px}.card{padding:12px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+
+<section id="auth">
+<div class="authbox">
+<div class="logo">🔐</div>
+<h1>Swayam Password Vault</h1>
+<p>Version 3.0 · Offline Secure Password Manager</p>
+
+<div id="setup" class="hidden">
+ <div class="notice">Create your master password and configure three recovery questions.</div>
+ <div class="field"><label>Master Password</label><input id="newPass" type="password" autocomplete="new-password"></div>
+ <div class="field"><label>Confirm Password</label><input id="confirmPass" type="password" autocomplete="new-password"></div>
+ <div class="notice">Use at least 12 characters. Recovery answers must be memorable and private.</div>
+ <h3>Recovery Questions</h3>
+ <div id="setupQuestions"></div>
+ <label class="checkbox"><input type="checkbox" id="showSetup"> Show passwords and answers</label>
+ <button class="btn full" id="createBtn">Create Secure Vault</button>
+</div>
+
+<div id="login" class="hidden">
+ <div class="notice">Your vault is locked. Enter your master password.</div>
+ <div class="field"><label>Master Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>
+ <label class="checkbox"><input type="checkbox" id="showLogin"> Show password</label>
+ <button class="btn full" id="loginBtn">Unlock Vault</button>
+ <button class="btn secondary full" id="forgotBtn" style="margin-top:9px">Forgot Master Password?</button>
+ <p id="authMessage"></p>
+</div>
+
+<div id="recovery" class="hidden">
+ <h2>Master Password Recovery</h2>
+ <div class="notice">Answer all three questions to unlock your original encryption key and set a new master password.</div>
+ <div id="recoveryQuestions"></div>
+ <hr>
+ <div class="field"><label>New Master Password</label><input id="recoveryNew" type="password" autocomplete="new-password"></div>
+ <div class="field"><label>Confirm New Password</label><input id="recoveryConfirm" type="password" autocomplete="new-password"></div>
+ <button class="btn full" id="recoverBtn">Verify & Recover Vault</button>
+ <button class="btn outline full" id="backLogin" style="margin-top:8px">Back to Login</button>
+ <p id="recoveryMessage"></p>
+ <hr>
+ <div class="warning">If you cannot answer your recovery questions, the old encrypted records cannot be recovered.</div>
+ <button class="btn danger full" id="resetFromRecovery">Reset Everything</button>
+</div>
+
+<div id="resetConfirm" class="hidden">
+ <h2>Permanent Vault Reset</h2>
+ <div class="warning">This permanently deletes all Version 3 encrypted records and recovery settings. It cannot be undone.</div>
+ <div class="field"><label>Type RESET to confirm</label><input id="resetWord" placeholder="RESET"></div>
+ <button class="btn danger full" id="confirmReset">Permanently Delete Vault</button>
+ <button class="btn outline full" id="cancelReset" style="margin-top:8px">Cancel</button>
+</div>
+
+<div class="warning">Keep your master password and recovery answers safe. There is no cloud recovery service.</div>
+<p class="small">AES-256-GCM · PBKDF2-SHA-256 · IndexedDB</p>
+</div>
+</section>
+
+<div id="app" class="hidden">
+<header>
+ <div class="brand">🔐 Swayam Vault <small>Personal Security Manager 3.0</small></div>
+ <div class="actions">
+  <button class="btn secondary sm" id="themeBtn">🎨</button>
+  <button class="btn secondary sm" id="lockBtn">🔒 Lock</button>
+ </div>
+</header>
+
+<main class="container">
+<nav class="tabs">
+ <button class="tab active" data-tab="home">⌂ Home</button>
+ <button class="tab" data-tab="vault">🔑 Passwords</button>
+ <button class="tab" data-tab="notes">📝 Notes</button>
+ <button class="tab" data-tab="generator">✨ Generator</button>
+ <button class="tab" data-tab="security">🛡 Security</button>
+ <button class="tab" data-tab="backup">💾 Backup</button>
+ <button class="tab" data-tab="settings">⚙ Settings</button>
+</nav>
+
+<section class="panel active" id="home">
+ <div class="grid">
+  <div class="stat"><strong id="total">0</strong><span>Total Records</span></div>
+  <div class="stat"><strong id="passwordTotal">0</strong><span>Passwords</span></div>
+  <div class="stat"><strong id="noteTotal">0</strong><span>Secure Notes</span></div>
+  <div class="stat"><strong id="categoryTotal">0</strong><span>Categories</span></div>
+ </div>
+ <div class="card">
+  <h2>Welcome to Swayam Vault</h2>
+  <p class="muted">Your passwords and notes are encrypted before being saved in IndexedDB.</p>
+  <div class="actions">
+   <button class="btn" onclick="go('vault')">+ Add Password</button>
+   <button class="btn secondary" onclick="go('generator')">Generate Password</button>
+  </div>
+ </div>
+ <div class="card"><h3>Recent Records</h3><div id="recent"></div></div>
+ <div class="card">
+  <h3>Security Status</h3>
+  <div class="notice">✓ AES-256-GCM encryption</div>
+  <div class="notice">✓ Password-based key protection</div>
+  <div class="notice">✓ Independent recovery-key protection</div>
+  <div class="notice">✓ Automatic inactivity lock</div>
+ </div>
+</section>
+
+<section class="panel" id="vault">
+ <div class="card">
+  <h2 id="entryHeading">Add Password</h2>
+  <input type="hidden" id="entryId">
+  <div class="field"><label>Website / Application</label><input id="site" placeholder="Google, SBI, Facebook"></div>
+  <div class="row">
+   <div class="field"><label>Username / Email</label><input id="username" autocomplete="off"></div>
+   <div class="field"><label>Category</label>
+    <select id="category">
+     <option>Personal</option><option>Banking</option><option>Work</option>
+     <option>Social Media</option><option>Email</option><option>Shopping</option>
+     <option>Education</option><option>Other</option>
+    </select>
+   </div>
+  </div>
+  <div class="field"><label>Password</label>
+   <div class="row"><input id="password" type="password" autocomplete="new-password"><button class="btn secondary" id="showEntry">Show</button></div>
+  </div>
+  <div class="field"><label>Website URL</label><input id="url" placeholder="https://example.com"></div>
+  <div class="field"><label>Notes</label><textarea id="entryNotes"></textarea></div>
+  <div class="actions">
+   <button class="btn" id="saveEntry">Save Encrypted Record</button>
+   <button class="btn outline" id="clearEntry">Clear</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>My Passwords</h2>
+  <input id="search" placeholder="🔍 Search website or username">
+  <select id="filter" style="margin:9px 0">
+   <option value="">All categories</option>
+   <option>Personal</option><option>Banking</option><option>Work</option>
+   <option>Social Media</option><option>Email</option><option>Shopping</option>
+   <option>Education</option><option>Other</option>
+  </select>
+  <div id="vaultList"></div>
+ </div>
+</section>
+
+<section class="panel" id="notes">
+ <div class="card">
+  <h2>Secure Notes</h2>
+  <input type="hidden" id="noteId">
+  <div class="field"><label>Title</label><input id="noteTitle"></div>
+  <div class="field"><label>Private Note</label><textarea id="noteContent"></textarea></div>
+  <div class="actions"><button class="btn" id="saveNote">Save Note</button><button class="btn outline" id="clearNote">Clear</button></div>
+ </div>
+ <div class="card"><h3>My Notes</h3><input id="noteSearch" placeholder="Search notes"><div id="noteList"></div></div>
+</section>
+
+<section class="panel" id="generator">
+ <div class="card">
+  <h2>Password Generator</h2>
+  <label>Length: <span id="lenLabel">20</span></label>
+  <input type="range" min="8" max="64" value="20" id="length">
+  <div class="field"><label class="checkbox"><input type="checkbox" id="upper" checked> Uppercase</label></div>
+  <div class="field"><label class="checkbox"><input type="checkbox" id="lower" checked> Lowercase</label></div>
+  <div class="field"><label class="checkbox"><input type="checkbox" id="numbers" checked> Numbers</label></div>
+  <div class="field"><label class="checkbox"><input type="checkbox" id="symbols" checked> Symbols</label></div>
+  <div class="field"><label class="checkbox"><input type="checkbox" id="ambiguous"> Exclude ambiguous characters</label></div>
+  <button class="btn full" id="generate">Generate Password</button>
+  <hr>
+  <div class="field"><label>Generated Password</label><div class="row"><input id="generated" readonly><button class="btn secondary" id="copyGenerated">Copy</button></div></div>
+  <div class="strength"><div id="strengthBar"></div></div>
+  <p id="strengthText" class="muted small"></p>
+  <button class="btn secondary full" id="useGenerated">Use in Password Form</button>
+ </div>
+</section>
+
+<section class="panel" id="security">
+ <div class="card">
+  <h2>Security Centre</h2>
+  <div class="grid">
+   <div class="stat"><strong id="weak">0</strong><span>Weak</span></div>
+   <div class="stat"><strong id="strong">0</strong><span>Strong</span></div>
+   <div class="stat"><strong id="duplicates">0</strong><span>Duplicates</span></div>
+   <div class="stat"><strong id="missing">0</strong><span>Missing</span></div>
+  </div>
+  <button class="btn full" id="audit">Run Security Check</button>
+  <div id="auditResults" class="muted small"></div>
+ </div>
+ <div class="warning">This checks password length and character variety locally. It does not check external breach databases.</div>
+</section>
+
+<section class="panel" id="backup">
+ <div class="card">
+  <h2>Encrypted Backup</h2>
+  <div class="notice">Backup contains encrypted records and protected encryption keys. It does not contain plaintext passwords or recovery answers.</div>
+  <button class="btn full" id="export">⬇ Export Encrypted Backup</button>
+  <hr>
+  <div class="field"><label>Import Backup</label><input type="file" id="backupFile" accept=".json,application/json"></div>
+  <button class="btn secondary full" id="restore">Restore Backup</button>
+  <div class="warning">Restoring replaces the current vault. The backup's original master password is required.</div>
+ </div>
+</section>
+
+<section class="panel" id="settings">
+ <div class="card">
+  <h2>Settings</h2>
+  <div class="field"><label>Automatic Lock</label>
+   <select id="timeout">
+    <option value="1">1 minute</option><option value="5" selected>5 minutes</option>
+    <option value="10">10 minutes</option><option value="15">15 minutes</option>
+    <option value="30">30 minutes</option>
+   </select>
+  </div>
+  <button class="btn secondary full" id="saveSettings">Save Settings</button>
+  <hr>
+  <h3>Change Master Password</h3>
+  <div class="field"><label>Current Password</label><input id="oldPass" type="password"></div>
+  <div class="field"><label>New Password</label><input id="changePass" type="password"></div>
+  <div class="field"><label>Confirm Password</label><input id="changeConfirm" type="password"></div>
+  <button class="btn full" id="changeMaster">Change Master Password</button>
+  <hr>
+  <h3>Appearance</h3>
+  <select id="theme">
+   <option value="forest">Forest</option><option value="ocean">Ocean</option>
+   <option value="sunset">Sunset</option><option value="lavender">Lavender</option>
+   <option value="rose">Rose</option><option value="dark">Dark</option>
+  </select>
+  <hr>
+  <button class="btn danger full" onclick="startReset()">Delete Entire Vault</button>
+ </div>
+</section>
+<footer>Swayam Password Vault Pro 3.0 · Local encrypted storage</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+
+/* ==================================
+   CONFIGURATION
+================================== */
+
+const DBNAME="SwayamPasswordVaultV3DB";
+const ITER=600000;
+const VERIFY="SWAYAM_VAULT_V3_KEY_CHECK";
+const enc=new TextEncoder();
+const dec=new TextDecoder();
+
+let db=null;
+let vaultKey=null;
+let records=[];
+let timeoutMinutes=5;
+let timer=null;
+let attempts=0;
+let recoveryLock=false;
+
+const $=id=>document.getElementById(id);
+const uuid=()=>crypto.randomUUID();
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function b64(bytes){
+ let s="";
+ for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+ return btoa(s);
+}
+
+function un64(s){
+ return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+}
+
+function random(n){
+ return crypto.getRandomValues(new Uint8Array(n));
+}
+
+function normalizeAnswer(v){
+ return String(v).normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ");
+}
+
+function msg(id,s){$(id).textContent=s;}
+
+/* ==================================
+   QUESTION BANK
+================================== */
+
+const QUESTIONS=[
+ "What was the name of your first school?",
+ "What was the name of your first teacher?",
+ "What was your childhood nickname?",
+ "What was the name of your first pet?",
+ "What is a memorable childhood place?",
+ "What was your favourite childhood game?",
+ "What was the name of your first best friend?",
+ "What is a special family word?"
+];
+
+function questionSelect(id){
+ return `<select id="${id}">
+ <option value="">Select a question</option>
+ ${QUESTIONS.map(q=>`<option value="${esc(q)}">${esc(q)}</option>`).join("")}
+ </select>`;
+}
+
+function buildSetupQuestions(){
+ $("setupQuestions").innerHTML=[0,1,2].map(i=>`
+ <div class="field">
+ <label>Recovery Question ${i+1}</label>
+ ${questionSelect("sq"+i)}
+ <label>Answer</label>
+ <input id="sa${i}" type="password" autocomplete="off" placeholder="Private answer">
+ </div>`).join("");
+}
+
+function buildRecoveryQuestions(meta){
+ $("recoveryQuestions").innerHTML=meta.questions.map((q,i)=>`
+ <div class="field">
+ <label>Question ${i+1}</label>
+ <input value="${esc(q)}" readonly>
+ <label>Answer</label>
+ <input id="ra${i}" type="password" autocomplete="off" placeholder="Enter answer">
+ </div>`).join("");
+}
+
+/* ==================================
+   INDEXED DB
+================================== */
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DBNAME,1);
+  req.onupgradeneeded=()=>{
+   const d=req.result;
+   d.createObjectStore("meta",{keyPath:"id"});
+   d.createObjectStore("records",{keyPath:"id"});
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function get(store,key){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction(store).objectStore(store).get(key);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function all(store){
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction(store).objectStore(store).getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function save(store,value){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,"readwrite");
+  tx.objectStore(store).put(value);
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+function remove(store,id){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,"readwrite");
+  tx.objectStore(store).delete(id);
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+function replaceDatabase(meta,items){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(["meta","records"],"readwrite");
+  const ms=tx.objectStore("meta");
+  const rs=tx.objectStore("records");
+  ms.clear();
+  rs.clear();
+  ms.put(meta);
+  items.forEach(x=>rs.put(x));
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+/* ==================================
+   CRYPTOGRAPHY
+================================== */
+
+async function derive(password,salt,iterations=ITER){
+ const material=await crypto.subtle.importKey(
+  "raw",enc.encode(password),"PBKDF2",false,["deriveKey"]
+ );
+ return crypto.subtle.deriveKey({
+  name:"PBKDF2",salt,iterations,hash:"SHA-256"
+ },material,{
+  name:"AES-GCM",length:256
+ },false,["encrypt","decrypt"]);
+}
+
+async function encryptWithKey(key,obj){
+ const iv=random(12);
+ const cipher=await crypto.subtle.encrypt(
+  {name:"AES-GCM",iv,tagLength:128},
+  key,enc.encode(JSON.stringify(obj))
+ );
+ return {iv:b64(iv),data:b64(new Uint8Array(cipher))};
+}
+
+async function decryptWithKey(key,payload){
+ const plain=await crypto.subtle.decrypt({
+  name:"AES-GCM",iv:un64(payload.iv),tagLength:128
+ },key,un64(payload.data));
+ return JSON.parse(dec.decode(plain));
+}
+
+async function wrapKey(raw,key){
+ const iv=random(12);
+ const cipher=await crypto.subtle.encrypt(
+  {name:"AES-GCM",iv,tagLength:128},key,raw
+ );
+ return {iv:b64(iv),data:b64(new Uint8Array(cipher))};
+}
+
+async function unwrapKey(wrapped,key){
+ return new Uint8Array(await crypto.subtle.decrypt({
+  name:"AES-GCM",iv:un64(wrapped.iv),tagLength:128
+ },key,un64(wrapped.data)));
+}
+
+async function importVaultKey(raw){
+ return crypto.subtle.importKey(
+  "raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]
+ );
+}
+
+async function makeRecoverySecret(questions,answers){
+ return "SWAYAM-RECOVERY-V3\n"+
+  questions.map((q,i)=>q+"\n"+normalizeAnswer(answers[i])).join("\n---\n");
+}
+
+/*
+Important fix:
+The temporary raw key bytes are returned directly by unwrapKey().
+No exportKey() is used anywhere in recovery or password changes.
+The operational AES key remains non-extractable.
+*/
+
+async function createVaultCrypto(password,questions,answers){
+ const raw=random(32);
+ const masterSalt=random(16);
+ const recoverySalt=random(16);
+
+ const masterK=await derive(password,masterSalt);
+ const secret=await makeRecoverySecret(questions,answers);
+ const recoveryK=await derive(secret,recoverySalt);
+
+ const masterWrap=await wrapKey(raw,masterK);
+ const recoveryWrap=await wrapKey(raw,recoveryK);
+
+ const key=await importVaultKey(raw);
+ const verifier=await encryptWithKey(key,{check:VERIFY});
+
+ const meta={
+  id:"vault",
+  version:3,
+  algorithm:"AES-256-GCM",
+  kdf:"PBKDF2-SHA-256",
+  iterations:ITER,
+  masterSalt:b64(masterSalt),
+  recoverySalt:b64(recoverySalt),
+  masterWrap,
+  recoveryWrap,
+  verifier,
+  questions,
+  createdAt:new Date().toISOString()
+ };
+
+ return {meta,key};
+}
+
+async function unlockWithMaster(password,meta){
+ if(!meta||meta.version!==3)throw Error("Unsupported vault version.");
+
+ const k=await derive(password,un64(meta.masterSalt),meta.iterations);
+ const raw=await unwrapKey(meta.masterWrap,k);
+ const key=await importVaultKey(raw);
+
+ const check=await decryptWithKey(key,meta.verifier);
+ if(check.check!==VERIFY)throw Error("Incorrect master password.");
+
+ return {key,raw};
+}
+
+async function unlockWithRecovery(answers,meta){
+ const secret=await makeRecoverySecret(meta.questions,answers);
+ const k=await derive(secret,un64(meta.recoverySalt),meta.iterations);
+ const raw=await unwrapKey(meta.recoveryWrap,k);
+ const key=await importVaultKey(raw);
+
+ const check=await decryptWithKey(key,meta.verifier);
+ if(check.check!==VERIFY)throw Error("Recovery answers are incorrect.");
+
+ return {key,raw};
+}
+
+/* ==================================
+   AUTHENTICATION
+================================== */
+
+function showAuth(name){
+ ["setup","login","recovery","resetConfirm"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==name);
+ });
+}
+
+function showApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ attempts=0;
+ recoveryLock=false;
+ resetTimer();
+ loadRecords().catch(e=>alert("Unable to load records: "+e.message));
+}
+
+async function init(){
+ try{
+  if(!window.crypto||!crypto.subtle||!window.indexedDB)
+   throw Error("Web Crypto or IndexedDB unavailable. Open this application through HTTPS or localhost.");
+
+  db=await openDB();
+  const meta=await get("meta","vault");
+
+  if(meta){
+   if(meta.version!==3)throw Error("This is not a Version 3 vault database.");
+   showAuth("login");
+  }else{
+   buildSetupQuestions();
+   showAuth("setup");
+  }
+ }catch(e){
+  alert(e.message);
+ }
+}
+
+$("showSetup").onchange=()=>{
+ const type=$("showSetup").checked?"text":"password";
+ $("newPass").type=type;
+ $("confirmPass").type=type;
+ [0,1,2].forEach(i=>$("sa"+i).type=type);
+};
+
+$("showLogin").onchange=()=>{
+ $("loginPass").type=$("showLogin").checked?"text":"password";
+};
+
+$("createBtn").onclick=async()=>{
+ const btn=$("createBtn");
+ if(btn.disabled)return;
+ btn.disabled=true;
+
+ try{
+  const password=$("newPass").value;
+  if(password.length<12)throw Error("Master password must have at least 12 characters.");
+  if(password!==$("confirmPass").value)throw Error("Passwords do not match.");
+
+  const questions=[0,1,2].map(i=>$("sq"+i).value);
+  const answers=[0,1,2].map(i=>$("sa"+i).value);
+
+  if(questions.some(x=>!x)||answers.some(x=>!normalizeAnswer(x)))
+   throw Error("Select and answer all three questions.");
+
+  if(new Set(questions).size!==3)
+   throw Error("Choose three different questions.");
+
+  const result=await createVaultCrypto(password,questions,answers);
+  await save("meta",result.meta);
+
+  vaultKey=result.key;
+  $("newPass").value="";
+  $("confirmPass").value="";
+  [0,1,2].forEach(i=>$("sa"+i).value="");
+  showApp();
+ }catch(e){
+  alert(e.message);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+$("loginBtn").onclick=async()=>{
+ if(recoveryLock)return;
+ const btn=$("loginBtn");
+ btn.disabled=true;
+
+ try{
+  const meta=await get("meta","vault");
+  const result=await unlockWithMaster($("loginPass").value,meta);
+  vaultKey=result.key;
+  $("loginPass").value="";
+  msg("authMessage","");
+  showApp();
+ }catch(e){
+  attempts++;
+  $("loginPass").value="";
+  msg("authMessage","Incorrect password or invalid vault. Attempt "+attempts+".");
+  if(attempts>=5){
+   recoveryLock=true;
+   btn.disabled=true;
+   msg("authMessage","Login temporarily locked for this page session. Reload the page or use recovery.");
+  }
+ }finally{
+  if(!recoveryLock)btn.disabled=false;
+ }
+};
+
+$("loginPass").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("loginBtn").click();
+});
+
+$("forgotBtn").onclick=async()=>{
+ try{
+  const meta=await get("meta","vault");
+  if(!meta)throw Error("Vault not found.");
+  buildRecoveryQuestions(meta);
+  msg("recoveryMessage","");
+  showAuth("recovery");
+ }catch(e){alert(e.message);}
+};
+
+$("backLogin").onclick=()=>{
+ msg("authMessage","");
+ showAuth("login");
+};
+
+/* ==================================
+   MASTER PASSWORD RECOVERY
+================================== */
+
+$("recoverBtn").onclick=async()=>{
+ const btn=$("recoverBtn");
+ if(btn.disabled)return;
+ btn.disabled=true;
+
+ try{
+  const meta=await get("meta","vault");
+  const answers=[0,1,2].map(i=>$("ra"+i).value);
+  const next=$("recoveryNew").value;
+
+  if(answers.some(a=>!normalizeAnswer(a)))
+   throw Error("Answer all three recovery questions.");
+
+  if(next.length<12)
+   throw Error("New master password must have at least 12 characters.");
+
+  if(next!==$("recoveryConfirm").value)
+   throw Error("New passwords do not match.");
+
+  /*
+    FIXED RECOVERY:
+    raw bytes are obtained directly from unwrapKey().
+    No crypto.subtle.exportKey() is called.
+  */
+  const recovered=await unlockWithRecovery(answers,meta);
+
+  const newSalt=random(16);
+  const newMasterK=await derive(next,newSalt);
+
+  // Wrap the same original encryption key using the new master password.
+  const newMasterWrap=await wrapKey(recovered.raw,newMasterK);
+
+  const updated={
+   ...meta,
+   masterSalt:b64(newSalt),
+   masterWrap:newMasterWrap,
+   passwordChangedAt:new Date().toISOString()
+  };
+
+  await save("meta",updated);
+
+  vaultKey=recovered.key;
+  $("recoveryNew").value="";
+  $("recoveryConfirm").value="";
+  [0,1,2].forEach(i=>$("ra"+i).value="");
+
+  attempts=0;
+  showApp();
+
+  alert("Recovery successful! Your original records are preserved. Your new master password is active.");
+ }catch(e){
+  msg("recoveryMessage",e.message==="OperationError"?
+   "Recovery failed. Check your three answers carefully.":e.message);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+/* ==================================
+   PERMANENT RESET
+================================== */
+
+function startReset(){
+ $("resetWord").value="";
+ showAuth("resetConfirm");
+}
+window.startReset=startReset;
+
+$("resetFromRecovery").onclick=startReset;
+$("cancelReset").onclick=()=>showAuth("recovery");
+
+$("confirmReset").onclick=async()=>{
+ if($("resetWord").value!=="RESET"){
+  alert("Please type RESET correctly.");
+  return;
+ }
+
+ if(!confirm("Final confirmation: permanently delete the Version 3 vault?"))return;
+
+ try{
+  vaultKey=null;
+  records=[];
+  clearTimeout(timer);
+  if(db){db.close();db=null;}
+
+  await new Promise((resolve,reject)=>{
+   const req=indexedDB.deleteDatabase(DBNAME);
+   req.onsuccess=resolve;
+   req.onerror=()=>reject(req.error);
+   req.onblocked=()=>reject(Error("Close other tabs using this vault and retry."));
+  });
+
+  alert("Vault permanently reset. Create a new master password.");
+  location.reload();
+ }catch(e){
+  alert("Reset failed: "+e.message);
+ }
+};
+
+/* ==================================
+   ENCRYPTED RECORD STORAGE
+================================== */
+
+async function storeRecord(obj){
+ if(!vaultKey)throw Error("Vault is locked.");
+ const encrypted=await encryptWithKey(vaultKey,obj);
+ await save("records",{
+  id:obj.id,
+  encrypted,
+  updatedAt:new Date().toISOString()
+ });
+}
+
+async function loadRecords(){
+ if(!vaultKey)return;
+ const data=await all("records");
+ const result=[];
+
+ for(const item of data){
+  try{
+   const obj=await decryptWithKey(vaultKey,item.encrypted);
+   if(obj.id!==item.id)throw Error("ID mismatch");
+   result.push(obj);
+  }catch(e){
+   console.error("Record integrity error",item.id);
+  }
+ }
+
+ records=result;
+ renderAll();
+}
+
+function clearEntry(){
+ ["entryId","site","username","password","url","entryNotes"].forEach(id=>$(id).value="");
+ $("category").value="Personal";
+ $("entryHeading").textContent="Add Password";
+ $("saveEntry").textContent="Save Encrypted Record";
+}
+
+$("clearEntry").onclick=clearEntry;
+
+$("showEntry").onclick=()=>{
+ const p=$("password");
+ p.type=p.type==="password"?"text":"password";
+ $("showEntry").textContent=p.type==="password"?"Show":"Hide";
+};
+
+$("saveEntry").onclick=async()=>{
+ try{
+  const site=$("site").value.trim();
+  const password=$("password").value;
+  if(!site||!password)return alert("Enter website and password.");
+
+  const id=$("entryId").value||uuid();
+  const old=records.find(x=>x.id===id);
+
+  const obj={
+   id,type:"login",site,
+   username:$("username").value,
+   password,
+   category:$("category").value,
+   url:$("url").value,
+   notes:$("entryNotes").value,
+   createdAt:old?.createdAt||new Date().toISOString(),
+   updatedAt:new Date().toISOString()
+  };
+
+  await storeRecord(obj);
+  clearEntry();
+  await loadRecords();
+  alert("Encrypted record saved.");
+ }catch(e){alert("Save failed: "+e.message);}
+};
+
+function editEntry(id){
+ const x=records.find(r=>r.id===id);
+ if(!x)return;
+
+ $("entryId").value=x.id;
+ $("site").value=x.site;
+ $("username").value=x.username;
+ $("password").value=x.password;
+ $("category").value=x.category;
+ $("url").value=x.url;
+ $("entryNotes").value=x.notes;
+
+ $("entryHeading").textContent="Edit Password";
+ $("saveEntry").textContent="Update Record";
+ go("vault");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function copyText(value){
+ try{
+  await navigator.clipboard.writeText(value);
+  alert("Copied. Clear your clipboard when finished.");
+ }catch(e){
+  alert("Clipboard unavailable. Copy manually.");
+ }
+}
+
+function renderVault(){
+ const q=$("search").value.toLowerCase();
+ const category=$("filter").value;
+
+ const items=records.filter(x=>
+  x.type==="login"&&
+  (!category||x.category===category)&&
+  (x.site+" "+x.username+" "+x.category).toLowerCase().includes(q)
+ );
+
+ $("vaultList").innerHTML=items.length?items.map(x=>`
+ <div class="vault-item">
+  <div class="itemtop">
+   <div class="itemname">${esc(x.site)}</div>
+   <span class="pill">${esc(x.category)}</span>
+  </div>
+  <div class="meta">Username: ${esc(x.username)}</div>
+  <div class="meta">Password: ••••••••••••</div>
+  <div class="meta">${esc(x.url)}</div>
+  <div class="itemactions">
+   <button class="btn secondary sm" data-v="view" data-id="${esc(x.id)}">View</button>
+   <button class="btn secondary sm" data-v="copy" data-id="${esc(x.id)}">Copy</button>
+   <button class="btn secondary sm" data-v="edit" data-id="${esc(x.id)}">Edit</button>
+   <button class="btn danger sm" data-v="delete" data-id="${esc(x.id)}">Delete</button>
+  </div>
+ </div>`).join(""):'<div class="empty">No passwords found.</div>';
+}
+
+$("vaultList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-v]");
+ if(!b)return;
+
+ const x=records.find(r=>r.id===b.dataset.id);
+ if(!x)return;
+
+ if(b.dataset.v==="edit")editEntry(x.id);
+ if(b.dataset.v==="copy")copyText(x.password);
+
+ if(b.dataset.v==="view"){
+  alert("Website: "+x.site+"\nUsername: "+x.username+
+   "\nPassword: "+x.password+"\nURL: "+x.url+"\nNotes: "+x.notes);
+ }
+
+ if(b.dataset.v==="delete"&&confirm("Delete this record?")){
+  await remove("records",x.id);
+  await loadRecords();
+ }
+});
+
+$("search").oninput=renderVault;
+$("filter").onchange=renderVault;
+
+/* ==================================
+   SECURE NOTES
+================================== */
+
+$("clearNote").onclick=()=>{
+ $("noteId").value="";
+ $("noteTitle").value="";
+ $("noteContent").value="";
+};
+
+$("saveNote").onclick=async()=>{
+ try{
+  const title=$("noteTitle").value.trim();
+  const content=$("noteContent").value;
+  if(!title||!content)return alert("Enter title and note.");
+
+  const id=$("noteId").value||uuid();
+  const old=records.find(x=>x.id===id);
+
+  await storeRecord({
+   id,type:"note",title,content,
+   createdAt:old?.createdAt||new Date().toISOString(),
+   updatedAt:new Date().toISOString()
+  });
+
+  $("clearNote").click();
+  await loadRecords();
+  alert("Secure note saved.");
+ }catch(e){alert(e.message);}
+};
+
+function renderNotes(){
+ const q=$("noteSearch").value.toLowerCase();
+ const items=records.filter(x=>
+  x.type==="note"&&(x.title+" "+x.content).toLowerCase().includes(q)
+ );
+
+ $("noteList").innerHTML=items.length?items.map(x=>`
+ <div class="vault-item">
+  <div class="itemname">${esc(x.title)}</div>
+  <div class="meta">${esc(x.content.slice(0,90))}</div>
+  <div class="itemactions">
+   <button class="btn secondary sm" data-n="view" data-id="${esc(x.id)}">View</button>
+   <button class="btn secondary sm" data-n="edit" data-id="${esc(x.id)}">Edit</button>
+   <button class="btn danger sm" data-n="delete" data-id="${esc(x.id)}">Delete</button>
+  </div>
+ </div>`).join(""):'<div class="empty">No secure notes.</div>';
+}
+
+$("noteList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-n]");
+ if(!b)return;
+ const x=records.find(r=>r.id===b.dataset.id);
+ if(!x)return;
+
+ if(b.dataset.n==="view")alert(x.title+"\n\n"+x.content);
+
+ if(b.dataset.n==="edit"){
+  $("noteId").value=x.id;
+  $("noteTitle").value=x.title;
+  $("noteContent").value=x.content;
+ }
+
+ if(b.dataset.n==="delete"&&confirm("Delete this note?")){
+  await remove("records",x.id);
+  await loadRecords();
+ }
+});
+
+$("noteSearch").oninput=renderNotes;
+
+/* ==================================
+   PASSWORD GENERATOR
+================================== */
+
+$("length").oninput=()=>{
+ $("lenLabel").textContent=$("length").value;
+};
+
+function randomIndex(n){
+ const a=new Uint32Array(1);
+ const limit=Math.floor(4294967296/n)*n;
+ do{crypto.getRandomValues(a);}while(a[0]>=limit);
+ return a[0]%n;
+}
+
+function generate(){
+ let groups=[];
+ if($("upper").checked)groups.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+ if($("lower").checked)groups.push("abcdefghijklmnopqrstuvwxyz");
+ if($("numbers").checked)groups.push("0123456789");
+ if($("symbols").checked)groups.push("!@#$%^&*()-_=+[]{};:,.?");
+
+ if(!groups.length)return alert("Select at least one character type.");
+
+ if($("ambiguous").checked)
+  groups=groups.map(g=>g.replace(/[O0Il1]/g,""));
+
+ if(groups.some(g=>!g))return alert("Invalid character selection.");
+
+ const length=Number($("length").value);
+ const chars=groups.map(g=>g[randomIndex(g.length)]);
+ const all=groups.join("");
+
+ while(chars.length<length)chars.push(all[randomIndex(all.length)]);
+
+ for(let i=chars.length-1;i>0;i--){
+  const j=randomIndex(i+1);
+  [chars[i],chars[j]]=[chars[j],chars[i]];
+ }
+
+ const p=chars.join("");
+ $("generated").value=p;
+
+ const score=scorePassword(p);
+ $("strengthBar").style.width=(score*20)+"%";
+ $("strengthText").textContent=score>=5?"Very strong":score>=4?"Strong":score>=3?"Moderate":"Weak";
+}
+
+function scorePassword(p){
+ return (p.length>=12?1:0)+
+ (p.length>=16?1:0)+
+ (/[a-z]/.test(p)&&/[A-Z]/.test(p)?1:0)+
+ (/\d/.test(p)?1:0)+
+ (/[^a-zA-Z0-9]/.test(p)?1:0);
+}
+
+$("generate").onclick=generate;
+$("copyGenerated").onclick=()=>copyText($("generated").value);
+
+$("useGenerated").onclick=()=>{
+ if(!$("generated").value)return alert("Generate a password first.");
+ $("password").value=$("generated").value;
+ go("vault");
+};
+
+/* ==================================
+   SECURITY AUDIT
+================================== */
+
+$("audit").onclick=()=>{
+ const items=records.filter(x=>x.type==="login");
+ let weak=0,strong=0,duplicates=0,missing=0;
+ const seen=new Set();
+ const warnings=[];
+
+ items.forEach(x=>{
+  const p=x.password||"";
+  if(!p)missing++;
+
+  if(scorePassword(p)<4){
+   weak++;
+   warnings.push("Weak: "+x.site);
+  }else strong++;
+
+  if(p&&seen.has(p))duplicates++;
+  if(p)seen.add(p);
+ });
+
+ $("weak").textContent=weak;
+ $("strong").textContent=strong;
+ $("duplicates").textContent=duplicates;
+ $("missing").textContent=missing;
+ $("auditResults").textContent=warnings.length?
+  warnings.join(" · "):"No weak passwords detected by this basic check.";
+};
+
+/* ==================================
+   DASHBOARD
+================================== */
+
+function renderHome(){
+ const logins=records.filter(x=>x.type==="login");
+ const notes=records.filter(x=>x.type==="note");
+
+ $("total").textContent=records.length;
+ $("passwordTotal").textContent=logins.length;
+ $("noteTotal").textContent=notes.length;
+ $("categoryTotal").textContent=new Set(logins.map(x=>x.category)).size;
+
+ const recent=[...records]
+  .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
+  .slice(0,5);
+
+ $("recent").innerHTML=recent.length?recent.map(x=>`
+ <div class="vault-item">
+ <b>${esc(x.type==="note"?x.title:x.site)}</b>
+ <div class="meta">${x.type==="note"?"Secure note":esc(x.category)}</div>
+ </div>`).join(""):'<div class="empty">Your vault is empty.</div>';
+}
+
+function renderAll(){
+ renderVault();
+ renderNotes();
+ renderHome();
+}
+
+/* ==================================
+   ENCRYPTED BACKUP
+================================== */
+
+$("export").onclick=async()=>{
+ try{
+  const backup={
+   application:"SwayamPasswordVault",
+   version:3,
+   exportedAt:new Date().toISOString(),
+   meta:await get("meta","vault"),
+   records:await all("records")
+  };
+
+  const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="Swayam_Vault_V3_Backup_"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){alert("Backup failed: "+e.message);}
+};
+
+$("restore").onclick=async()=>{
+ const file=$("backupFile").files[0];
+ if(!file)return alert("Choose a backup file.");
+ if(file.size>20*1024*1024)return alert("Backup file is too large.");
+
+ if(!confirm("Replace your current vault? Make a backup first."))return;
+
+ try{
+  const data=JSON.parse(await file.text());
+
+  if(data.application!=="SwayamPasswordVault"||
+     data.version!==3||!data.meta||
+     data.meta.version!==3||
+     !Array.isArray(data.records)||
+     data.records.length>10000)
+   throw Error("Invalid or unsupported backup.");
+
+  const pass=prompt("Enter the backup's original master password.");
+  if(pass===null)return;
+
+  const unlocked=await unlockWithMaster(pass,data.meta);
+
+  for(const item of data.records){
+   if(!item.id||!item.encrypted)throw Error("Invalid record.");
+   const obj=await decryptWithKey(unlocked.key,item.encrypted);
+   if(obj.id!==item.id)throw Error("Record integrity verification failed.");
+  }
+
+  if(!confirm("Backup verified. Replace your current vault?"))return;
+
+  await replaceDatabase(data.meta,data.records);
+
+  vaultKey=null;
+  records=[];
+  clearTimeout(timer);
+
+  alert("Backup restored. Log in using the backup master password.");
+  location.reload();
+
+ }catch(e){
+  alert("Restore failed: "+e.message);
+ }
+};
+
+/* ==================================
+   CHANGE MASTER PASSWORD
+================================== */
+
+$("changeMaster").onclick=async()=>{
+ try{
+  const old=$("oldPass").value;
+  const next=$("changePass").value;
+
+  if(next.length<12)throw Error("New password must have at least 12 characters.");
+  if(next!==$("changeConfirm").value)throw Error("New passwords do not match.");
+
+  const meta=await get("meta","vault");
+
+  /*
+    Important: unlockWithMaster returns raw bytes
+    from unwrapKey directly. No exportKey call.
+  */
+  const unlocked=await unlockWithMaster(old,meta);
+
+  const salt=random(16);
+  const newK=await derive(next,salt);
+  const wrapped=await wrapKey(unlocked.raw,newK);
+
+  await save("meta",{
+   ...meta,
+   masterSalt:b64(salt),
+   masterWrap:wrapped,
+   passwordChangedAt:new Date().toISOString()
+  });
+
+  $("oldPass").value="";
+  $("changePass").value="";
+  $("changeConfirm").value="";
+
+  alert("Master password changed successfully. Your recovery questions remain unchanged. Export a fresh backup.");
+ }catch(e){
+  alert("Password change failed: "+e.message);
+ }
+};
+
+/* ==================================
+   THEMES & SETTINGS
+================================== */
+
+function themeApply(t){
+ const themes=["forest","ocean","sunset","lavender","rose","dark"];
+ if(!themes.includes(t))t="forest";
+ document.documentElement.dataset.theme=t==="forest"?"":t;
+ $("theme").value=t;
+}
+
+async function loadSettings(){
+ const s=await get("meta","settings");
+ if(s){
+  timeoutMinutes=Number(s.timeout)||5;
+  $("timeout").value=String(timeoutMinutes);
+  themeApply(s.theme||"forest");
+ }
+}
+
+$("saveSettings").onclick=async()=>{
+ timeoutMinutes=Number($("timeout").value);
+ await save("meta",{
+  id:"settings",timeout:timeoutMinutes,theme:$("theme").value
+ });
+ resetTimer();
+ alert("Settings saved.");
+};
+
+$("theme").onchange=async()=>{
+ themeApply($("theme").value);
+ await save("meta",{
+  id:"settings",timeout:timeoutMinutes,theme:$("theme").value
+ });
+};
+
+$("themeBtn").onclick=async()=>{
+ const themes=["forest","ocean","sunset","lavender","rose","dark"];
+ const current=$("theme").value;
+ const next=themes[(themes.indexOf(current)+1)%themes.length];
+ themeApply(next);
+ await save("meta",{
+  id:"settings",timeout:timeoutMinutes,theme:next
+ });
+};
+
+/* ==================================
+   AUTOMATIC LOCK
+================================== */
+
+function resetTimer(){
+ clearTimeout(timer);
+ if(!vaultKey)return;
+ timer=setTimeout(lock,timeoutMinutes*60000);
+}
+
+function clearSensitiveForms(){
+ [
+  "password","generated","entryNotes","noteContent",
+  "oldPass","changePass","changeConfirm","loginPass"
+ ].forEach(id=>$(id).value="");
+}
+
+function lock(){
+ vaultKey=null;
+ records=[];
+ clearTimeout(timer);
+
+ $("app").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+
+ clearSensitiveForms();
+ clearEntry();
+
+ $("noteId").value="";
+ $("noteTitle").value="";
+
+ $("vaultList").innerHTML="";
+ $("noteList").innerHTML="";
+ $("recent").innerHTML="";
+
+ showAuth("login");
+}
+
+$("lockBtn").onclick=lock;
+
+["click","keydown","touchstart"].forEach(ev=>{
+ document.addEventListener(ev,()=>{
+  if(vaultKey)resetTimer();
+ },{passive:true});
+});
+
+/* ==================================
+   NAVIGATION
+================================== */
+
+function go(id){
+ document.querySelectorAll(".tab").forEach(b=>
+  b.classList.toggle("active",b.dataset.tab===id)
+ );
+ document.querySelectorAll(".panel").forEach(p=>
+  p.classList.toggle("active",p.id===id)
+ );
+}
+window.go=go;
+
+document.querySelectorAll(".tab").forEach(b=>{
+ b.onclick=()=>go(b.dataset.tab);
+});
+
+/* ==================================
+   START APPLICATION
+================================== */
+
+init();
+
+</script>
+</body>
+</html>
