@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#137c4d">
+<title>Swayam Personal Diary Blog Pro</title>
+<style>
+:root{--bg:#eff6f0;--card:#fff;--text:#20352a;--muted:#718076;--primary:#137c4d;--primary2:#086b38;--line:#dce8de;--danger:#c83e46;--shadow:0 5px 20px #153b2410}
+[data-theme="ocean"]{--bg:#eaf4f8;--card:#fff;--text:#183442;--primary:#087eaa;--primary2:#075b7c;--line:#d5e6ed}
+[data-theme="sunset"]{--bg:#fff2e9;--card:#fff;--text:#493026;--primary:#d76a3e;--primary2:#a94324;--line:#f0d9ca}
+[data-theme="lavender"]{--bg:#f3effa;--card:#fff;--text:#332b49;--primary:#7955b5;--primary2:#59378e;--line:#e2d9f0}
+[data-theme="rose"]{--bg:#fff0f3;--card:#fff;--text:#492a35;--primary:#c34d73;--primary2:#94334f;--line:#f0d7df}
+[data-theme="dark"]{--bg:#111b17;--card:#1c2a23;--text:#e5f0e8;--muted:#9eafa3;--primary:#45b77c;--primary2:#238b58;--line:#34483b;--shadow:0 5px 20px #0004}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--primary);color:white;font-weight:650}
+button.secondary{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+button.danger{background:var(--danger)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none}
+textarea{resize:vertical;min-height:90px}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.hidden{display:none!important}
+.app{max-width:1000px;margin:auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--primary);display:grid;place-items:center;color:white;font-size:22px}
+h1{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.panel,.story,.block,.authbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0;padding-bottom:4px}
+.tabs button{white-space:nowrap}.tabs button.active{background:var(--primary2)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+.story{margin:10px 0}.story p{white-space:pre-wrap;line-height:1.55}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:11px;margin:3px}
+.block{margin:9px 0;padding:12px;box-shadow:none}
+.block img,.block video,.block audio{max-width:100%;width:100%;border-radius:10px}
+.block img{object-fit:contain;max-height:420px}
+.block video{max-height:420px;background:#000}
+.block textarea{min-height:100px}
+.blockhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.blockhead strong{font-size:13px}.blocktools{display:flex;gap:5px;flex-wrap:wrap}
+.blocktools button{padding:6px 9px;font-size:12px}
+.media-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.notice{padding:10px;border-radius:10px;background:var(--bg);font-size:12px;color:var(--muted);margin:10px 0}
+.authwrap{min-height:80vh;display:grid;place-items:center}
+.authbox{width:min(100%,440px)}.authbox h2{font-size:21px}
+.empty{text-align:center;padding:30px 12px;color:var(--muted)}
+#cameraVideo{width:100%;max-height:55vh;background:#000;border-radius:12px;object-fit:contain}
+#cameraCanvas{display:none}
+.modal{position:fixed;inset:0;background:#0009;z-index:10;display:grid;place-items:center;padding:12px}
+.modalbox{background:var(--card);color:var(--text);border-radius:16px;padding:15px;width:min(100%,520px);max-height:90vh;overflow:auto}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.story-title-button{display:block;width:100%;text-align:left;background:transparent;color:var(--primary);padding:5px 0;font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.story-title-button:hover{text-decoration:underline;color:var(--primary2)}
+.reader-modal{position:fixed;inset:0;z-index:30;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+.reader-box{width:min(100%,1000px);height:94vh;background:var(--card);color:var(--text);border-radius:17px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 15px 60px #0006}
+.reader-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-bottom:1px solid var(--line);flex-shrink:0}
+.reader-header h2{margin:0;overflow-wrap:anywhere}
+.reader-content{padding:14px;overflow:auto;flex:1}
+.reader-content .block{margin:12px 0}
+.reader-content img,.reader-content video{max-width:100%;width:100%;max-height:65vh;object-fit:contain;background:#000;border-radius:12px}
+.reader-content audio{width:100%}
+.reader-content video{min-height:180px}
+@media(max-width:560px){
+ .app{padding:10px}.grid{grid-template-columns:1fr}
+ header{align-items:flex-start}.tabs button{padding:9px 12px}
+ .reader-modal{padding:0}.reader-box{width:100%;height:100dvh;border-radius:0}
+ .reader-content{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="authwrap app">
+ <div class="authbox">
+  <div class="brand"><div class="logo">✎</div><div><h1>Swayam Diary Pro</h1><div class="sub">Your private encrypted journal</div></div></div>
+  <hr>
+  <div id="setupBox" class="hidden">
+   <h2>Create your diary</h2>
+   <label>Master password</label><input id="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+   <label>Confirm password</label><input id="confirmPass" type="password" autocomplete="new-password">
+   <div class="notice">Your password encrypts your diary. It is not stored in readable form. If you forget it, recovery resets the encrypted diary.</div>
+   <h3>Recovery questions</h3>
+   <label>Question 1</label><input id="q1" placeholder="Your own recovery question">
+   <label>Answer 1</label><input id="a1" type="password">
+   <label>Question 2</label><input id="q2" placeholder="Your own recovery question">
+   <label>Answer 2</label><input id="a2" type="password">
+   <label>Question 3</label><input id="q3" placeholder="Your own recovery question">
+   <label>Answer 3</label><input id="a3" type="password">
+   <button style="width:100%;margin-top:14px" onclick="createVault()">Create encrypted diary</button>
+  </div>
+  <div id="loginBox" class="hidden">
+   <h2>Unlock diary</h2><label>Master password</label><input id="loginPass" type="password" autocomplete="current-password">
+   <button style="width:100%;margin-top:12px" onclick="login()">Unlock</button>
+   <button class="secondary" style="width:100%;margin-top:9px" onclick="showRecovery()">Forgot password / Recovery</button>
+  </div>
+  <div id="recoveryBox" class="hidden">
+   <h2>Diary recovery</h2>
+   <div class="notice">Recovery verifies your answers and then resets the vault. Existing encrypted diary entries will be erased.</div>
+   <div id="recoveryQuestions"></div>
+   <label>New master password</label><input id="resetPass" type="password">
+   <label>Confirm new password</label><input id="resetConfirm" type="password">
+   <button class="danger" style="width:100%;margin-top:12px" onclick="recoverVault()">Verify and reset diary</button>
+   <button class="secondary" style="width:100%;margin-top:8px" onclick="showLogin()">Back to login</button>
+  </div>
+  <div id="authMessage" class="small" style="margin-top:12px"></div>
+ </div>
+</div>
+
+<div id="mainApp" class="app hidden">
+<header>
+ <div class="brand"><div class="logo">✎</div><div><h1>Swayam Personal Diary</h1><div class="sub">Personal Blog • Private • Encrypted</div></div></div>
+ <div class="row" style="flex:0 0 auto">
+  <select id="themeSelect" onchange="setTheme(this.value)" style="width:auto;max-width:110px">
+   <option value="forest">Forest</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="lavender">Lavender</option><option value="rose">Rose</option><option value="dark">Dark</option>
+  </select>
+  <button class="secondary" onclick="lockApp()">Lock</button>
+ </div>
+</header>
+<div class="tabs">
+ <button class="active" data-tab="home" onclick="tab('home',this)">My Blog</button>
+ <button data-tab="editor" onclick="newStory()">＋ Write</button>
+ <button data-tab="backup" onclick="tab('backup',this)">Backup</button>
+ <button data-tab="settings" onclick="tab('settings',this)">Settings</button>
+</div>
+<section id="homeTab">
+ <div class="panel">
+  <div class="row"><div><h2>My diary stories</h2><div class="small" id="storyCount">0 stories</div></div><button onclick="newStory()">＋ New story</button></div>
+  <label>Search stories</label><input id="searchBox" placeholder="Search title, text or tags..." oninput="renderStories()">
+  <div class="row" style="margin-top:9px">
+   <select id="filterSelect" onchange="renderStories()"><option value="all">All stories</option><option value="fav">Favorites</option></select>
+   <select id="sortSelect" onchange="renderStories()"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  </div>
+ </div>
+ <div id="storyList"></div>
+</section>
+<section id="editorTab" class="hidden">
+ <div class="panel">
+  <div class="row"><h2 id="editorHeading">Write a blog</h2><button class="secondary" onclick="tab('home')">Back</button></div>
+  <label>Blog title</label><input id="storyTitle" maxlength="120" placeholder="Give your story a title">
+  <div class="grid">
+   <div><label>Date</label><input id="storyDate" type="date"></div>
+   <div><label>Mood</label><select id="storyMood"><option>🙂 Happy</option><option>😌 Calm</option><option>❤️ Grateful</option><option>🤔 Thoughtful</option><option>😔 Sad</option><option>🚀 Excited</option></select></div>
+  </div>
+  <label>Tags (comma separated)</label><input id="storyTags" placeholder="travel, family, ideas">
+  <label>Blog content — add text and media blocks in any order</label>
+  <div class="media-actions">
+   <button onclick="addBlock('text')">＋ Text</button><button onclick="chooseFile('image')">＋ Image</button><button onclick="chooseFile('audio')">＋ Audio file</button><button onclick="chooseFile('video')">＋ Video file</button>
+  </div>
+  <div class="media-actions">
+   <button onclick="openCamera('photo')">📷 Take photo</button><button onclick="openCamera('video')">🎥 Record video</button><button onclick="startAudioRecording()">🎙 Record audio</button>
+  </div>
+  <div class="notice">Insert text, image, audio and video blocks anywhere in your blog. Video recording uses a format supported by your browser. Camera recording requires permission and HTTPS or localhost.</div>
+  <div id="editorBlocks"></div>
+  <button style="width:100%;margin-top:12px" onclick="saveStory()">Save encrypted blog</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="tab('home')">Cancel</button>
+ </div>
+</section>
+<section id="backupTab" class="hidden">
+ <div class="panel">
+  <h2>Encrypted backup and restore</h2><p class="small">Export stores encrypted records, not readable diary text. Keep your master password safe. Restore replaces current diary entries.</p>
+  <button style="width:100%" onclick="exportBackup()">Export encrypted backup</button>
+  <label>Restore backup JSON</label><input type="file" id="backupFile" accept=".json,application/json">
+  <button class="secondary" style="width:100%;margin-top:9px" onclick="importBackup()">Restore backup</button>
+ </div>
+</section>
+<section id="settingsTab" class="hidden">
+ <div class="panel">
+  <h2>Diary settings</h2><p class="small">Diary records are encrypted before they are saved to IndexedDB. Camera and microphone features depend on browser support and permissions.</p>
+  <button class="secondary" onclick="lockApp()">Lock diary</button><button class="danger" style="margin-top:8px" onclick="deleteAllStories()">Delete all stories</button>
+  <hr><h3>Storage information</h3><div id="storageInfo" class="small"></div>
+ </div>
+</section>
+</div>
+
+<div id="readerModal" class="reader-modal hidden" onclick="readerBackdrop(event)">
+ <div class="reader-box">
+  <div class="reader-header"><h2 id="readerTitle">Blog</h2><button class="secondary" onclick="closeReader()">✕ Close</button></div>
+  <div id="readerContent" class="reader-content"></div>
+ </div>
+</div>
+
+<div id="cameraModal" class="modal hidden">
+ <div class="modalbox">
+  <div class="row"><h2 id="cameraTitle">Camera</h2><button class="secondary" onclick="closeCamera()">Close</button></div>
+  <video id="cameraVideo" autoplay playsinline muted></video><canvas id="cameraCanvas"></canvas>
+  <div class="small" id="cameraStatus">Camera is ready.</div>
+  <div class="notice" id="videoFormatInfo">Checking supported recording formats...</div>
+  <div class="actions">
+   <button id="capturePhotoBtn" onclick="capturePhoto()">Capture photo</button>
+   <button id="recordVideoBtn" onclick="toggleVideoRecording()">Start recording</button>
+   <button id="switchCameraBtn" class="secondary" onclick="switchCamera()">Switch front / back</button>
+  </div>
+ </div>
+</div>
+
+<div id="recordModal" class="modal hidden">
+ <div class="modalbox">
+  <div class="row"><h2>Audio recording</h2><button class="secondary" onclick="closeAudioModal()">Close</button></div>
+  <div class="notice" id="audioStatus">Ready to record.</div>
+  <div class="actions"><button id="audioRecordBtn" onclick="toggleAudioRecording()">Start recording</button><button class="secondary" onclick="stopAudioRecording(true)">Stop and add</button></div>
+ </div>
+</div>
+<input id="filePicker" type="file" class="hidden">
+
+<script>
+"use strict";
+
+/* DATABASE */
+const DB_NAME="SwayamDiarySecureDB",DB_VERSION=1,STORE="records";
+let db=null,cryptoKey=null,stories=[],editingId=null,editorBlocks=[];
+let cameraStream=null,cameraRecorder=null,cameraChunks=[],cameraFacing="environment";
+let audioStream=null,audioRecorder=null,audioChunks=[];
+let activeCameraMode="photo",isVideoRecording=false,isAudioRecording=false;
+let selectedVideoMime="",readerObjectURLs=[];
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:"id"});};
+  req.onsuccess=()=>{db=req.result;resolve(db);};
+  req.onerror=()=>reject(req.error);
+ });
+}
+function dbGet(id){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),r=tx.objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+}
+function dbAll(){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});
+}
+function dbPut(value){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(value);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+function dbDelete(id){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+function dbClear(){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+}
+
+/* CRYPTO */
+const enc=new TextEncoder(),dec=new TextDecoder(),META_KEY="swayam_diary_auth_v3";
+function b64(buffer){
+ const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer),CHUNK_SIZE=0x8000;let binary="";
+ for(let i=0;i<bytes.length;i+=CHUNK_SIZE)binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CHUNK_SIZE,bytes.length)));
+ return btoa(binary);
+}
+function unb64(value){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
+function randomBytes(n){return crypto.getRandomValues(new Uint8Array(n));}
+async function deriveKey(password,salt){
+ const base=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptObject(obj){
+ const iv=randomBytes(12),plain=enc.encode(JSON.stringify(obj));
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},cryptoKey,plain);
+ return {iv:b64(iv),data:b64(cipher)};
+}
+async function decryptObject(record){
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(record.iv)},cryptoKey,unb64(record.data));
+ return JSON.parse(dec.decode(plain));
+}
+async function hashAnswer(answer,salt){
+ const base=await crypto.subtle.importKey("raw",enc.encode(answer.trim().toLowerCase()),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},base,256);
+ return b64(bits);
+}
+function authMeta(){try{return JSON.parse(localStorage.getItem(META_KEY)||"null");}catch(e){return null;}}
+function setMsg(s){document.getElementById("authMessage").textContent=s;}
+function showAuth(which){
+ ["setupBox","loginBox","recoveryBox"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ document.getElementById(which).classList.remove("hidden");setMsg("");
+}
+function showLogin(){showAuth("loginBox");}
+function showRecovery(){
+ const m=authMeta();if(!m)return;
+ const host=document.getElementById("recoveryQuestions");host.innerHTML="";
+ m.questions.forEach((q,i)=>{
+  const label=document.createElement("label");label.textContent=q.question;
+  const input=document.createElement("input");input.type="password";input.id="recoverAnswer"+i;input.autocomplete="off";
+  host.append(label,input);
+ });
+ showAuth("recoveryBox");
+}
+async function createVault(){
+ try{
+  const p=document.getElementById("newPass").value;
+  if(p.length<8)throw Error("Use a password of at least 8 characters.");
+  if(p!==document.getElementById("confirmPass").value)throw Error("Passwords do not match.");
+  const questions=[];
+  for(let i=1;i<=3;i++){
+   const q=document.getElementById("q"+i).value.trim(),a=document.getElementById("a"+i).value.trim();
+   if(!q||!a)throw Error("Enter all three recovery questions and answers.");
+   const salt=randomBytes(16);questions.push({question:q,salt:b64(salt),hash:await hashAnswer(a,salt)});
+  }
+  const salt=randomBytes(16);cryptoKey=await deriveKey(p,salt);
+  const check=await encryptObject({check:"SWAYAM_DIARY_OK"});
+  localStorage.setItem(META_KEY,JSON.stringify({salt:b64(salt),check,questions,version:3}));
+  await dbClear();await enterApp();
+ }catch(e){setMsg(e.message||"Setup failed.");}
+}
+async function login(){
+ try{
+  const m=authMeta();if(!m)throw Error("Diary setup is not available.");
+  const p=document.getElementById("loginPass").value;if(!p)throw Error("Enter your master password.");
+  cryptoKey=await deriveKey(p,unb64(m.salt));
+  const check=await decryptObject(m.check);if(check.check!=="SWAYAM_DIARY_OK")throw Error("Incorrect password.");
+  await enterApp();
+ }catch(e){cryptoKey=null;setMsg("Unable to unlock. Check your password.");}
+}
+async function recoverVault(){
+ try{
+  const m=authMeta();if(!m)throw Error("No vault found.");
+  for(let i=0;i<3;i++){
+   const answer=document.getElementById("recoverAnswer"+i).value,hash=await hashAnswer(answer,unb64(m.questions[i].salt));
+   if(hash!==m.questions[i].hash)throw Error("Recovery answer "+(i+1)+" is incorrect.");
+  }
+  const p=document.getElementById("resetPass").value;
+  if(p.length<8)throw Error("New password must have at least 8 characters.");
+  if(p!==document.getElementById("resetConfirm").value)throw Error("New passwords do not match.");
+  await dbClear();const salt=randomBytes(16);cryptoKey=await deriveKey(p,salt);
+  const check=await encryptObject({check:"SWAYAM_DIARY_OK"});
+  localStorage.setItem(META_KEY,JSON.stringify({...m,salt:b64(salt),check}));
+  alert("Recovery successful. The old encrypted diary was reset.");await enterApp();
+ }catch(e){setMsg(e.message||"Recovery failed.");}
+}
+
+/* APP START */
+async function init(){
+ if(!crypto||!crypto.subtle){alert("This browser does not support Web Crypto. Open using HTTPS or localhost.");return;}
+ await openDB();const m=authMeta();showAuth(m?"loginBox":"setupBox");
+}
+async function enterApp(){
+ document.getElementById("authScreen").classList.add("hidden");document.getElementById("mainApp").classList.remove("hidden");
+ document.getElementById("loginPass").value="";
+ const theme=localStorage.getItem("swayam_diary_theme")||"forest";
+ document.getElementById("themeSelect").value=theme;setTheme(theme,false);
+ await loadStories();tab("home");
+}
+async function loadStories(){
+ const raw=await dbAll();stories=[];
+ for(const r of raw){try{const s=await decryptObject(r);s.id=r.id;stories.push(s);}catch(e){}}
+ stories.sort((a,b)=>b.updated-a.updated);renderStories();updateStorageInfo();
+}
+function lockApp(){
+ if(isVideoRecording||isAudioRecording){alert("Stop or save the current recording before locking the diary.");return;}
+ closeReader();stopCameraTracks();stopAudioTracks();cryptoKey=null;stories=[];editorBlocks=[];
+ document.getElementById("mainApp").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden");showLogin();
+}
+function setTheme(theme,save=true){
+ document.documentElement.dataset.theme=theme==="forest"?"":theme;if(save)localStorage.setItem("swayam_diary_theme",theme);
+}
+
+/* NAVIGATION */
+function tab(name){
+ ["home","editor","backup","settings"].forEach(t=>document.getElementById(t+"Tab").classList.toggle("hidden",t!==name));
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+ if(name==="editor")document.getElementById("editorHeading").textContent=editingId?"Edit blog":"Write a blog";
+ if(name==="settings")updateStorageInfo();
+}
+function newStory(){
+ editingId=null;editorBlocks=[];
+ document.getElementById("storyTitle").value="";
+ document.getElementById("storyDate").value=new Date().toISOString().slice(0,10);
+ document.getElementById("storyMood").value="🙂 Happy";document.getElementById("storyTags").value="";
+ renderEditorBlocks();tab("editor");
+}
+
+/* EDITOR */
+function uid(){return crypto.randomUUID?crypto.randomUUID():"id_"+Date.now()+"_"+Math.random().toString(36).slice(2);}
+function addBlock(type,data={}){
+ if(type!=="text"&&editorBlocks.filter(b=>b.type!=="text").length>=8){alert("Maximum 8 media blocks per blog.");return;}
+ const block={id:uid(),type,...data};if(type==="text")block.text="";
+ editorBlocks.push(block);renderEditorBlocks();
+}
+function renderEditorBlocks(){
+ const host=document.getElementById("editorBlocks");host.innerHTML="";
+ if(!editorBlocks.length){host.innerHTML='<div class="empty">Start by adding text, photo, audio or video.</div>';return;}
+ editorBlocks.forEach((b,i)=>{
+  const el=document.createElement("div");el.className="block";
+  const head=document.createElement("div");head.className="blockhead";
+  const title=document.createElement("strong");title.textContent=(i+1)+". "+b.type.toUpperCase();
+  const tools=document.createElement("div");tools.className="blocktools";
+  const up=makeBtn("↑",()=>moveBlock(i,-1));up.disabled=i===0;
+  const down=makeBtn("↓",()=>moveBlock(i,1));down.disabled=i===editorBlocks.length-1;
+  const del=makeBtn("✕",()=>removeBlock(i),"danger");tools.append(up,down,del);head.append(title,tools);el.append(head);
+  if(b.type==="text"){
+   const ta=document.createElement("textarea");ta.placeholder="Write here...";ta.value=b.text||"";ta.oninput=()=>b.text=ta.value;el.append(ta);
+   const style=document.createElement("div");style.className="grid";
+   const color=document.createElement("input");color.type="color";color.value=b.color||"#20352a";color.title="Text color";color.onchange=()=>b.color=color.value;
+   const size=document.createElement("select");
+   ["14","16","18","20","24","28","32"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v+" px";size.append(o);});
+   size.value=b.size||"16";size.onchange=()=>b.size=size.value;
+   const font=document.createElement("select");
+   ["system-ui","Georgia","Arial","Verdana","monospace","serif"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;font.append(o);});
+   font.value=b.font||"system-ui";font.onchange=()=>b.font=font.value;
+   const bold=makeBtn(b.bold?"Bold ✓":"Bold",()=>{b.bold=!b.bold;renderEditorBlocks();});bold.className="secondary";
+   style.append(color,size,font,bold);el.append(style);
+  }else{
+   const media=document.createElement(b.type==="image"?"img":b.type);
+   if(b.type==="image"){media.src=b.data;media.alt="Diary photo";}
+   else{
+    media.controls=true;media.preload="metadata";media.src=b.data;
+    if(b.type==="video"){media.playsInline=true;media.setAttribute("playsinline","");media.setAttribute("webkit-playsinline","");}
+    media.load();
+   }
+   el.append(media);const info=document.createElement("div");info.className="small";info.textContent=(b.name||"Media attachment")+(b.mime?" · "+b.mime:"");el.append(info);
+  }
+  host.append(el);
+ });
+}
+function makeBtn(text,fn,cls="secondary"){const b=document.createElement("button");b.textContent=text;b.className=cls;b.onclick=fn;return b;}
+function moveBlock(i,d){const n=i+d;if(n<0||n>=editorBlocks.length)return;[editorBlocks[i],editorBlocks[n]]=[editorBlocks[n],editorBlocks[i]];renderEditorBlocks();}
+function removeBlock(i){if(confirm("Remove this block?")){editorBlocks.splice(i,1);renderEditorBlocks();}}
+
+let pendingFileType="image";
+function chooseFile(type){
+ pendingFileType=type;const p=document.getElementById("filePicker");
+ p.accept=type==="image"?"image/*":type==="audio"?"audio/*":"video/*";
+ p.onchange=async()=>{const f=p.files[0];p.value="";if(f)await addFileBlock(f,type);};p.click();
+}
+async function addFileBlock(file,type){
+ try{
+  if(type==="image"){const data=await compressImage(file);addBlock("image",{data,name:file.name,mime:"image/jpeg"});}
+  else{
+   if(file.size>50*1024*1024)throw Error("Media file is larger than 50 MB.");
+   if(type==="video"&&!file.type.startsWith("video/"))throw Error("The selected file is not a recognized video format.");
+   const data=await fileToDataURL(file);addBlock(type,{data,name:file.name,mime:file.type||"application/octet-stream"});
+  }
+ }catch(e){alert(e.message||"Unable to add media.");}
+}
+function fileToDataURL(file){
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+}
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   const max=1800,scale=Math.min(1,max/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+   const ctx=c.getContext("2d");
+   if(!ctx){URL.revokeObjectURL(url);reject(Error("Image processing is unavailable."));return;}
+   ctx.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.82));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Could not read image."));};img.src=url;
+ });
+}
+
+/* CAMERA */
+async function openCamera(mode){
+ if(isVideoRecording){alert("Stop the current recording before opening the camera again.");return;}
+ activeCameraMode=mode;document.getElementById("cameraModal").classList.remove("hidden");
+ document.getElementById("cameraTitle").textContent=mode==="photo"?"Take a photo":"Record video";
+ document.getElementById("capturePhotoBtn").classList.toggle("hidden",mode!=="photo");
+ document.getElementById("recordVideoBtn").classList.toggle("hidden",mode!=="video");
+ document.getElementById("recordVideoBtn").disabled=false;document.getElementById("recordVideoBtn").textContent="Start recording";
+ document.getElementById("switchCameraBtn").disabled=false;
+ selectedVideoMime=mode==="video"?bestMime("video"):"";
+ document.getElementById("videoFormatInfo").textContent=mode==="video"?
+  (selectedVideoMime?"Detected supported format: "+selectedVideoMime:"Browser will select its default supported format."):"Camera photo mode";
+ await startCamera();
+}
+async function startCamera(){
+ const status=document.getElementById("cameraStatus"),video=document.getElementById("cameraVideo");
+ try{
+  stopCameraTracks();
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("Camera API unavailable. Use HTTPS or localhost.");
+  status.textContent="Opening camera...";
+  const attempts=[
+   {video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}},audio:false},
+   {video:{facingMode:cameraFacing},audio:false},
+   {video:true,audio:false}
+  ];
+  let lastError=null;
+  for(const constraints of attempts){try{cameraStream=await navigator.mediaDevices.getUserMedia(constraints);break;}catch(e){lastError=e;}}
+  if(!cameraStream)throw lastError||Error("Unable to access camera.");
+  video.srcObject=cameraStream;video.muted=true;video.playsInline=true;
+  video.setAttribute("playsinline","");video.setAttribute("webkit-playsinline","");
+  await video.play();
+  status.textContent="Camera ready · "+(cameraFacing==="environment"?"Back camera":"Front camera");
+ }catch(e){
+  stopCameraTracks();status.textContent="Camera error: "+e.message;
+  alert("Unable to open camera.\n\n"+e.message+"\n\nCheck camera permission and use HTTPS or localhost.");
+ }
+}
+function stopCameraTracks(){
+ if(cameraStream){cameraStream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});cameraStream=null;}
+ const v=document.getElementById("cameraVideo");if(v){try{v.pause();v.srcObject=null;}catch(e){}}
+}
+async function switchCamera(){
+ if(isVideoRecording){alert("Stop recording before switching cameras.");return;}
+ const btn=document.getElementById("switchCameraBtn");btn.disabled=true;
+ cameraFacing=cameraFacing==="environment"?"user":"environment";
+ document.getElementById("cameraStatus").textContent="Switching camera...";
+ await startCamera();btn.disabled=false;
+}
+async function capturePhoto(){
+ try{
+  const v=document.getElementById("cameraVideo");if(!v.videoWidth)throw Error("Camera is not ready.");
+  const c=document.getElementById("cameraCanvas"),max=1800,scale=Math.min(1,max/v.videoWidth);
+  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  const data=c.toDataURL("image/jpeg",.86);
+  addBlock("image",{data,name:"Camera photo "+new Date().toLocaleString(),mime:"image/jpeg"});
+  closeCamera();tab("editor");
+ }catch(e){alert(e.message);}
+}
+
+/* MEDIARECORDER FORMAT DETECTION */
+function bestMime(kind){
+ if(!window.MediaRecorder)return "";
+ const formats=kind==="video"?[
+  "video/webm;codecs=vp8",
+  "video/webm;codecs=vp9",
+  "video/webm",
+  "video/mp4;codecs=avc1.42E01E",
+  "video/mp4"
+ ]:[
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/mp4"
+ ];
+ for(const type of formats){
+  try{if(MediaRecorder.isTypeSupported(type))return type;}catch(e){}
+ }
+ return "";
+}
+function extensionFor(mime,kind){
+ mime=(mime||"").toLowerCase();
+ if(mime.includes("mp4")||mime.includes("m4a"))return kind==="audio"?"m4a":"mp4";
+ if(mime.includes("ogg"))return "ogg";
+ if(mime.includes("wav"))return "wav";
+ if(mime.includes("mpeg"))return "mpg";
+ if(mime.includes("webm"))return "webm";
+ return kind==="video"?"video":kind==="audio"?"audio":"bin";
+}
+function blobToDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error("Unable to read recording."));r.readAsDataURL(blob);
+ });
+}
+function detectBlobMime(chunks,recorder,requestedMime){
+ const recorderMime=recorder?.mimeType?.trim()||"";
+ const chunk=chunks.find(c=>c&&c.size>0&&c.type);
+ return recorderMime||(chunk?.type||"").trim()||requestedMime||"";
+}
+async function saveRecordedBlob(blob,kind,prefix){
+ if(!blob||!blob.size)throw Error("Recording is empty.");
+ if(blob.size>50*1024*1024)throw Error("Recording exceeds the 50 MB limit.");
+ const mime=(blob.type||"").trim().toLowerCase();
+ if(kind==="video"&&!mime.startsWith("video/"))throw Error("Invalid video MIME type: "+mime);
+ if(kind==="audio"&&!mime.startsWith("audio/"))throw Error("Invalid audio MIME type: "+mime);
+ const ext=extensionFor(mime,kind),data=await blobToDataURL(blob);
+ addBlock(kind,{
+  data,mime,
+  name:prefix+"-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext
+ });
+ tab("editor");
+}
+
+/* VIDEO RECORDING */
+async function toggleVideoRecording(){
+ if(!cameraStream){alert("Camera is not ready.");return;}
+ const btn=document.getElementById("recordVideoBtn"),status=document.getElementById("cameraStatus");
+ const switchBtn=document.getElementById("switchCameraBtn"),formatInfo=document.getElementById("videoFormatInfo");
+ if(!isVideoRecording){
+  try{
+   if(!window.MediaRecorder)throw Error("MediaRecorder is not supported in this browser.");
+   selectedVideoMime=bestMime("video");cameraChunks=[];
+   const options={videoBitsPerSecond:1800000};
+   if(selectedVideoMime)options.mimeType=selectedVideoMime;
+   try{cameraRecorder=new MediaRecorder(cameraStream,options);}
+   catch(e){cameraRecorder=new MediaRecorder(cameraStream);}
+   const recorder=cameraRecorder;
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)cameraChunks.push(e.data);};
+   recorder.onerror=e=>{console.error("Video recording error:",e);status.textContent="Recording error: "+(e.error?.message||"Unknown error");};
+   recorder.onstop=async()=>{
+    try{
+     const chunks=cameraChunks.filter(c=>c&&c.size>0);
+     if(!chunks.length)throw Error("No video data received from Chrome.");
+     const actualMime=detectBlobMime(chunks,recorder,selectedVideoMime);
+     if(!actualMime.toLowerCase().startsWith("video/"))throw Error("Browser returned an unsupported recording type: "+actualMime);
+     const blob=new Blob(chunks,{type:actualMime});
+     if(!blob.size)throw Error("Video recording is empty.");
+     await saveRecordedBlob(blob,"video","camera-video");
+     status.textContent="Video saved · "+actualMime+" · "+(blob.size/1024/1024).toFixed(2)+" MB";
+     formatInfo.textContent="Recorded format: "+actualMime;
+    }catch(e){console.error(e);alert("Unable to save video: "+e.message);}
+    finally{
+     cameraChunks=[];isVideoRecording=false;btn.textContent="Start recording";btn.disabled=false;switchBtn.disabled=false;
+    }
+   };
+   recorder.start(1000);isVideoRecording=true;
+   btn.textContent="Stop and save";switchBtn.disabled=true;
+   status.textContent="🔴 Recording video...";
+   formatInfo.textContent="Recording format: "+(recorder.mimeType||selectedVideoMime||"Browser selected format");
+  }catch(e){
+   console.error(e);isVideoRecording=false;cameraChunks=[];btn.textContent="Start recording";switchBtn.disabled=false;
+   alert("Unable to start recording: "+e.message);
+  }
+ }else{
+  btn.disabled=true;btn.textContent="Saving...";status.textContent="Finalizing video...";
+  try{if(cameraRecorder&&cameraRecorder.state!=="inactive")cameraRecorder.stop();}
+  catch(e){btn.disabled=false;btn.textContent="Stop and save";alert(e.message);}
+ }
+}
+
+/* CAMERA CLOSE */
+function closeCamera(){
+ if(isVideoRecording){
+  if(!confirm("A video is currently recording. Stop and save it before closing the camera?"))return;
+  toggleVideoRecording();return;
+ }
+ stopCameraTracks();document.getElementById("cameraModal").classList.add("hidden");
+}
+
+/* AUDIO RECORDING */
+async function startAudioRecording(){
+ document.getElementById("recordModal").classList.remove("hidden");
+ document.getElementById("audioStatus").textContent="Requesting microphone...";
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone access unavailable.");
+  audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  document.getElementById("audioStatus").textContent="Microphone ready.";
+ }catch(e){
+  document.getElementById("audioStatus").textContent="Microphone error: "+e.message;
+  alert("Microphone permission is required. Use HTTPS or localhost.");closeAudioModal();
+ }
+}
+async function toggleAudioRecording(){
+ const btn=document.getElementById("audioRecordBtn");
+ if(!isAudioRecording){
+  if(!audioStream)return;
+  try{
+   const mime=bestMime("audio");audioChunks=[];
+   try{audioRecorder=new MediaRecorder(audioStream,mime?{mimeType:mime}:undefined);}
+   catch(e){audioRecorder=new MediaRecorder(audioStream);}
+   const recorder=audioRecorder;
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)audioChunks.push(e.data);};
+   recorder.onerror=e=>{console.error("Audio recording error",e);alert("Audio recording error.");};
+   recorder.onstop=async()=>{
+    try{
+     const chunks=audioChunks.filter(c=>c&&c.size>0),actual=detectBlobMime(chunks,recorder,mime);
+     if(!actual)throw Error("Audio format was not reported by the browser.");
+     const blob=new Blob(chunks,{type:actual});await saveRecordedBlob(blob,"audio","voice-note");
+    }catch(e){alert(e.message);}
+    finally{
+     audioChunks=[];isAudioRecording=false;stopAudioTracks();
+     document.getElementById("recordModal").classList.add("hidden");btn.textContent="Start recording";btn.disabled=false;
+    }
+   };
+   recorder.start(1000);isAudioRecording=true;btn.textContent="Stop and save";
+   document.getElementById("audioStatus").textContent="Recording audio · "+(recorder.mimeType||mime||"Browser default");
+  }catch(e){alert("Unable to start recording: "+e.message);}
+ }else{
+  btn.disabled=true;btn.textContent="Saving...";
+  if(audioRecorder&&audioRecorder.state!=="inactive")audioRecorder.stop();
+ }
+}
+function stopAudioRecording(save){
+ if(audioRecorder&&audioRecorder.state!=="inactive"){
+  if(!save){
+   audioRecorder.onstop=null;audioRecorder.stop();audioChunks=[];isAudioRecording=false;stopAudioTracks();
+   document.getElementById("recordModal").classList.add("hidden");
+  }else audioRecorder.stop();
+ }
+}
+function stopAudioTracks(){
+ if(audioStream){audioStream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});audioStream=null;}
+}
+function closeAudioModal(){
+ if(isAudioRecording){
+  if(!confirm("Discard current audio recording?"))return;
+  stopAudioRecording(false);
+ }else{stopAudioTracks();document.getElementById("recordModal").classList.add("hidden");}
+}
+
+/* READER BLOB URL MANAGEMENT */
+function revokeReaderURLs(){
+ readerObjectURLs.forEach(url=>{try{URL.revokeObjectURL(url);}catch(e){}});
+ readerObjectURLs=[];
+}
+function dataURLToBlob(dataURL){
+ const parts=dataURL.split(",");
+ const header=parts[0]||"",mime=(header.match(/data:([^;]+)/)||[])[1]||"application/octet-stream";
+ const binary=atob(parts[1]||""),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return new Blob([bytes],{type:mime});
+}
+function attachReaderMedia(media,b,info){
+ try{
+  let blob;
+  if(typeof b.data==="string"&&b.data.startsWith("data:"))blob=dataURLToBlob(b.data);
+  else throw Error("Unsupported saved media data.");
+  if(!blob.size)throw Error("The saved media file is empty.");
+  const url=URL.createObjectURL(blob);readerObjectURLs.push(url);
+  media.src=url;
+  media.addEventListener("error",()=>{
+   info.textContent="Chrome cannot decode this media format ("+(blob.type||b.mime||"unknown")+").";
+  },{once:true});
+  media.addEventListener("loadedmetadata",()=>{
+   info.textContent=(b.name||"Media attachment")+" · "+(blob.type||b.mime||"media")+" · Ready to play";
+  },{once:true});
+  media.load();
+ }catch(e){info.textContent="Unable to load media: "+e.message;}
+}
+
+/* BLOG READER */
+function openReader(id){
+ closeReader();
+ const s=stories.find(x=>x.id===id);if(!s)return;
+ document.getElementById("readerTitle").textContent=s.title||"Blog";
+ const host=document.getElementById("readerContent");host.innerHTML="";
+ const meta=document.createElement("div");meta.className="small";
+ meta.textContent=(s.date||"")+" • "+(s.mood||"")+" • "+(s.tags||[]).map(t=>"#"+t).join(" ");
+ host.append(meta);
+ (s.blocks||[]).forEach(b=>{
+  const wrap=document.createElement("div");wrap.className="block";
+  if(b.type==="text"){
+   const p=document.createElement("div");p.textContent=b.text||"";
+   p.style.color=b.color||"var(--text)";p.style.fontSize=(b.size||16)+"px";
+   p.style.fontFamily=b.font||"system-ui";p.style.fontWeight=b.bold?"bold":"normal";
+   p.style.whiteSpace="pre-wrap";p.style.lineHeight="1.65";wrap.append(p);
+  }else if(b.type==="image"){
+   const img=document.createElement("img");img.src=b.data;img.alt=b.name||"Diary image";img.loading="lazy";wrap.append(img);
+  }else if(b.type==="video"||b.type==="audio"){
+   const media=document.createElement(b.type);media.controls=true;media.preload="metadata";
+   media.style.width="100%";media.style.background="#000";
+   if(b.type==="video"){
+    media.playsInline=true;media.setAttribute("playsinline","");
+    media.setAttribute("webkit-playsinline","");
+    media.setAttribute("controlslist","nodownload");
+   }
+   const info=document.createElement("div");info.className="small";info.textContent="Loading media...";
+   wrap.append(media,info);attachReaderMedia(media,b,info);
+  }
+  host.append(wrap);
+ });
+ document.getElementById("readerModal").classList.remove("hidden");
+ document.body.style.overflow="hidden";
+}
+function closeReader(){
+ const host=document.getElementById("readerContent");
+ host.querySelectorAll("video,audio").forEach(m=>{
+  try{m.pause();m.removeAttribute("src");m.querySelectorAll("source").forEach(s=>s.removeAttribute("src"));m.load();}catch(e){}
+ });
+ revokeReaderURLs();
+ document.getElementById("readerModal").classList.add("hidden");
+ host.innerHTML="";
+ document.body.style.overflow="";
+}
+function readerBackdrop(e){if(e.target.id==="readerModal")closeReader();}
+
+/* SAVE AND DISPLAY STORIES */
+async function saveStory(){
+ try{
+  const title=document.getElementById("storyTitle").value.trim();if(!title)throw Error("Enter a blog title.");
+  if(!editorBlocks.length)throw Error("Add at least one text or media block.");
+  const id=editingId||uid(),old=stories.find(s=>s.id===id);
+  const story={
+   id,title,
+   date:document.getElementById("storyDate").value||new Date().toISOString().slice(0,10),
+   mood:document.getElementById("storyMood").value,
+   tags:document.getElementById("storyTags").value.split(",").map(x=>x.trim()).filter(Boolean),
+   blocks:editorBlocks,created:old?.created||Date.now(),updated:Date.now(),favorite:old?.favorite||false
+  };
+  const encrypted=await encryptObject(story);await dbPut({id,iv:encrypted.iv,data:encrypted.data});
+  editingId=null;await loadStories();tab("home");alert("Blog saved securely.");
+ }catch(e){alert(e.message||"Unable to save blog.");}
+}
+function renderStories(){
+ const host=document.getElementById("storyList");host.innerHTML="";
+ const q=(document.getElementById("searchBox").value||"").toLowerCase();let list=[...stories];
+ if(document.getElementById("filterSelect").value==="fav")list=list.filter(s=>s.favorite);
+ if(document.getElementById("sortSelect").value==="old")list.reverse();
+ list=list.filter(s=>(s.title+" "+(s.tags||[]).join(" ")+" "+(s.blocks||[]).filter(b=>b.type==="text").map(b=>b.text).join(" ")).toLowerCase().includes(q));
+ document.getElementById("storyCount").textContent=stories.length+" stories";
+ if(!list.length){host.innerHTML='<div class="empty">No stories found. Create your first blog.</div>';return;}
+ list.forEach(s=>{
+  const card=document.createElement("div");card.className="story";
+  const title=document.createElement("button");title.className="story-title-button";title.textContent="📖 "+s.title;title.onclick=()=>openReader(s.id);card.append(title);
+  const meta=document.createElement("div");meta.className="small";meta.textContent=s.date+" • "+s.mood+" • "+s.blocks.length+" blocks";card.append(meta);
+  (s.tags||[]).forEach(t=>{const tag=document.createElement("span");tag.className="tag";tag.textContent="#"+t;card.append(tag);});
+  const actions=document.createElement("div");actions.className="actions";
+  actions.append(makeBtn("Open blog",()=>openReader(s.id)),makeBtn(s.favorite?"★ Favorite":"☆ Favorite",()=>toggleFavorite(s.id)),makeBtn("Edit",()=>editStory(s.id)),makeBtn("Delete",()=>deleteStory(s.id),"danger"));
+  card.append(actions);host.append(card);
+ });
+}
+async function toggleFavorite(id){
+ const s=stories.find(x=>x.id===id);if(!s)return;s.favorite=!s.favorite;s.updated=Date.now();
+ const e=await encryptObject(s);await dbPut({id,iv:e.iv,data:e.data});await loadStories();
+}
+function editStory(id){
+ const s=stories.find(x=>x.id===id);if(!s)return;
+ editingId=id;editorBlocks=JSON.parse(JSON.stringify(s.blocks));
+ document.getElementById("storyTitle").value=s.title;document.getElementById("storyDate").value=s.date;
+ document.getElementById("storyMood").value=s.mood;document.getElementById("storyTags").value=(s.tags||[]).join(", ");
+ renderEditorBlocks();tab("editor");
+}
+async function deleteStory(id){if(!confirm("Permanently delete this story?"))return;await dbDelete(id);await loadStories();}
+async function deleteAllStories(){
+ if(!confirm("Permanently delete ALL diary stories? This cannot be undone."))return;
+ await dbClear();await loadStories();alert("All stories deleted.");
+}
+
+/* BACKUP AND RESTORE */
+async function exportBackup(){
+ try{
+  const records=await dbAll(),backup={app:"Swayam Personal Diary Blog Pro",version:3,exported:new Date().toISOString(),records};
+  const blob=new Blob([JSON.stringify(backup)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="swayam-diary-encrypted-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+ }catch(e){alert("Backup failed: "+e.message);}
+}
+async function importBackup(){
+ try{
+  const f=document.getElementById("backupFile").files[0];if(!f)throw Error("Choose a backup file.");
+  const data=JSON.parse(await f.text());
+  if(data.app!=="Swayam Personal Diary Blog Pro"||!Array.isArray(data.records))throw Error("Invalid backup file.");
+  if(!confirm("Restore this backup? Current stories will be replaced."))return;
+  for(const r of data.records){if(!r.id||!r.iv||!r.data)throw Error("Backup contains an invalid record.");await decryptObject(r);}
+  await dbClear();for(const r of data.records)await dbPut(r);
+  await loadStories();alert("Backup restored successfully.");
+ }catch(e){alert("Restore failed: "+(e.message||"Invalid backup."));}
+}
+async function updateStorageInfo(){
+ try{
+  const records=await dbAll();let bytes=0;records.forEach(r=>{bytes+=(r.data||"").length+(r.iv||"").length;});
+  document.getElementById("storageInfo").textContent=records.length+" encrypted stories • approximately "+(bytes/1024/1024).toFixed(2)+" MB stored.";
+ }catch(e){}
+}
+
+/* CLEANUP */
+window.addEventListener("beforeunload",()=>{
+ try{if(cameraRecorder&&cameraRecorder.state!=="inactive")cameraRecorder.stop();}catch(e){}
+ try{if(audioRecorder&&audioRecorder.state!=="inactive")audioRecorder.stop();}catch(e){}
+ stopCameraTracks();stopAudioTracks();revokeReaderURLs();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!document.getElementById("readerModal").classList.contains("hidden"))closeReader();
+});
+init().catch(e=>{console.error(e);alert("Application startup error: "+e.message);});
+</script>
+</body>
+</html>
