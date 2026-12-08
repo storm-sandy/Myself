@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#137c4d">
+<title>Swayam Video + Audio Recorder</title>
+<style>
+:root{
+ --bg:#edf5ef;--card:#fff;--text:#20352a;
+ --muted:#718076;--primary:#137c4d;
+ --danger:#c62828;--border:#dce8df
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:14px;background:var(--bg);
+ color:var(--text);font-family:Arial,sans-serif
+}
+.app{max-width:650px;margin:auto}
+h2{font-size:21px;margin:5px 0}
+.sub{font-size:13px;color:var(--muted);margin-bottom:15px}
+.card{
+ background:var(--card);padding:14px;margin-bottom:13px;
+ border:1px solid var(--border);border-radius:14px
+}
+video{
+ display:block;width:100%;background:#111;
+ border-radius:10px;max-height:65vh;object-fit:contain
+}
+button{
+ border:0;border-radius:9px;padding:12px 14px;
+ background:var(--primary);color:white;font-size:14px;
+ font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.red{background:var(--danger)}
+button.gray{background:#52645a}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.status{
+ padding:10px;border-radius:9px;background:#f0f5f1;
+ font-size:13px;line-height:1.6;overflow-wrap:anywhere;
+ white-space:pre-wrap
+}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+#timer{font-size:23px;font-weight:bold;text-align:center;margin:10px}
+#log{
+ max-height:180px;overflow:auto;font-size:12px;
+ line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<h2>🎥 Swayam Video + Audio Recorder</h2>
+<div class="sub">Front / Back camera with microphone recording</div>
+
+<div class="card">
+ <b>1. Camera Preview</b>
+ <p class="small">Allow camera and microphone permissions.</p>
+ <video id="preview" autoplay muted playsinline></video>
+
+ <div class="actions">
+  <button id="startCamera">Start Camera + Mic</button>
+  <button id="switchCamera" class="gray" disabled>🔄 Switch Camera</button>
+  <button id="stopCamera" class="gray" disabled>Stop Camera</button>
+ </div>
+
+ <div id="cameraInfo" class="small">Camera not started.</div>
+</div>
+
+<div class="card">
+ <b>2. Track Verification</b>
+ <div id="trackStatus" class="status">
+ Camera and microphone not started.
+ </div>
+ <div class="actions">
+  <button id="checkTracks" class="gray" disabled>Check Tracks</button>
+ </div>
+</div>
+
+<div class="card">
+ <b>3. Video Recording</b>
+ <div id="timer">00:00</div>
+ <div class="actions">
+  <button id="recordBtn" disabled>● Start Recording</button>
+  <button id="stopRecordBtn" class="red" disabled>■ Stop Recording</button>
+ </div>
+ <p class="small">
+ Recording requires both camera and microphone tracks.
+ Camera switching is disabled during recording.
+ </p>
+ <div id="recordStatus" class="status">Waiting for camera.</div>
+</div>
+
+<div class="card">
+ <b>4. Recorded Video Playback</b>
+ <video id="playback" controls playsinline></video>
+ <div class="actions">
+  <button id="playBtn" disabled>Play with Sound</button>
+  <button id="downloadBtn" class="gray" disabled>Download Video</button>
+ </div>
+ <p class="small">Playback is unmuted. Turn up your phone's media volume.</p>
+</div>
+
+<div class="card">
+ <b>5. Diagnostic Log</b>
+ <div id="log" class="status">Ready.</div>
+ <div class="actions">
+  <button id="clearLog" class="gray">Clear Log</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let cameraStream = null;
+let recorder = null;
+let chunks = [];
+let recordedBlob = null;
+let recordedURL = null;
+
+let timerInterval = null;
+let recordingStarted = 0;
+let elapsedBeforePause = 0;
+
+let facingMode = "environment";
+let switchingCamera = false;
+
+function log(message){
+ const time = new Date().toLocaleTimeString();
+ $("log").textContent =
+  "["+time+"] "+message+"\n"+$("log").textContent;
+}
+
+function setStatus(id,message){
+ $(id).textContent=message;
+}
+
+function formatTime(ms){
+ const seconds=Math.floor(ms/1000);
+ const m=String(Math.floor(seconds/60)).padStart(2,"0");
+ const s=String(seconds%60).padStart(2,"0");
+ return m+":"+s;
+}
+
+function updateTimer(){
+ const elapsed=elapsedBeforePause+
+  (recorder && recorder.state==="recording"
+   ?Date.now()-recordingStarted:0);
+ $("timer").textContent=formatTime(elapsed);
+}
+
+function verifyTracks(){
+ if(!cameraStream){
+  setStatus("trackStatus","Camera is not running.");
+  return false;
+ }
+
+ const video=cameraStream.getVideoTracks();
+ const audio=cameraStream.getAudioTracks();
+
+ const videoOK=video.some(t=>t.readyState==="live"&&t.enabled);
+ const audioOK=audio.some(t=>t.readyState==="live"&&t.enabled);
+
+ const videoText=video.map(t=>
+  t.label+" | "+t.readyState+" | enabled="+t.enabled
+ ).join("\n")||"No video track";
+
+ const audioText=audio.map(t=>
+  t.label+" | "+t.readyState+" | enabled="+t.enabled
+ ).join("\n")||"No microphone track";
+
+ const result=
+  "VIDEO TRACK: "+(videoOK?"AVAILABLE":"NOT AVAILABLE")+
+  "\n"+videoText+
+  "\n\nMICROPHONE TRACK: "+(audioOK?"AVAILABLE":"NOT AVAILABLE")+
+  "\n"+audioText;
+
+ setStatus("trackStatus",result);
+ log(result);
+
+ return videoOK&&audioOK;
+}
+
+async function getCameraStream(){
+ return await navigator.mediaDevices.getUserMedia({
+  video:{
+   facingMode:{exact:facingMode},
+   width:{ideal:1280},
+   height:{ideal:720},
+   frameRate:{ideal:30,max:30}
+  },
+  audio:{
+   echoCancellation:true,
+   noiseSuppression:true,
+   autoGainControl:true
+  }
+ });
+}
+
+async function startCamera(){
+ if(!navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia){
+  alert("Camera requires HTTPS or localhost in a supported browser.");
+  return;
+ }
+
+ $("startCamera").disabled=true;
+
+ try{
+  log("Opening "+facingMode+" camera with microphone.");
+
+  // Exact camera selection prevents silently opening the wrong camera.
+  cameraStream=await getCameraStream();
+
+  if(!cameraStream.getVideoTracks().length ||
+     !cameraStream.getAudioTracks().length){
+   throw new Error("Camera or microphone track missing.");
+  }
+
+  $("preview").srcObject=cameraStream;
+  $("preview").muted=true;
+  await $("preview").play();
+
+  $("stopCamera").disabled=false;
+  $("switchCamera").disabled=false;
+  $("checkTracks").disabled=false;
+
+  $("cameraInfo").textContent=
+   "Active camera: "+(facingMode==="user"?"Front Camera":"Back Camera");
+
+  if(verifyTracks()){
+   $("recordBtn").disabled=false;
+   setStatus("recordStatus","Camera and microphone are ready.");
+   log("Camera and microphone connected.");
+  }else{
+   throw new Error("Camera or microphone track is not active.");
+  }
+
+ }catch(error){
+  log("CAMERA ERROR: "+error.name+" - "+error.message);
+
+  if(cameraStream){
+   cameraStream.getTracks().forEach(t=>t.stop());
+   cameraStream=null;
+  }
+
+  $("preview").srcObject=null;
+  $("stopCamera").disabled=true;
+  $("switchCamera").disabled=true;
+  $("checkTracks").disabled=true;
+  $("recordBtn").disabled=true;
+
+  alert(
+   "Could not start camera and microphone.\n"+
+   error.name+": "+error.message+
+   "\n\nCheck camera and microphone permissions."
+  );
+
+ }finally{
+  $("startCamera").disabled=false;
+ }
+}
+
+async function switchCamera(){
+ if(!cameraStream || switchingCamera) return;
+
+ if(recorder && recorder.state!=="inactive"){
+  alert("Stop recording before switching cameras.");
+  return;
+ }
+
+ switchingCamera=true;
+ $("switchCamera").disabled=true;
+ $("recordBtn").disabled=true;
+
+ const oldStream=cameraStream;
+ const oldFacing=facingMode;
+ const nextFacing=oldFacing==="environment"?"user":"environment";
+
+ try{
+  log("Switching to "+nextFacing+" camera.");
+
+  // Stop the previous camera and microphone before acquiring new stream.
+  oldStream.getTracks().forEach(t=>t.stop());
+  cameraStream=null;
+  $("preview").srcObject=null;
+
+  facingMode=nextFacing;
+
+  let newStream;
+
+  try{
+   newStream=await getCameraStream();
+  }catch(firstError){
+   // Some devices do not support exact facingMode constraints.
+   log("Exact camera selection failed; trying ideal facing mode.");
+
+   newStream=await navigator.mediaDevices.getUserMedia({
+    video:{
+     facingMode:{ideal:facingMode},
+     width:{ideal:1280},
+     height:{ideal:720}
+    },
+    audio:{
+     echoCancellation:true,
+     noiseSuppression:true,
+     autoGainControl:true
+    }
+   });
+  }
+
+  const hasVideo=newStream.getVideoTracks().length>0;
+  const hasAudio=newStream.getAudioTracks().length>0;
+
+  if(!hasVideo || !hasAudio){
+   newStream.getTracks().forEach(t=>t.stop());
+   throw new Error("New camera stream has no video or microphone track.");
+  }
+
+  cameraStream=newStream;
+  $("preview").srcObject=cameraStream;
+  $("preview").muted=true;
+  await $("preview").play();
+
+  $("cameraInfo").textContent=
+   "Active camera: "+(facingMode==="user"?"Front Camera":"Back Camera");
+
+  if(verifyTracks()){
+   $("recordBtn").disabled=false;
+   log("Camera successfully switched.");
+  }else{
+   throw new Error("New camera or microphone track is inactive.");
+  }
+
+ }catch(error){
+  log("SWITCH ERROR: "+error.name+" - "+error.message);
+
+  // Try to restore the previous camera if the switch fails.
+  facingMode=oldFacing;
+
+  try{
+   const restored=await getCameraStream();
+   if(restored.getVideoTracks().length &&
+      restored.getAudioTracks().length){
+    cameraStream=restored;
+    $("preview").srcObject=restored;
+    await $("preview").play();
+    $("cameraInfo").textContent=
+     "Active camera: "+(facingMode==="user"?"Front Camera":"Back Camera")+
+     " (restored)";
+    $("recordBtn").disabled=false;
+    verifyTracks();
+   }else{
+    restored.getTracks().forEach(t=>t.stop());
+    throw new Error("Restored stream is missing a track.");
+   }
+  }catch(restoreError){
+   cameraStream=null;
+   $("preview").srcObject=null;
+   $("cameraInfo").textContent="Camera unavailable. Restart camera.";
+   $("recordBtn").disabled=true;
+   $("stopCamera").disabled=true;
+   $("checkTracks").disabled=true;
+   log("RESTORE ERROR: "+restoreError.message);
+  }
+
+  alert("Camera switch failed:\n"+error.message);
+
+ }finally{
+  switchingCamera=false;
+  $("switchCamera").disabled=!cameraStream;
+ }
+}
+
+function createRecorder(stream){
+ const candidates=[
+  "video/webm;codecs=vp8,opus",
+  "video/webm;codecs=vp9,opus",
+  "video/webm",
+  "video/mp4"
+ ];
+
+ if(typeof MediaRecorder==="undefined"){
+  throw new Error("MediaRecorder is not supported.");
+ }
+
+ for(const mime of candidates){
+  try{
+   if(MediaRecorder.isTypeSupported &&
+      MediaRecorder.isTypeSupported(mime)){
+    log("Using format: "+mime);
+    return new MediaRecorder(stream,{
+     mimeType:mime,
+     videoBitsPerSecond:2500000,
+     audioBitsPerSecond:128000
+    });
+   }
+  }catch(e){
+   log("Format rejected: "+mime);
+  }
+ }
+
+ log("Using browser default format.");
+ return new MediaRecorder(stream);
+}
+
+function startRecording(){
+ if(!cameraStream || !verifyTracks()){
+  alert("Both camera and microphone must be active.");
+  return;
+ }
+
+ try{
+  chunks=[];
+  recordedBlob=null;
+
+  if(recordedURL){
+   URL.revokeObjectURL(recordedURL);
+   recordedURL=null;
+  }
+
+  $("playback").removeAttribute("src");
+  $("playback").load();
+  $("playBtn").disabled=true;
+  $("downloadBtn").disabled=true;
+
+  recorder=createRecorder(cameraStream);
+
+  recorder.ondataavailable=event=>{
+   if(event.data && event.data.size>0){
+    chunks.push(event.data);
+    log("Data received: "+event.data.size+" bytes");
+   }
+  };
+
+  recorder.onerror=event=>{
+   const error=event.error;
+   log("RECORDER ERROR: "+
+    (error?error.name+" - "+error.message:"Unknown error"));
+   setStatus("recordStatus","Recording error.");
+  };
+
+  recorder.onstop=()=>{
+   clearInterval(timerInterval);
+   updateTimer();
+
+   const type=recorder.mimeType||
+    (chunks[0]&&chunks[0].type)||"video/webm";
+
+   recordedBlob=new Blob(chunks,{type:type});
+
+   log("Recording stopped.");
+   log("MIME: "+type);
+   log("Size: "+recordedBlob.size+" bytes");
+
+   if(!recordedBlob.size){
+    setStatus("recordStatus","Empty recording.");
+    alert("Empty recording received.");
+    return;
+   }
+
+   if(!type.toLowerCase().startsWith("video/")){
+    setStatus("recordStatus","Invalid video format.");
+    alert("Unexpected recording format: "+type);
+    return;
+   }
+
+   recordedURL=URL.createObjectURL(recordedBlob);
+
+   $("playback").src=recordedURL;
+   $("playback").muted=false;
+   $("playback").volume=1;
+   $("playback").load();
+
+   $("playBtn").disabled=false;
+   $("downloadBtn").disabled=false;
+   $("recordBtn").disabled=false;
+   $("stopRecordBtn").disabled=true;
+   $("switchCamera").disabled=false;
+   $("stopCamera").disabled=false;
+
+   setStatus(
+    "recordStatus",
+    "Recording saved.\nFormat: "+type+
+    "\nSize: "+(recordedBlob.size/1024/1024).toFixed(2)+" MB"
+   );
+
+   log("Playback ready. Audio is unmuted.");
+  };
+
+  recorder.start(1000);
+
+  recordingStarted=Date.now();
+  elapsedBeforePause=0;
+  timerInterval=setInterval(updateTimer,500);
+
+  $("recordBtn").disabled=true;
+  $("stopRecordBtn").disabled=false;
+  $("switchCamera").disabled=true;
+  $("stopCamera").disabled=true;
+  $("startCamera").disabled=true;
+
+  setStatus(
+   "recordStatus",
+   "RECORDING video + microphone audio.\n"+
+   "Camera: "+(facingMode==="user"?"Front":"Back")+
+   "\nFormat: "+(recorder.mimeType||"Browser default")
+  );
+
+  log("Recording started: "+recorder.state);
+
+ }catch(error){
+  log("START ERROR: "+error.name+" - "+error.message);
+  alert("Could not start recording:\n"+error.message);
+  $("recordBtn").disabled=false;
+ }
+}
+
+function stopRecording(){
+ if(recorder && recorder.state!=="inactive"){
+  $("stopRecordBtn").disabled=true;
+  log("Stopping recording...");
+  recorder.stop();
+ }
+}
+
+function stopCamera(){
+ if(recorder && recorder.state!=="inactive"){
+  alert("Stop recording first.");
+  return;
+ }
+
+ if(cameraStream){
+  cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=null;
+ }
+
+ $("preview").srcObject=null;
+ $("startCamera").disabled=false;
+ $("stopCamera").disabled=true;
+ $("switchCamera").disabled=true;
+ $("checkTracks").disabled=true;
+ $("recordBtn").disabled=true;
+
+ $("cameraInfo").textContent="Camera not started.";
+ setStatus("trackStatus","Camera and microphone stopped.");
+ setStatus("recordStatus","Camera stopped.");
+
+ log("Camera and microphone stopped.");
+}
+
+async function playVideo(){
+ const video=$("playback");
+
+ if(!video.src){
+  alert("No recorded video.");
+  return;
+ }
+
+ video.muted=false;
+ video.volume=1;
+
+ try{
+  await video.play();
+  log("Playback started with sound.");
+ }catch(error){
+  log("PLAYBACK ERROR: "+error.message);
+  alert("Playback failed: "+error.message);
+ }
+}
+
+function downloadVideo(){
+ if(!recordedBlob || !recordedURL) return;
+
+ const ext=recordedBlob.type.includes("mp4")?"mp4":"webm";
+ const link=document.createElement("a");
+
+ link.href=recordedURL;
+ link.download="Swayam_Video_Audio_"+
+  new Date().toISOString().replace(/[:.]/g,"-")+"."+ext;
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ log("Download requested.");
+}
+
+$("startCamera").addEventListener("click",startCamera);
+$("switchCamera").addEventListener("click",switchCamera);
+$("stopCamera").addEventListener("click",stopCamera);
+$("checkTracks").addEventListener("click",verifyTracks);
+$("recordBtn").addEventListener("click",startRecording);
+$("stopRecordBtn").addEventListener("click",stopRecording);
+$("playBtn").addEventListener("click",playVideo);
+$("downloadBtn").addEventListener("click",downloadVideo);
+
+$("clearLog").addEventListener("click",()=>{
+ $("log").textContent="Log cleared.";
+});
+
+window.addEventListener("beforeunload",()=>{
+ if(cameraStream){
+  cameraStream.getTracks().forEach(t=>t.stop());
+ }
+ if(recordedURL){
+  URL.revokeObjectURL(recordedURL);
+ }
+});
+</script>
+</body>
+</html>
