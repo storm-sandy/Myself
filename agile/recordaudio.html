@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#137c4d">
+<title>Swayam Clean Voice Recorder</title>
+<style>
+:root{
+--bg:#eff6f0;--card:#fff;--text:#20352a;
+--muted:#718076;--primary:#137c4d;--line:#dce8de;
+}
+[data-theme=dark]{
+--bg:#111b17;--card:#1c2a23;--text:#e5f0e8;
+--muted:#a1b0a5;--primary:#45b77c;--line:#34483b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui}
+.app{max-width:650px;margin:auto;padding:13px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 12px}
+.sub,.small{font-size:12px;color:var(--muted)}
+.card{
+background:var(--card);border:1px solid var(--line);
+border-radius:15px;padding:15px;margin:12px 0
+}
+button{
+border:0;border-radius:10px;padding:12px;
+background:var(--primary);color:white;font-weight:650;
+cursor:pointer
+}
+button.secondary{
+background:var(--bg);color:var(--text);
+border:1px solid var(--line)
+}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+input,select{
+width:100%;padding:11px;border-radius:9px;
+border:1px solid var(--line);background:var(--card);
+color:var(--text);margin:6px 0
+}
+label{display:block;margin-top:12px;font-size:12px;color:var(--muted)}
+audio{width:100%;margin-top:10px}
+.status{font-size:12px;color:var(--muted);margin-top:10px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.option{padding:15px 8px;min-height:88px}
+.option strong{display:block;font-size:15px}
+.option span{font-size:11px;font-weight:400}
+.meter{height:8px;background:var(--bg);border-radius:9px;overflow:hidden}
+.meter div{height:100%;width:0;background:var(--primary)}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+<div>
+<h1>🎙 Swayam Clean Voice</h1>
+<div class="sub">Simple audio recorder and sound cleaner</div>
+</div>
+<button class="secondary" onclick="theme()">◐</button>
+</header>
+
+<div class="card">
+<h2>1. Record voice</h2>
+<div class="meter"><div id="meter"></div></div>
+<div class="status" id="status">Ready to record</div>
+<div class="row" style="margin-top:12px">
+<button id="start" onclick="startRecording()">● Record</button>
+<button id="stop" class="secondary" onclick="stopRecording()" disabled>■ Stop</button>
+</div>
+<label>Recording name</label>
+<input id="name" placeholder="My voice recording">
+</div>
+
+<div class="card">
+<h2>2. Import or select recording</h2>
+<input type="file" id="file" accept="audio/*">
+<label>Saved recordings</label>
+<select id="saved" onchange="selectSaved()">
+<option value="">Choose recording</option>
+</select>
+<div class="status" id="info">No recording selected</div>
+</div>
+
+<div class="card">
+<h2>3. Original recording</h2>
+<audio id="original" controls></audio>
+</div>
+
+<div class="card">
+<h2>4. Clean and enhance sound</h2>
+<div class="options">
+<button class="option" onclick="processAudio('clean')">
+<strong>🧹 Clean voice</strong>
+<span>Noise reduction and rumble filtering</span>
+</button>
+<button class="option" onclick="processAudio('enhance')">
+<strong>✨ Enhance voice</strong>
+<span>Noise reduction, clarity and volume balance</span>
+</button>
+</div>
+<div class="status" id="processStatus">
+Choose a sound processing option.
+</div>
+</div>
+
+<div class="card">
+<h2>5. Processed recording</h2>
+<audio id="processed" controls></audio>
+<hr>
+<div class="row">
+<button onclick="downloadClean()">⬇ Download cleaned audio</button>
+<button class="secondary" onclick="resetProcessed()">Reset</button>
+</div>
+<div class="status">
+The original recording is kept unchanged.
+</div>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const DB="SwayamCleanVoiceDB";
+let db,recorder,stream,chunks=[];
+let originalBlob=null,cleanBlob=null;
+let originalURL=null,cleanURL=null;
+let meterStream=null,meterContext=null,meterFrame=null;
+
+function theme(){
+document.documentElement.dataset.theme=
+document.documentElement.dataset.theme==="dark"?"":"dark";
+}
+
+function openDB(){
+return new Promise((resolve,reject)=>{
+let r=indexedDB.open(DB,1);
+r.onupgradeneeded=()=>{
+r.result.createObjectStore("audio",{keyPath:"id"});
+};
+r.onsuccess=()=>{db=r.result;resolve()};
+r.onerror=()=>reject(r.error);
+});
+}
+function save(item){
+return new Promise((resolve,reject)=>{
+let t=db.transaction("audio","readwrite");
+t.objectStore("audio").put(item);
+t.oncomplete=resolve;
+t.onerror=()=>reject(t.error);
+});
+}
+function all(){
+return new Promise((resolve,reject)=>{
+let r=db.transaction("audio").objectStore("audio").getAll();
+r.onsuccess=()=>resolve(r.result||[]);
+r.onerror=()=>reject(r.error);
+});
+}
+
+async function refreshSaved(){
+let items=await all();
+let s=$("saved");
+s.innerHTML='<option value="">Choose recording</option>';
+items.sort((a,b)=>b.date-a.date).forEach(item=>{
+let o=document.createElement("option");
+o.value=item.id;
+o.textContent=item.name;
+s.appendChild(o);
+});
+}
+
+function setOriginal(blob,name){
+originalBlob=blob;
+if(originalURL)URL.revokeObjectURL(originalURL);
+originalURL=URL.createObjectURL(blob);
+$("original").src=originalURL;
+$("info").textContent=name+" · "+Math.round(blob.size/1024)+" KB";
+resetProcessed();
+}
+
+async function startRecording(){
+try{
+if(!navigator.mediaDevices?.getUserMedia)
+throw Error("Microphone requires HTTPS or localhost.");
+
+stream=await navigator.mediaDevices.getUserMedia({
+audio:{
+echoCancellation:true,
+noiseSuppression:true,
+autoGainControl:true
+}
+});
+
+let types=[
+"audio/webm;codecs=opus",
+"audio/mp4",
+"audio/ogg;codecs=opus",
+"audio/webm"
+];
+let mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+chunks=[];
+recorder.ondataavailable=e=>{
+if(e.data&&e.data.size)chunks.push(e.data);
+};
+recorder.onstop=async()=>{
+let blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+if(!blob.size){$("status").textContent="No audio captured.";return}
+let name=$("name").value.trim()||"Recording "+new Date().toLocaleString();
+let item={id:Date.now().toString(),name,blob,date:Date.now()};
+await save(item);
+setOriginal(blob,name);
+await refreshSaved();
+$("status").textContent="Recording saved successfully.";
+stream?.getTracks().forEach(t=>t.stop());
+stream=null;
+$("start").disabled=false;
+$("stop").disabled=true;
+};
+recorder.start(250);
+$("start").disabled=true;
+$("stop").disabled=false;
+$("status").textContent="🔴 Recording...";
+startMeter(stream);
+}catch(e){
+alert("Recording error: "+e.message);
+}
+}
+
+function stopRecording(){
+if(recorder&&recorder.state!=="inactive")recorder.stop();
+stopMeter();
+}
+
+function startMeter(mediaStream){
+try{
+meterContext=new (window.AudioContext||window.webkitAudioContext)();
+let src=meterContext.createMediaStreamSource(mediaStream);
+let analyser=meterContext.createAnalyser();
+analyser.fftSize=256;
+src.connect(analyser);
+let data=new Uint8Array(analyser.frequencyBinCount);
+function draw(){
+analyser.getByteTimeDomainData(data);
+let sum=0;
+for(let v of data)sum+=(v-128)*(v-128);
+let rms=Math.sqrt(sum/data.length);
+$("meter").style.width=Math.min(100,rms*1.8)+"%";
+meterFrame=requestAnimationFrame(draw);
+}
+draw();
+}catch(e){}
+}
+function stopMeter(){
+if(meterFrame)cancelAnimationFrame(meterFrame);
+if(meterContext){meterContext.close();meterContext=null}
+$("meter").style.width="0";
+}
+
+$("file").addEventListener("change",async e=>{
+let f=e.target.files[0];
+if(!f)return;
+if(!f.type.startsWith("audio/")){
+alert("Please select an audio file.");return;
+}
+setOriginal(f,f.name);
+let item={id:Date.now().toString(),name:f.name,blob:f,date:Date.now()};
+await save(item);
+await refreshSaved();
+$("status").textContent="Audio imported successfully.";
+});
+
+async function selectSaved(){
+let id=$("saved").value;
+if(!id)return;
+let item=(await all()).find(x=>x.id===id);
+if(item)setOriginal(item.blob,item.name);
+}
+
+function resetProcessed(){
+cleanBlob=null;
+if(cleanURL)URL.revokeObjectURL(cleanURL);
+cleanURL=null;
+$("processed").removeAttribute("src");
+$("processStatus").textContent="Choose a sound processing option.";
+}
+
+function makeNoiseGate(ctx,threshold){
+let gate=ctx.createDynamicsCompressor();
+gate.threshold.value=threshold;
+gate.knee.value=8;
+gate.ratio.value=5;
+gate.attack.value=.01;
+gate.release.value=.18;
+return gate;
+}
+
+async function processAudio(mode){
+if(!originalBlob){
+alert("Please record or import audio first.");
+return;
+}
+$("processStatus").textContent="Processing audio...";
+try{
+let AC=window.AudioContext||window.webkitAudioContext;
+let ctx=new AC();
+let arrayBuffer=await originalBlob.arrayBuffer();
+let decoded=await ctx.decodeAudioData(arrayBuffer);
+
+let channels=decoded.numberOfChannels;
+let rate=decoded.sampleRate;
+let output=ctx.createBuffer(channels,decoded.length,rate);
+
+for(let c=0;c<channels;c++){
+let input=decoded.getChannelData(c);
+let out=output.getChannelData(c);
+
+let previous=0;
+let smooth=0;
+let low=0;
+
+for(let i=0;i<input.length;i++){
+let x=input[i];
+
+if(mode==="clean"){
+// High-pass filtering and gentle noise-floor reduction.
+let hp=x-previous+.975*low;
+previous=x;
+low=hp;
+
+// Estimate short-term signal level.
+smooth=smooth*.999+Math.abs(low)*.001;
+let threshold=.0025;
+let gain=smooth<threshold?0.45:1;
+out[i]=low*gain;
+}else{
+// Stronger low-frequency rumble removal and mild noise reduction.
+let hp=x-previous+.985*low;
+previous=x;
+low=hp;
+
+smooth=smooth*.998+Math.abs(low)*.002;
+let threshold=.0035;
+let gain=smooth<threshold?.32:1;
+let cleaned=low*gain;
+
+// Gentle soft limiter and voice clarity balance.
+out[i]=Math.tanh(cleaned*1.22)*.93;
+}
+}
+}
+
+let processedBlob=await encodeWav(output);
+await ctx.close();
+
+cleanBlob=processedBlob;
+if(cleanURL)URL.revokeObjectURL(cleanURL);
+cleanURL=URL.createObjectURL(cleanBlob);
+$("processed").src=cleanURL;
+$("processStatus").textContent=
+mode==="clean"?"Cleaned audio ready.":"Enhanced audio ready.";
+
+}catch(e){
+$("processStatus").textContent="Processing failed: "+e.message;
+}
+}
+
+// Encode processed audio as standard PCM WAV.
+function encodeWav(buffer){
+let channels=buffer.numberOfChannels;
+let rate=buffer.sampleRate;
+let frames=buffer.length;
+let bytesPerSample=2;
+let dataSize=frames*channels*bytesPerSample;
+let ab=new ArrayBuffer(44+dataSize);
+let view=new DataView(ab);
+function str(offset,text){
+for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));
+}
+str(0,"RIFF");
+view.setUint32(4,36+dataSize,true);
+str(8,"WAVE");
+str(12,"fmt ");
+view.setUint32(16,16,true);
+view.setUint16(20,1,true);
+view.setUint16(22,channels,true);
+view.setUint32(24,rate,true);
+view.setUint32(28,rate*channels*bytesPerSample,true);
+view.setUint16(32,channels*bytesPerSample,true);
+view.setUint16(34,16,true);
+str(36,"data");
+view.setUint32(40,dataSize,true);
+
+let offset=44;
+for(let i=0;i<frames;i++){
+for(let c=0;c<channels;c++){
+let s=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));
+view.setInt16(offset,s<0?s*32768:s*32767,true);
+offset+=2;
+}
+}
+return new Blob([ab],{type:"audio/wav"});
+}
+
+function downloadClean(){
+if(!cleanBlob){
+alert("Clean or enhance the recording first.");
+return;
+}
+let url=URL.createObjectURL(cleanBlob);
+let a=document.createElement("a");
+a.href=url;
+a.download="swayam-cleaned-"+Date.now()+".wav";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+(async()=>{
+try{
+await openDB();
+await refreshSaved();
+}catch(e){
+alert("Storage unavailable: "+e.message);
+}
+})();
+</script>
+</body>
+</html>
