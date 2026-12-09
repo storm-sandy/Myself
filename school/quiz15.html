@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#16834d">
+<title>Swayam Kids Quiz World</title>
+<style>
+:root{
+ --bg:#eff8ef;--card:#fff;--text:#234333;--muted:#718476;
+ --primary:#16834d;--dark:#075d37;--soft:#dff2e4;
+ --border:#dceadd;--accent:#ffca58;--shadow:0 5px 18px #163b1a12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.25s}
+header{background:linear-gradient(130deg,var(--primary),var(--dark));color:white;padding:20px 15px 24px;text-align:center}
+header h1{font-size:25px;margin:0}
+header p{margin:7px 0 0;font-size:13px}
+.header-icon{font-size:38px;margin-bottom:7px}
+main{max-width:1050px;margin:auto;padding:14px}
+.topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:13px}
+.pill{background:var(--card);border:1px solid var(--border);padding:9px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.tabs{display:flex;gap:7px;margin-bottom:15px;overflow-x:auto;padding-bottom:3px}
+.tab{border:0;border-radius:12px;background:var(--soft);color:var(--dark);padding:12px 15px;font-weight:bold;white-space:nowrap}
+.tab.active{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+label{font-size:13px;font-weight:bold;display:block;margin:12px 0 6px}
+select,input,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);font-size:15px;font-family:Arial,sans-serif}
+textarea{resize:vertical;min-height:75px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.subject{border:2px solid var(--border);border-radius:15px;background:var(--card);padding:14px 8px;text-align:center;color:var(--text);font-weight:bold;cursor:pointer;transition:.15s}
+.subject:active{transform:scale(.96)}
+.subject:hover,.subject.selected{border-color:var(--primary);background:var(--soft)}
+.subject .emoji{font-size:30px;display:block;margin-bottom:7px}
+.btn{border:0;border-radius:11px;padding:13px 17px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:var(--primary);color:white;width:100%}
+.secondary{background:var(--soft);color:var(--dark)}
+.danger{background:#ffe5e5;color:#a32c2c}
+.small{padding:9px 12px}
+.hero{background:linear-gradient(120deg,var(--soft),var(--card));border-radius:15px;padding:18px;margin-bottom:14px}
+.hero .big{font-size:36px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--dark)}
+.stat span{font-size:11px;color:var(--muted)}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.theme{border:2px solid var(--border);border-radius:12px;padding:12px;text-align:center;background:var(--card);color:var(--text);font-weight:bold}
+.theme.active{border-color:var(--primary);background:var(--soft)}
+.theme-dot{height:20px;border-radius:8px;margin-bottom:7px}
+.progress{height:10px;background:var(--soft);border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--primary);width:0;transition:.3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.question{font-size:20px;font-weight:bold;line-height:1.5;margin:20px 0}
+.options{display:grid;grid-template-columns:1fr;gap:10px}
+.option{padding:14px;text-align:left;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:15px;line-height:1.4}
+.option:disabled{opacity:1}
+.option.correct{background:#d8f6dc;border-color:#22a65a;color:#14582e}
+.option.wrong{background:#ffe4e4;border-color:#e05b5b;color:#9a2525}
+.feedback{min-height:24px;font-size:14px;font-weight:bold;margin:13px 0}
+.hidden{display:none!important}
+.score{text-align:center;padding:20px 8px}
+.trophy{font-size:75px;animation:bounce .8s infinite alternate}
+@keyframes bounce{to{transform:translateY(-12px) rotate(5deg)}}
+.bigscore{font-size:44px;color:var(--primary);font-weight:bold}
+.cups{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:15px}
+.cup{font-size:35px;filter:grayscale(1);opacity:.25}
+.cup.earned{filter:none;opacity:1;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.5)}}
+.history-item{padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.leader-item{display:flex;align-items:center;gap:10px;padding:12px 5px;border-bottom:1px solid var(--border)}
+.rank{font-size:22px;width:35px;text-align:center;flex-shrink:0}
+.leader-info{flex:1;min-width:0}
+.leader-info b{display:block;overflow-wrap:anywhere}
+.leader-score{font-size:18px;font-weight:bold;color:var(--primary);white-space:nowrap}
+.celebrate{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}
+.confetti{position:absolute;top:-20px;width:9px;height:14px;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(800deg);opacity:.7}}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.custom-item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.custom-item b{display:block;margin-bottom:6px}
+.custom-item .muted{line-height:1.6}
+.form-note{font-size:12px;color:var(--muted);margin-top:6px}
+@media(min-width:600px){
+ main{padding:22px}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .options{grid-template-columns:1fr 1fr}
+ .card{padding:21px}
+ header{padding:25px}
+}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-icon">🌈 🐼 🌳</div>
+ <h1>Swayam Kids Quiz World</h1>
+ <p>Explore • Learn • Play • Become a Champion!</p>
+</header>
+
+<main>
+<div class="topbar">
+ <span class="pill">⭐ Learning Adventure</span>
+ <span class="pill" id="themeLabel">🌲 Forest Theme</span>
+</div>
+
+<div class="tabs">
+ <button class="tab active" data-tab="home">🏠 Home</button>
+ <button class="tab" data-tab="subjects">📚 Subjects</button>
+ <button class="tab" data-tab="myquestions">✏️ My Questions</button>
+ <button class="tab" data-tab="awards">🏆 Awards</button>
+ <button class="tab" data-tab="leaderboard">🥇 Top 10</button>
+ <button class="tab" data-tab="themes">🎨 Themes</button>
+</div>
+
+<section id="home" class="panel active">
+ <div class="hero">
+  <div class="big">🦁 🐘 🦋</div>
+  <h2 id="welcomeTitle">Hello, Little Champion!</h2>
+  <p class="muted">Choose your class, enter your name, select a subject and answer 10 fun questions. Win cups and collect trophies!</p>
+ </div>
+
+ <div class="card">
+  <h2>👦 Player Details</h2>
+  <label for="playerName">Enter your name</label>
+  <input id="playerName" type="text" maxlength="40" placeholder="Example: Aarav" autocomplete="name">
+  <p class="muted">Your name will appear in your quiz results and leaderboard.</p>
+
+  <label for="classSelect">Select your class</label>
+  <select id="classSelect">
+   <option value="1">Class 1</option><option value="2">Class 2</option>
+   <option value="3">Class 3</option><option value="4">Class 4</option>
+   <option value="5">Class 5</option>
+  </select>
+  <div class="stats" style="margin-top:15px">
+   <div class="stat"><b id="questionTotal">130</b><span>Questions</span></div>
+   <div class="stat"><b id="subjectTotal">13</b><span>Subjects</span></div>
+   <div class="stat"><b>10</b><span>Per quiz</span></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>🌟 Start Learning</h2>
+  <div id="homeSubjects" class="grid"></div>
+ </div>
+</section>
+
+<section id="subjects" class="panel">
+ <div class="card">
+  <h2>📚 Choose Your Subject</h2>
+  <p class="muted">Select any subject to start your 10-question quiz.</p>
+  <div id="subjectGrid" class="grid"></div>
+ </div>
+</section>
+
+<section id="myquestions" class="panel">
+ <div class="card">
+  <h2>✏️ Create Your Own Questions</h2>
+  <p class="muted">Add your own quiz questions to any existing subject, or create a new category of your choice.</p>
+
+  <label for="customCategory">Choose an existing category</label>
+  <select id="customCategory"></select>
+
+  <label for="newCategory">Or create a new category</label>
+  <input id="newCategory" maxlength="35" placeholder="Example: Animals, Space, Sports">
+
+  <p class="form-note">If you enter a new category, your question will be saved under that category.</p>
+
+  <label for="customQuestion">Your question</label>
+  <textarea id="customQuestion" maxlength="300" placeholder="Type your question here..."></textarea>
+
+  <label for="customCorrect">Correct answer</label>
+  <input id="customCorrect" maxlength="150" placeholder="Enter the correct answer">
+
+  <label for="customWrong1">Wrong answer 1</label>
+  <input id="customWrong1" maxlength="150" placeholder="Enter an incorrect answer">
+
+  <label for="customWrong2">Wrong answer 2</label>
+  <input id="customWrong2" maxlength="150" placeholder="Enter an incorrect answer">
+
+  <label for="customWrong3">Wrong answer 3</label>
+  <input id="customWrong3" maxlength="150" placeholder="Enter an incorrect answer">
+
+  <button class="btn primary" style="margin-top:16px" onclick="saveCustomQuestion()">💾 Save My Question</button>
+  <button class="btn secondary" style="width:100%;margin-top:9px" onclick="resetCustomForm()">Clear Form</button>
+  <p id="customMessage" class="muted"></p>
+ </div>
+
+ <div class="card">
+  <h2>📋 My Saved Questions</h2>
+  <p class="muted">Your questions are stored on this device and automatically added to their selected category.</p>
+  <div id="customQuestionList">Loading your questions...</div>
+ </div>
+</section>
+
+<section id="quiz" class="panel">
+ <div class="card">
+  <div class="row">
+   <b id="quizTitle">Quiz</b>
+   <span id="qNumber" class="muted">1 / 10</span>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="row muted"><span id="classLabel"></span><span id="liveScore">⭐ 0</span></div>
+  <div id="question" class="question"></div>
+  <div id="options" class="options"></div>
+  <div id="feedback" class="feedback"></div>
+  <button id="nextBtn" class="btn primary hidden">Next Question ➜</button>
+ </div>
+</section>
+
+<section id="result" class="panel">
+ <div class="card score">
+  <div id="resultTrophy" class="trophy">🏆</div>
+  <h2 id="resultTitle">Well done!</h2>
+  <h3 id="resultPlayer"></h3>
+  <div id="finalScore" class="bigscore">0 / 10</div>
+  <p id="resultMessage"></p>
+  <div class="cups" id="cupRow">
+   <span class="cup">🥉</span><span class="cup">🥈</span>
+   <span class="cup">🥇</span><span class="cup">🏆</span>
+  </div>
+  <b id="cupMessage"></b>
+  <p class="muted" id="saveStatus">Saving result...</p>
+  <button class="btn primary" style="margin-top:18px" onclick="startQuiz()">🔄 Play Again</button>
+  <button class="btn secondary" style="width:100%;margin-top:9px" onclick="showTab('subjects')">📚 Choose Subject</button>
+  <button class="btn secondary" style="width:100%;margin-top:9px" onclick="showTab('leaderboard')">🥇 View Top 10</button>
+ </div>
+</section>
+
+<section id="awards" class="panel">
+ <div class="card">
+  <h2>🏆 Quiz Awards & Results</h2>
+  <div class="stats">
+   <div class="stat"><b id="totalQuiz">0</b><span>Quizzes</span></div>
+   <div class="stat"><b id="totalCups">0</b><span>Cups</span></div>
+   <div class="stat"><b id="bestScore">0</b><span>Best score</span></div>
+  </div>
+  <h3 style="margin-top:20px">🌟 Recent Results</h3>
+  <div id="historyList" class="muted">Loading results...</div>
+  <button class="btn secondary" style="width:100%;margin-top:15px" onclick="clearHistory()">Clear All Results</button>
+ </div>
+</section>
+
+<section id="leaderboard" class="panel">
+ <div class="card">
+  <h2>🥇 Top 10 Champions</h2>
+  <p class="muted">Players are ranked by their highest quiz score. Each player appears once, with their personal best result.</p>
+  <div id="leaderboardList">Loading leaderboard...</div>
+  <button class="btn secondary" style="width:100%;margin-top:15px" onclick="renderLeaderboard()">🔄 Refresh Leaderboard</button>
+ </div>
+</section>
+
+<section id="themes" class="panel">
+ <div class="card">
+  <h2>🌿 Nature Theme Garden</h2>
+  <p class="muted">Choose your favourite colourful nature look. Your selection is saved automatically.</p>
+  <div class="theme-grid" id="themeGrid"></div>
+ </div>
+</section>
+
+<div class="footer">Made for curious young learners 💚</div>
+</main>
+<div id="celebration" class="celebrate"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* IndexedDB database */
+const DB_NAME="SwayamKidsQuizDB";
+const DB_VERSION=1;
+const STORE_NAME="quizResults";
+let db=null;
+
+function openDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){
+   reject(new Error("IndexedDB is not supported in this browser."));
+   return;
+  }
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+  request.onupgradeneeded=event=>{
+   const database=event.target.result;
+   if(!database.objectStoreNames.contains(STORE_NAME)){
+    const store=database.createObjectStore(STORE_NAME,{keyPath:"id",autoIncrement:true});
+    store.createIndex("playerKey","playerKey",{unique:false});
+    store.createIndex("score","score",{unique:false});
+    store.createIndex("date","timestamp",{unique:false});
+   }
+  };
+  request.onsuccess=()=>{db=request.result;resolve(db)};
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+function addResult(record){
+ return new Promise((resolve,reject)=>{
+  if(!db){reject(new Error("Database is not ready."));return}
+  const tx=db.transaction(STORE_NAME,"readwrite");
+  tx.objectStore(STORE_NAME).add(record);
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error("Could not save result."));
+ });
+}
+
+function getAllResults(){
+ return new Promise((resolve,reject)=>{
+  if(!db){reject(new Error("Database is not ready."));return}
+  const tx=db.transaction(STORE_NAME,"readonly");
+  const request=tx.objectStore(STORE_NAME).getAll();
+  request.onsuccess=()=>resolve(request.result||[]);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+function deleteAllResults(){
+ return new Promise((resolve,reject)=>{
+  if(!db){reject(new Error("Database is not ready."));return}
+  const tx=db.transaction(STORE_NAME,"readwrite");
+  tx.objectStore(STORE_NAME).clear();
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+/* Migrate earlier localStorage history into IndexedDB once */
+async function migrateOldHistory(){
+ if(localStorage.getItem("kidsQuizHistoryMigrated")==="yes")return;
+ let old=[];
+ try{old=JSON.parse(localStorage.getItem("kidsQuizHistory")||"[]")}catch(e){}
+ if(Array.isArray(old)&&old.length){
+  for(const item of old){
+   await addResult({
+    playerName:"Previous Player",
+    playerKey:"previous player",
+    subject:item.subject||"Unknown",
+    class:String(item.class||"1"),
+    score:Number(item.score)||0,
+    cups:Number(item.cups)||0,
+    date:item.date||new Date().toLocaleString(),
+    timestamp:Date.now()
+   });
+  }
+ }
+ localStorage.setItem("kidsQuizHistoryMigrated","yes");
+}
+
+/* 20 selectable nature themes */
+const themes=[
+["Forest","🌲","#eff8ef","#16834d","#075d37","#dff2e4"],
+["Ocean","🌊","#eaf7ff","#1684b8","#07547e","#d9effb"],
+["Sunshine","☀️","#fff9e8","#e6a321","#9b5b08","#ffedbd"],
+["Lavender","🪻","#f5f0ff","#8464c9","#50358d","#e9e0ff"],
+["Rose Garden","🌹","#fff0f3","#d84e78","#9b2850","#ffe0e8"],
+["Meadow","🌼","#f4fae9","#6c9d38","#3c6720","#e3f1d0"],
+["Mountain","🏔️","#edf4fa","#547e9d","#284c69","#dce9f3"],
+["Tropical","🌴","#e9fff5","#12a77b","#066b4d","#d1f6e6"],
+["Autumn","🍂","#fff3e8","#d47a2d","#914b16","#fbe2c9"],
+["Night Sky","🌌","#edf0ff","#5868c7","#29357e","#dfe3ff"],
+["Bamboo","🎋","#f0f8e9","#58944b","#30652c","#dcedd1"],
+["Coral Reef","🐠","#fff0ec","#e56d55","#9b3f36","#ffddd5"],
+["Mango","🥭","#fff8df","#d99b19","#92620c","#ffedb5"],
+["Waterfall","💧","#edfaff","#299cb5","#126477","#d6f2f8"],
+["Cherry Blossom","🌸","#fff1f8","#d66fa5","#91416e","#f8ddeb"],
+["Earth","🌍","#eef6ed","#6b9a4d","#3c642b","#deebd4"],
+["Desert","🌵","#fff5e9","#c78c45","#865821","#f4e2c4"],
+["Ice","❄️","#f0f9ff","#5b9ed2","#28628e","#dceefa"],
+["Wildlife","🦋","#f1f9f5","#438d76","#245b49","#d8eee4"],
+["Rainbow","🌈","#fff2e9","#a35ebc","#63358b","#f0e0f8"]
+];
+
+function applyTheme(name){
+ const t=themes.find(x=>x[0]===name)||themes[0];
+ const r=document.documentElement.style;
+ r.setProperty("--bg",t[2]);r.setProperty("--primary",t[3]);
+ r.setProperty("--dark",t[4]);r.setProperty("--soft",t[5]);
+ $("themeLabel").textContent=t[1]+" "+t[0]+" Theme";
+ localStorage.setItem("kidsQuizTheme",name);
+ renderThemes();
+}
+function renderThemes(){
+ const current=localStorage.getItem("kidsQuizTheme")||"Forest";
+ $("themeGrid").innerHTML=themes.map(t=>`
+ <button class="theme ${t[0]===current?"active":""}" onclick="applyTheme('${t[0]}')">
+ <div class="theme-dot" style="background:${t[3]}"></div>${t[1]} ${t[0]}
+ </button>`).join("");
+}
+
+/* Original question bank - each entry is one unique question */
+const raw={
+"Maths":["5 + 3|8|6|7|9","10 - 4|6|4|5|7","3 × 4|12|7|10|14","Sides in a triangle|3|2|4|5","Even number|8|3|5|9","Half of 20|10|5|15|20","Days in a week|7|5|6|8","Smallest number: 12, 8, 15, 20|8|12|15|20","25 + 15|40|30|35|45","Corners in a square|4|2|3|5"],
+"Science":["Plant part that absorbs water|Root|Leaf|Flower|Fruit","Organ used for breathing|Lungs|Heart|Stomach|Brain","A natural source of light|Sun|Moon|Stone|Book","Frozen water is called|Ice|Steam|Dust|Air","Animal that lays eggs|Hen|Cow|Cat|Dog","Sense organ for hearing|Ears|Eyes|Nose|Skin","Plants need this to make food|Sunlight|Plastic|Smoke|Paint","Water is a|Liquid|Wood|Metal|Paper","The Red Planet|Mars|Earth|Venus|Jupiter","Gas humans need to breathe|Oxygen|Helium|Smoke|Nitrogen"],
+"EVS":["A domestic animal|Cow|Tiger|Lion|Wolf","Waste belongs in a|Dustbin|Road|River|Garden","The coldest usual season|Winter|Summer|Rainy|Spring","A healthy habit|Washing hands|Littering|Skipping baths|Eating dirt","An animal that gives milk|Cow|Crow|Snake|Butterfly","Vehicle on railway tracks|Train|Bus|Car|Bicycle","A water animal|Fish|Camel|Horse|Goat","A way to save water|Repair leaking taps|Leave taps open|Waste water|Pollute rivers","Protection from rain|Umbrella|Fan|Pillow|Sunglasses","Room used for cooking|Kitchen|Bedroom|Bathroom|Balcony"],
+"India Map":["Capital of India|New Delhi|Mumbai|Chennai|Kolkata","Ocean south of India|Indian Ocean|Atlantic|Arctic|Pacific","State with the Thar Desert|Rajasthan|Kerala|Assam|Goa","Pink City of India|Jaipur|Pune|Surat|Patna","State whose capital is Mumbai|Maharashtra|Gujarat|Goa|Punjab","Himalayas are in which direction of India|North|South|East|West","Indian island group|Lakshadweep|Thar|Deccan|Aravalli","River flowing through Delhi|Yamuna|Godavari|Kaveri|Narmada","State famous for tea gardens|Assam|Haryana|Goa|Punjab","City on the Ganga|Varanasi|Mumbai|Chennai|Jaipur"],
+"English":["Correct spelling|Apple|Aple|Appel|Appl","Opposite of hot|Cold|Warm|Dry|Bright","An animal name|Tiger|Table|Chair|Pencil","Plural of book|Books|Bookes|Bookies|Book","I ___ a student|am|is|are|be","Word rhyming with cat|Hat|Dog|Sun|Pen","A naming word|School|Run|Beautiful|Quickly","___ apple|An|A|Thee|No article","Past tense of go|Went|Goed|Gone|Going","Punctuation for a question|Question mark|Full stop|Comma|Colon"],
+"Hindi":["कमल का अर्थ|फूल|फल|पक्षी|जानवर","दिन का विलोम|रात|सुबह|दोपहर|प्रकाश","आम कौन सा फल है|आम|सेब|अंगूर|केला","पानी का समानार्थी|जल|आग|हवा|मिट्टी","लड़का का बहुवचन|लड़के|लड़की|लड़का|लड़कियाँ","परंपरागत प्राथमिक सूची में स्वर|11|5|7|20","सूरज का समानार्थी|सूर्य|चंद्रमा|तारा|बादल","मीठा का विलोम|कड़वा|खट्टा|नमकीन|तीखा","गाय हमें क्या देती है|दूध|ऊन|रेशम|शहद","विद्यालय का अर्थ|स्कूल|अस्पताल|बाजार|घर"],
+"Marathi":["आई या शब्दाचा अर्थ|माता|वडील|भाऊ|बहीण","मोठा चा विरुद्धार्थी|लहान|उंच|जाड|लांब","सूर्य कोणत्या दिशेला उगवतो|पूर्व|पश्चिम|उत्तर|दक्षिण","पाणी चा समानार्थी|जल|अग्नी|वारा|माती","फूल चे अनेकवचन|फुले|फुला|फुली|फुल","काळा चा विरुद्धार्थी|पांढरा|निळा|हिरवा|लाल","शाळा म्हणजे काय|विद्यालय|घर|बाजार|रुग्णालय","आठवड्यात किती दिवस|सात|पाच|सहा|आठ","पुस्तक कशासाठी वापरतात|वाचण्यासाठी|धावण्यासाठी|खाण्यासाठी|झोपण्यासाठी","मित्र म्हणजे काय|सोबती|शत्रू|शिक्षक|विद्यार्थी"],
+"English Grammar":["A noun|Teacher|Run|Beautiful|Quickly","A verb|Jump|Blue|Happy|Tall","A pronoun|He|Ravi|School|Book","An adjective|Beautiful|Slowly|Run|Under","Plural of child|Children|Childs|Childes|Child","Correct sentence|She is happy|She are happy|She am happy|She be happy","A preposition|Under|Sing|Pretty|Apple","Past tense of play|Played|Playing|Plays|Play","An exclamation mark|!|.|?|,","Correct article: ___ sun|The|A|An|No article"],
+"Hindi Grammar":["राम कौन सी संज्ञा है|व्यक्तिवाचक|जातिवाचक|भाववाचक|समूहवाचक","वह कौन सा शब्द है|सर्वनाम|संज्ञा|क्रिया|विशेषण","सुंदर कौन सा शब्द है|विशेषण|क्रिया|सर्वनाम|संज्ञा","खेलना कौन सा शब्द है|क्रिया|संज्ञा|विशेषण|सर्वनाम","दिन का विलोम|रात|सुबह|प्रकाश|समय","लड़के किसका बहुवचन है|लड़का|लड़की|लड़कियाँ|लड़कीयाँ","मीठा कौन सा शब्द है|विशेषण|संज्ञा|क्रिया|सर्वनाम","प्रश्न के अंत में कौन सा चिह्न|? |।|!|,","और कौन सा शब्द है|समुच्चयबोधक|संज्ञा|क्रिया|विशेषण","मैं कौन सा पुरुष है|उत्तम पुरुष|मध्यम पुरुष|अन्य पुरुष|कोई नहीं"],
+"Marathi Grammar":["राम कोणते नाम|विशेषनाम|सामान्यनाम|भाववाचक|समूहवाचक","तो हा कोणता शब्द|सर्वनाम|नाम|क्रियापद|विशेषण","सुंदर हा कोणता शब्द|विशेषण|क्रियापद|नाम|सर्वनाम","धावणे हा कोणता शब्द|क्रियापद|नाम|विशेषण|सर्वनाम","मोठा चा विरुद्धार्थी|लहान|उंच|जाड|लांब","फुले हे कोणते वचन|अनेकवचन|एकवचन|दोन्ही|यापैकी नाही","प्रश्नाच्या शेवटी कोणते चिन्ह|प्रश्नचिन्ह|पूर्णविराम|स्वल्पविराम|उद्गारचिन्ह","मी हे कोणते पुरुष|प्रथम पुरुष|द्वितीय पुरुष|तृतीय पुरुष|यापैकी नाही","आणि हा कोणता शब्द|उभयान्वयी अव्यय|नाम|क्रियापद|विशेषण","हळू हा शब्द काय दर्शवतो|रीत|रंग|संख्या|नाव"],
+"Computer":["Brain of a computer|CPU|Mouse|Monitor|Keyboard","Device used to type|Keyboard|Mouse|Printer|Speaker","Device that displays pictures|Monitor|CPU|Mouse|Microphone","A mouse controls the|Pointer|Sound|Electricity|Paper","Device used to print|Printer|Scanner|Speaker|Webcam","Portable data storage device|Pen drive|Monitor|Mouse pad|Speaker","Key used to create a space|Spacebar|Shift|Enter|Escape","An operating system|Windows|Keyboard|Mouse|Printer","WWW means|World Wide Web|Wide World Wire|Web World Window|World Web Work","Safe online habit|Keep passwords private|Share password|Open unknown links|Share OTP"],
+"Robotics":["A robot is a|Programmable machine|Fruit|Plant|Book","Part that senses distance|Sensor|Wheel only|Battery only|Paint","Power source for many small robots|Battery|Paper|Watercolour|Cloth","Part that moves a robot arm|Motor|Sticker|Screen|Speaker","A program contains|Instructions|Food|Colours|Clothes","Device used to program a robot|Computer|Plate|Cup|Pillow","A sensor can|Detect information|Cook food|Print books|Store clothes","A robot vacuum is a|Robot|Wooden chair|Paper bag|Spoon","Coding means|Writing computer instructions|Painting walls|Reading maps|Drawing only","A motor can create|Rotation|Smell|Taste|Colour"],
+"Myself & GK":["Months in a year|12|10|11|13","Traditional rainbow colours|7|5|6|8","National animal of India|Tiger|Lion|Elephant|Peacock","National bird of India|Peacock|Parrot|Eagle|Sparrow","Hours in a day|24|12|18|30","Festival of lights|Diwali|Holi|Eid|Pongal","Capital of Maharashtra|Mumbai|Pune|Nagpur|Nashik","Largest planet in our solar system|Jupiter|Earth|Mars|Venus","Day after Friday|Saturday|Thursday|Sunday|Monday","Number after 99|100|98|101|90"]
+};
+
+const icons=["➗","🔬","🌱","🗺️","🔤","🇮🇳","📖","✍️","📝","🖊️","💻","🤖","🌟"];
+let names=Object.keys(raw);
+let subjectIcons=Object.fromEntries(names.map((n,i)=>[n,icons[i]]));
+
+/* Load user-created questions */
+function getCustomQuestions(){
+ try{
+  const data=JSON.parse(localStorage.getItem("swayamCustomQuizQuestions")||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return []}
+}
+
+function saveCustomQuestions(data){
+ localStorage.setItem("swayamCustomQuizQuestions",JSON.stringify(data));
+}
+
+/* Build original question bank */
+function makeBank(){
+ const bank={};
+
+ names.forEach(name=>{
+  bank[name]=raw[name].map((line,index)=>{
+   const parts=line.split("|");
+   return {
+    id:name+"_original_"+index,
+    question:parts[0].trim(),
+    options:parts.slice(1).map(x=>x.trim()),
+    correct:0,
+    custom:false
+   };
+  });
+ });
+
+ return bank;
+}
+
+let BANK=makeBank();
+
+/* Add user-created categories and questions */
+function rebuildBank(){
+ BANK=makeBank();
+ names=Object.keys(BANK);
+ subjectIcons=Object.fromEntries(names.map((n,i)=>[
+  n,icons[i]||"⭐"
+ ]));
+
+ const custom=getCustomQuestions();
+
+ custom.forEach((item,index)=>{
+  if(!item.category||!item.question)return;
+
+  if(!BANK[item.category]){
+   BANK[item.category]=[];
+   names.push(item.category);
+   subjectIcons[item.category]="⭐";
+  }
+
+  BANK[item.category].push({
+   id:"custom_"+item.id,
+   question:item.question,
+   options:[
+    item.correct,
+    item.wrong1,
+    item.wrong2,
+    item.wrong3
+   ],
+   correct:0,
+   custom:true
+  });
+ });
+}
+
+rebuildBank();
+
+let selected="Maths",quiz=[],position=0,score=0,answered=false;
+let currentPlayer="";
+
+function updateQuestionStats(){
+ let total=0;
+ names.forEach(n=>total+=(BANK[n]||[]).length);
+ $("questionTotal").textContent=total;
+ $("subjectTotal").textContent=names.length;
+}
+
+function showTab(id){
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
+ $(id).classList.add("active");
+
+ if(id==="awards")renderHistory();
+ if(id==="leaderboard")renderLeaderboard();
+ if(id==="myquestions"){
+  renderCategorySelect();
+  renderCustomQuestions();
+ }
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function renderSubjects(){
+ const html=names.map(n=>`
+ <button class="subject ${n===selected?"selected":""}" onclick="chooseSubject('${escapeHTML(n)}')">
+ <span class="emoji">${subjectIcons[n]||"⭐"}</span>${escapeHTML(n)}
+ </button>`).join("");
+
+ $("homeSubjects").innerHTML=html;
+ $("subjectGrid").innerHTML=html;
+}
+
+function chooseSubject(n){
+ selected=n;
+ renderSubjects();
+ startQuiz();
+}
+
+function getJSON(k,fallback){
+ try{return JSON.parse(localStorage.getItem(k)||"null")||fallback}catch(e){return fallback}
+}
+
+function shuffle(a){
+ a=a.slice();
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+/* Category selector for user-created questions */
+function renderCategorySelect(){
+ const select=$("customCategory");
+ const old=select.value;
+
+ select.innerHTML=names.map(n=>
+  `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`
+ ).join("");
+
+ if(names.includes(old))select.value=old;
+}
+
+/* Prevent duplicate question text in the same category */
+function normaliseQuestion(value){
+ return String(value||"")
+  .trim()
+  .replace(/\s+/g," ")
+  .replace(/[?!.]+$/g,"")
+  .toLowerCase();
+}
+
+function saveCustomQuestion(){
+ const newCategory=$("newCategory").value.trim();
+ const category=newCategory||$("customCategory").value;
+ const question=$("customQuestion").value.trim();
+ const correct=$("customCorrect").value.trim();
+ const wrong1=$("customWrong1").value.trim();
+ const wrong2=$("customWrong2").value.trim();
+ const wrong3=$("customWrong3").value.trim();
+
+ if(!category){
+  alert("Please choose or create a category.");
+  return;
+ }
+
+ if(category.length>35){
+  alert("Category name should be 35 characters or less.");
+  return;
+ }
+
+ if(!question||!correct||!wrong1||!wrong2||!wrong3){
+  alert("Please fill in the question, correct answer and all three wrong answers.");
+  return;
+ }
+
+ const answers=[correct,wrong1,wrong2,wrong3];
+ const answerKeys=answers.map(x=>x.trim().toLowerCase());
+
+ if(new Set(answerKeys).size!==4){
+  alert("Correct and wrong answers must all be different.");
+  return;
+ }
+
+ const all=getCustomQuestions();
+
+ const duplicateOriginal=(raw[category]||[]).some(line=>
+  normaliseQuestion(line.split("|")[0])===normaliseQuestion(question)
+ );
+
+ const duplicateCustom=all.some(item=>
+  item.category.toLowerCase()===category.toLowerCase()&&
+  normaliseQuestion(item.question)===normaliseQuestion(question)
+ );
+
+ if(duplicateOriginal||duplicateCustom){
+  alert("This question already exists in this category. Please add a different question.");
+  return;
+ }
+
+ all.push({
+  id:"q_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),
+  category:category,
+  question:question,
+  correct:correct,
+  wrong1:wrong1,
+  wrong2:wrong2,
+  wrong3:wrong3
+ });
+
+ saveCustomQuestions(all);
+ rebuildBank();
+ renderSubjects();
+ renderCategorySelect();
+ renderCustomQuestions();
+ updateQuestionStats();
+
+ $("customMessage").textContent="✅ Your question has been saved successfully!";
+ $("newCategory").value="";
+ $("customQuestion").value="";
+ $("customCorrect").value="";
+ $("customWrong1").value="";
+ $("customWrong2").value="";
+ $("customWrong3").value="";
+}
+
+function resetCustomForm(){
+ $("newCategory").value="";
+ $("customQuestion").value="";
+ $("customCorrect").value="";
+ $("customWrong1").value="";
+ $("customWrong2").value="";
+ $("customWrong3").value="";
+ $("customMessage").textContent="";
+}
+
+function renderCustomQuestions(){
+ const all=getCustomQuestions();
+
+ if(!all.length){
+  $("customQuestionList").innerHTML=
+   '<p class="muted">You have not added any questions yet.</p>';
+  return;
+ }
+
+ $("customQuestionList").innerHTML=all.map(item=>`
+  <div class="custom-item">
+   <b>📚 ${escapeHTML(item.category)}</b>
+   <div>${escapeHTML(item.question)}</div>
+   <div class="muted">
+    Correct: ${escapeHTML(item.correct)}<br>
+    Other options: ${escapeHTML(item.wrong1)}, ${escapeHTML(item.wrong2)}, ${escapeHTML(item.wrong3)}
+   </div>
+   <button class="btn danger small" style="margin-top:10px"
+    onclick="deleteCustomQuestion('${item.id}')">🗑 Delete Question</button>
+  </div>
+ `).join("");
+}
+
+function deleteCustomQuestion(id){
+ if(!confirm("Delete this question?"))return;
+
+ const all=getCustomQuestions();
+ const updated=all.filter(x=>x.id!==id);
+ saveCustomQuestions(updated);
+
+ rebuildBank();
+
+ /* Remove deleted question ID from all usage cycles */
+ names.forEach(category=>{
+  const keyPrefix="used_";
+  for(let cls=1;cls<=5;cls++){
+   const key=keyPrefix+cls+"_"+category;
+   let used=getJSON(key,[]);
+   if(Array.isArray(used)){
+    used=used.filter(x=>x!=="custom_"+id);
+    localStorage.setItem(key,JSON.stringify(used));
+   }
+  }
+ });
+
+ renderSubjects();
+ renderCategorySelect();
+ renderCustomQuestions();
+ updateQuestionStats();
+ $("customMessage").textContent="Question deleted.";
+}
+
+/* Unique question selection */
+function startQuiz(){
+ const entered=$("playerName").value.trim();
+
+ if(!entered){
+  alert("Please enter your name before starting the quiz.");
+  $("playerName").focus();
+  showTab("home");
+  return;
+ }
+
+ currentPlayer=entered.slice(0,40);
+ localStorage.setItem("kidsQuizLastPlayer",currentPlayer);
+ $("welcomeTitle").textContent="Hello, "+currentPlayer+"! 🌟";
+
+ const cls=$("classSelect").value;
+ const key="used_"+cls+"_"+selected;
+
+ const pool=(BANK[selected]||[]).slice();
+
+ if(!pool.length){
+  alert("There are no questions in this category yet.");
+  return;
+ }
+
+ let used=getJSON(key,[]);
+ if(!Array.isArray(used))used=[];
+
+ const validIDs=new Set(pool.map(q=>q.id));
+ used=used.filter(id=>validIDs.has(id));
+
+ const available=pool.filter(q=>!used.includes(q.id));
+
+ let selectedQuestions=[];
+ let nextCycleUsed=[];
+
+ if(available.length>=10){
+  selectedQuestions=shuffle(available).slice(0,10);
+  nextCycleUsed=used.concat(selectedQuestions.map(q=>q.id));
+ }else{
+  selectedQuestions=shuffle(available);
+  const selectedIDs=new Set(selectedQuestions.map(q=>q.id));
+
+  const freshPool=shuffle(pool.filter(q=>!selectedIDs.has(q.id)));
+  const needed=10-selectedQuestions.length;
+  const freshQuestions=freshPool.slice(0,needed);
+
+  selectedQuestions=selectedQuestions.concat(freshQuestions);
+  nextCycleUsed=freshQuestions.map(q=>q.id);
+ }
+
+ /* Safety: never repeat a question within the same quiz */
+ const uniqueMap=new Map();
+ selectedQuestions.forEach(q=>{
+  if(!uniqueMap.has(q.id))uniqueMap.set(q.id,q);
+ });
+
+ selectedQuestions=Array.from(uniqueMap.values());
+ quiz=shuffle(selectedQuestions);
+
+ localStorage.setItem(key,JSON.stringify(nextCycleUsed));
+
+ position=0;
+ score=0;
+ answered=false;
+
+ $("quizTitle").textContent=(subjectIcons[selected]||"⭐")+" "+selected;
+ $("classLabel").textContent="Class "+cls+" · 👤 "+currentPlayer;
+ $("liveScore").textContent="⭐ 0";
+
+ showTab("quiz");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ const q=quiz[position];
+ answered=false;
+
+ $("qNumber").textContent="Question "+(position+1)+" / "+quiz.length;
+ $("progressBar").style.width=(position/quiz.length*100)+"%";
+ $("question").textContent=q.question;
+ $("feedback").textContent="";
+ $("nextBtn").classList.add("hidden");
+
+ const opts=shuffle(q.options.map((v,i)=>({
+  text:v,correct:i===q.correct
+ })));
+
+ $("options").innerHTML="";
+
+ opts.forEach(o=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=o.text;
+  b.onclick=()=>answer(o,b);
+  $("options").appendChild(b);
+ });
+}
+
+function answer(choice,button){
+ if(answered)return;
+
+ answered=true;
+ const correct=choice.correct;
+
+ if(correct)score++;
+
+ [...$("options").children].forEach(b=>{
+  b.disabled=true;
+
+  if(b.textContent===quiz[position].options[quiz[position].correct]){
+   b.classList.add("correct");
+  }else if(b===button&&!correct){
+   b.classList.add("wrong");
+  }
+ });
+
+ $("feedback").textContent=correct
+  ?"🌟 Fantastic! That's right!"
+  :"💚 Good try! Keep learning!";
+
+ $("liveScore").textContent="⭐ "+score;
+ $("nextBtn").textContent=position===quiz.length-1
+  ?"See My Result 🏆"
+  :"Next Question ➜";
+
+ $("nextBtn").classList.remove("hidden");
+}
+
+$("nextBtn").onclick=()=>{
+ if(!answered)return;
+
+ position++;
+
+ if(position<quiz.length){
+  renderQuestion();
+ }else{
+  finishQuiz();
+ }
+};
+
+async function finishQuiz(){
+ const pass=score>=6;
+ const cups=score===10?4:score===9?3:score===8?2:score>=6?1:0;
+ const now=new Date();
+
+ const record={
+  playerName:currentPlayer,
+  playerKey:currentPlayer.trim().toLowerCase(),
+  subject:selected,
+  class:String($("classSelect").value),
+  score:score,
+  cups:cups,
+  date:now.toLocaleString(),
+  timestamp:now.getTime()
+ };
+
+ $("resultPlayer").textContent="👤 Player: "+currentPlayer;
+ $("finalScore").textContent=score+" / "+quiz.length;
+ $("resultTitle").textContent=pass
+  ?"Amazing! You are a Champion!"
+  :"Great Effort! Keep Practising!";
+
+ $("resultTrophy").textContent=pass?"🏆":"🌱";
+
+ $("resultMessage").textContent=pass
+  ?"You passed the quiz. You deserve a big celebration!"
+  :"You need 6 correct answers to win a cup. You can do it!";
+
+ $("cupMessage").textContent=pass
+  ?["","🥉 Bronze Cup!","🥈 Silver Cup!","🥇 Gold Cup!","🏆 Perfect Champion!"][cups]
+  :"Your trophy is waiting for you!";
+
+ document.querySelectorAll(".cup").forEach((c,i)=>{
+  c.classList.toggle("earned",i<cups);
+ });
+
+ $("progressBar").style.width="100%";
+ $("saveStatus").textContent="Saving your result...";
+
+ showTab("result");
+
+ try{
+  await addResult(record);
+  $("saveStatus").textContent="✅ Your result is safely saved in this device!";
+ }catch(error){
+  console.error(error);
+  $("saveStatus").textContent="⚠️ Could not save result. Please check browser storage settings.";
+ }
+
+ if(pass)celebrate();
+
+ renderHistory();
+ renderLeaderboard();
+}
+
+function celebrate(){
+ const box=$("celebration");
+ box.innerHTML="";
+
+ const colors=["#ffcb4b","#1aaf68","#ef637d","#4e9be5","#b17ce1","#ff914d"];
+
+ for(let i=0;i<110;i++){
+  const p=document.createElement("i");
+  p.className="confetti";
+  p.style.left=Math.random()*100+"%";
+  p.style.background=colors[i%colors.length];
+  p.style.animationDelay=Math.random()*1.4+"s";
+  p.style.animationDuration=(2.5+Math.random()*2)+"s";
+  box.appendChild(p);
+ }
+
+ setTimeout(()=>box.innerHTML="",5000);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function renderHistory(){
+ try{
+  const h=await getAllResults();
+
+  h.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+
+  $("totalQuiz").textContent=h.length;
+  $("totalCups").textContent=h.reduce((a,x)=>a+(Number(x.cups)||0),0);
+
+  $("bestScore").textContent=h.length
+   ?Math.max(...h.map(x=>Number(x.score)||0))+"/10"
+   :"0";
+
+  $("historyList").innerHTML=h.length
+   ?h.slice(0,50).map(x=>`
+    <div class="history-item">
+     <b>👤 ${escapeHTML(x.playerName||"Previous Player")}</b><br>
+     ${escapeHTML(x.subject)} · Class ${escapeHTML(x.class)}<br>
+     ⭐ ${Number(x.score)||0}/10 · ${x.cups?"🏆 "+x.cups+" cup level":"Keep practising"}<br>
+     <span class="muted">${escapeHTML(x.date||"")}</span>
+    </div>
+   `).join("")
+   :"No results yet. Start your first quiz!";
+
+ }catch(error){
+  $("historyList").textContent="Unable to load saved results.";
+ }
+}
+
+async function renderLeaderboard(){
+ const target=$("leaderboardList");
+ target.innerHTML="Loading leaderboard...";
+
+ try{
+  const all=await getAllResults();
+  const players={};
+
+  all.forEach(r=>{
+   const key=r.playerKey||(r.playerName||"").trim().toLowerCase();
+   if(!key)return;
+
+   if(!players[key]){
+    players[key]={
+     name:r.playerName||"Player",
+     best:Number(r.score)||0,
+     quizzes:0,
+     subject:r.subject||"",
+     class:r.class||"",
+     timestamp:r.timestamp||0
+    };
+   }
+
+   const p=players[key];
+   p.quizzes++;
+
+   if((Number(r.score)||0)>p.best||
+      ((Number(r.score)||0)===p.best&&(r.timestamp||0)>p.timestamp)){
+    p.best=Number(r.score)||0;
+    p.subject=r.subject||"";
+    p.class=r.class||"";
+    p.timestamp=r.timestamp||0;
+   }
+  });
+
+  const ranked=Object.values(players).sort((a,b)=>
+   b.best-a.best||a.name.localeCompare(b.name)
+  ).slice(0,10);
+
+  if(!ranked.length){
+   target.innerHTML='<p class="muted">No players yet. Complete a quiz to appear on the leaderboard!</p>';
+   return;
+  }
+
+  const medals=["🥇","🥈","🥉"];
+
+  target.innerHTML=ranked.map((p,i)=>`
+   <div class="leader-item">
+    <div class="rank">${medals[i]||("#"+(i+1))}</div>
+    <div class="leader-info">
+     <b>${escapeHTML(p.name)}</b>
+     <span class="muted">${escapeHTML(p.subject)} · Class ${escapeHTML(p.class)} · ${p.quizzes} quiz${p.quizzes===1?"":"zes"}</span>
+    </div>
+    <div class="leader-score">${p.best}/10</div>
+   </div>
+  `).join("");
+
+ }catch(error){
+  target.textContent="Unable to load leaderboard.";
+ }
+}
+
+async function clearHistory(){
+ if(!confirm("Permanently delete all saved player results and leaderboard records?"))return;
+
+ try{
+  await deleteAllResults();
+  renderHistory();
+  renderLeaderboard();
+  alert("All quiz results have been cleared.");
+ }catch(error){
+  alert("Could not clear results. Please try again.");
+ }
+}
+
+$("playerName").addEventListener("input",()=>{
+ const n=$("playerName").value.trim();
+
+ $("welcomeTitle").textContent=n
+  ?"Hello, "+n+"! 🌟"
+  :"Hello, Little Champion!";
+});
+
+async function initializeApp(){
+ const savedName=localStorage.getItem("kidsQuizLastPlayer")||"";
+
+ $("playerName").value=savedName;
+
+ if(savedName){
+  $("welcomeTitle").textContent="Hello, "+savedName+"! 🌟";
+ }
+
+ rebuildBank();
+ renderSubjects();
+ renderThemes();
+ renderCategorySelect();
+ renderCustomQuestions();
+ updateQuestionStats();
+ applyTheme(localStorage.getItem("kidsQuizTheme")||"Forest");
+
+ try{
+  await openDatabase();
+  await migrateOldHistory();
+  await renderHistory();
+  await renderLeaderboard();
+ }catch(error){
+  console.error("Database initialization failed:",error);
+  $("historyList").textContent="Database unavailable. Please use Chrome with site storage enabled.";
+  $("leaderboardList").textContent="Database unavailable.";
+ }
+}
+
+initializeApp();
+</script>
+</body>
+</html>
