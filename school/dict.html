@@ -1,0 +1,1353 @@
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16834d">
+<title>Swayam Kids Dictionary Advanced</title>
+
+<style>
+:root{
+--bg:#edf7ef;--card:#fff;--text:#20392b;--muted:#718477;
+--primary:#16834d;--soft:#dff2e4;--border:#d8e7dc;
+}
+[data-theme="ocean"]{--bg:#eaf5fc;--card:#fff;--text:#17394e;--primary:#087eaa;--soft:#d9eff9;--border:#cce3ee}
+[data-theme="sunset"]{--bg:#fff3e9;--card:#fff;--text:#543525;--primary:#d66a32;--soft:#ffe6d2;--border:#f0d8c4}
+[data-theme="lavender"]{--bg:#f4effb;--card:#fff;--text:#403052;--primary:#7953a9;--soft:#e9dff7;--border:#e1d5ef}
+[data-theme="dark"]{--bg:#17221b;--card:#25352a;--text:#eff9f0;--muted:#b2c4b6;--primary:#55c987;--soft:#304b39;--border:#405548}
+[data-theme="rose"]{--bg:#fff0f3;--card:#fff;--text:#502d39;--primary:#c54e76;--soft:#f9e0e9;--border:#efd3dd}
+[data-theme="forest"]{--bg:#e7f1e4;--card:#fafff8;--text:#24452b;--primary:#397b3c;--soft:#d8ead3;--border:#cbdcc6}
+[data-theme="sky"]{--bg:#eff8ff;--card:#fff;--text:#25435d;--primary:#3889cb;--soft:#dcefff;--border:#d2e6f5}
+[data-theme="sand"]{--bg:#f8f2e6;--card:#fffdf8;--text:#51442e;--primary:#9a793e;--soft:#eee4cd;--border:#e9dec6}
+[data-theme="mint"]{--bg:#e9f8f3;--card:#fff;--text:#23473e;--primary:#15977b;--soft:#d7f1e8;--border:#cce7dd}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--primary);color:white;padding:16px}
+.head{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:22px;margin:0}
+header p{font-size:13px;margin:5px 0 0}
+.wrap{max-width:1200px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:11px}
+.btn{background:var(--primary);color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:bold}
+.btn.secondary{background:var(--soft);color:var(--text)}
+.btn.danger{background:#c64a4a;color:white}
+.btn.small{font-size:13px;padding:7px 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;margin-bottom:10px}
+.tab{background:var(--card);color:var(--text);border:1px solid var(--border);padding:10px 13px;border-radius:8px;white-space:nowrap}
+.tab.active{background:var(--primary);color:white}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);min-width:0}
+.searchbox{display:grid;grid-template-columns:1fr auto;gap:7px}
+.searchbox button{white-space:nowrap}
+.searchbox input{font-size:17px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stat{background:var(--soft);border-radius:9px;padding:10px;text-align:center}
+.stat strong{display:block;font-size:22px}
+.stat span{font-size:12px}
+.index{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
+.index button{padding:9px 0;border:1px solid var(--border);border-radius:7px;background:var(--soft);color:var(--text);font-weight:bold}
+.index button.active{background:var(--primary);color:white}
+.index button:disabled{opacity:.35;cursor:not-allowed}
+.lettertitle{font-size:25px;font-weight:bold;color:var(--primary)}
+.wordgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.wordcard{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:left;min-height:100px}
+.wordcard strong{display:block;font-size:21px;color:var(--primary);margin-bottom:6px;overflow-wrap:anywhere}
+.wordcard span{font-size:15px;line-height:1.5}
+.bigword{font-size:36px;font-weight:800;color:var(--primary);overflow-wrap:anywhere}
+.meaning{font-size:20px;line-height:1.6}
+.hindi{font-size:23px;line-height:1.7}
+.muted{color:var(--muted);font-size:13px}
+.label{font-size:12px;font-weight:bold;color:var(--muted);margin:14px 0 5px}
+.info{background:var(--soft);padding:11px;border-radius:9px;line-height:1.6}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.hidden{display:none!important}
+.listitem{padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#voiceStatus{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.5}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+outline:2px solid var(--primary);outline-offset:2px
+}
+@media(max-width:600px){
+.filters{grid-template-columns:1fr 1fr}
+.index{grid-template-columns:repeat(7,1fr)}
+.bigword{font-size:31px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.formgrid{grid-template-columns:1fr}
+.wordgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:11px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="head">
+ <div>
+  <h1>📚 Swayam Kids Dictionary</h1>
+  <p>Advanced A–Z Navigation • UK English • हिन्दी</p>
+ </div>
+ <button class="btn secondary" onclick="nextTheme()">🎨 Theme</button>
+</div>
+</header>
+
+<div class="wrap">
+
+<div class="card">
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>All Words</span></div>
+  <div class="stat"><strong id="letters">26</strong><span>Letters</span></div>
+  <div class="stat"><strong id="favCount">0</strong><span>Favourites</span></div>
+  <div class="stat"><strong id="historyCount">0</strong><span>History</span></div>
+ </div>
+</div>
+
+<!-- MAIN NAVIGATION -->
+<div class="tabs">
+ <button class="tab active" data-tab="find">🔍 Find a Word</button>
+ <button class="tab" data-tab="dictionary">📖 Dictionary A–Z</button>
+ <button class="tab" data-tab="favourites">⭐ Favourites</button>
+ <button class="tab" data-tab="history">🕘 History</button>
+ <button class="tab" data-tab="add">➕ Add Word</button>
+ <button class="tab" data-tab="settings">⚙ Settings</button>
+</div>
+
+<!-- FIRST TAB: FIND WORD -->
+<section id="find">
+
+<div class="card">
+ <h3 style="margin:0 0 10px">🔍 Find a Word</h3>
+
+ <div class="searchbox">
+  <input id="search" type="search"
+   placeholder="Type English word or Hindi meaning..."
+   oninput="searchWords()">
+  <button class="btn" onclick="startVoiceSearch()">🎤 Speak</button>
+ </div>
+
+ <div class="actions">
+  <button class="btn secondary small" onclick="setSearchMode('en-IN')">English Voice</button>
+  <button class="btn secondary small" onclick="setSearchMode('hi-IN')">हिन्दी Voice</button>
+  <button class="btn secondary small" onclick="clearSearch()">✖ Clear Search</button>
+ </div>
+
+ <div id="voiceStatus">Type to search or use the microphone in Chrome.</div>
+
+ <div class="filters">
+  <select id="classFilter" onchange="searchWords()">
+   <option value="">All Classes</option>
+   <script>
+    for(let i=1;i<=10;i++)
+     document.write(`<option value="${i}">Class ${i}</option>`);
+   </script>
+  </select>
+
+  <select id="sort" onchange="searchWords()">
+   <option value="az">Sort A–Z</option>
+   <option value="za">Sort Z–A</option>
+  </select>
+
+  <select id="viewLimit" onchange="searchWords()">
+   <option value="100">100 words</option>
+   <option value="250">250 words</option>
+   <option value="500">500 words</option>
+   <option value="all">All matches</option>
+  </select>
+ </div>
+</div>
+
+<!-- WORD DETAILS OPEN HERE -->
+<div class="card hidden" id="detail"></div>
+
+<!-- SEARCH RESULTS -->
+<div class="card">
+ <div class="navrow">
+  <h3 style="margin:0" id="resultHeading">Search Results</h3>
+  <span class="muted" id="resultCount">0 words</span>
+ </div>
+
+ <div id="wordList" class="wordgrid" style="margin-top:12px"></div>
+
+ <div class="actions">
+  <button class="btn secondary" onclick="previousPage()">← Previous</button>
+  <span id="pageInfo" class="muted" style="padding:10px"></span>
+  <button class="btn secondary" onclick="nextPage()">Next →</button>
+ </div>
+</div>
+
+</section>
+
+
+<!-- SECOND TAB: DICTIONARY A-Z -->
+<section id="dictionary" class="hidden">
+
+<div class="card">
+ <div class="navrow">
+  <h3 style="margin:0">A–Z Alphabetical Index</h3>
+  <button class="btn secondary small" onclick="showAll()">All Words</button>
+ </div>
+
+ <p class="muted">Select any letter to display every word beginning with that letter.</p>
+
+ <div class="index" id="alphabet"></div>
+
+ <div class="info" style="margin-top:10px">
+  <div id="letterHeading">All Dictionary Words</div>
+  <div class="muted" id="letterCount"></div>
+ </div>
+</div>
+
+<div class="card">
+ <div class="navrow">
+  <h3 style="margin:0" id="dictHeading">All Words A–Z</h3>
+  <span class="muted" id="dictCount">0 words</span>
+ </div>
+
+ <div id="dictWordList" class="wordgrid" style="margin-top:12px"></div>
+
+ <div class="actions">
+  <button class="btn secondary" onclick="dictPrevious()">← Previous</button>
+  <span id="dictPageInfo" class="muted" style="padding:10px"></span>
+  <button class="btn secondary" onclick="dictNext()">Next →</button>
+ </div>
+</div>
+
+</section>
+
+
+<!-- FAVOURITES -->
+<section id="favourites" class="hidden">
+ <div class="card">
+  <h2>⭐ Favourite Words</h2>
+  <div id="favList"></div>
+ </div>
+</section>
+
+
+<!-- HISTORY -->
+<section id="history" class="hidden">
+ <div class="card">
+  <h2>🕘 Recently Viewed Words</h2>
+  <button class="btn danger small" onclick="clearHistory()">Clear History</button>
+  <div id="historyList"></div>
+ </div>
+</section>
+
+
+<!-- ADD WORD -->
+<section id="add" class="hidden">
+<div class="card">
+<h2>➕ Add New Dictionary Word</h2>
+
+<div class="formgrid">
+ <div><label>English Word</label><input id="nw"></div>
+
+ <div>
+  <label>Class</label>
+  <select id="nc">
+   <script>
+    for(let i=1;i<=10;i++)document.write(`<option>${i}</option>`);
+   </script>
+  </select>
+ </div>
+
+ <div><label>English Meaning</label><textarea id="nm"></textarea></div>
+ <div><label>Hindi Meaning</label><textarea id="nh"></textarea></div>
+ <div><label>Part of Speech</label><input id="np" placeholder="Noun / Verb / Adjective"></div>
+ <div><label>Example</label><input id="ne"></div>
+ <div><label>Origin Language</label><input id="no"></div>
+ <div><label>Country / Region</label><input id="nco"></div>
+ <div><label>Word History</label><textarea id="nhi"></textarea></div>
+</div>
+
+<button class="btn" style="margin-top:12px" onclick="addWord()">Save Word</button>
+</div>
+</section>
+
+
+<!-- SETTINGS -->
+<section id="settings" class="hidden">
+<div class="card">
+<h2>⚙ Settings and Backup</h2>
+
+<h3>Chrome voice playback</h3>
+<div class="actions">
+ <button class="btn" onclick="speak('Welcome to Swayam Kids Dictionary','en-GB')">Test English</button>
+ <button class="btn secondary" onclick="speak('स्वागत है','hi-IN')">Test Hindi</button>
+ <button class="btn danger" onclick="stopSpeech()">Stop</button>
+</div>
+
+<p class="muted">Playback uses Chrome speech synthesis. Voice search uses Chrome speech recognition.</p>
+
+<hr>
+
+<h3>Dictionary backup</h3>
+<div class="actions">
+ <button class="btn" onclick="exportData()">Export JSON</button>
+
+ <label class="btn secondary">
+  Import JSON
+  <input type="file" accept=".json" hidden onchange="importData(event)">
+ </label>
+
+ <button class="btn danger" onclick="resetCustom()">Reset Custom Words</button>
+</div>
+</div>
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   DICTIONARY DATA
+========================================= */
+
+const source=`
+ability|क्षमता|The power or skill to do something|Noun|She has the ability to learn quickly|Latin|Latin-speaking regions|From Old French abilite, from Latin habilitas, meaning fitness or skill.|5
+able|सक्षम|Having the power or skill to do something|Adjective|I am able to help you|Old French|France|From Old French able, ultimately Latin habilis.|3
+about|के बारे में; लगभग|On the subject of; approximately|Preposition|We talked about nature|Old English|England|From Old English abutan.|2
+above|ऊपर|In a higher position|Preposition|The bird flew above the tree|Old English|England|From Old English abufan.|2
+absent|अनुपस्थित|Not present in a place|Adjective|Ravi was absent today|Latin|Rome|From Latin absens, meaning being away.|4
+absolute|पूर्ण|Complete and total|Adjective|We need absolute honesty|Latin|Rome|From Latin absolutus.|8
+absorb|अवशोषित करना|To take in or soak up|Verb|Plants absorb water|Latin|Rome|From Latin absorbere, to swallow up.|6
+abstract|अमूर्त; सार|Existing as an idea rather than a physical object|Adjective|Love is an abstract idea|Latin|Rome|From Latin abstractus.|8
+abundant|प्रचुर|Available in large quantities|Adjective|India has abundant sunshine|Latin|Rome|From Latin abundare, to overflow.|7
+accept|स्वीकार करना|To agree to receive something|Verb|Please accept my gift|Latin|Rome|From Latin acceptare.|3
+access|पहुँच|The ability or right to enter or use something|Noun|Students have access to books|Latin|Rome|From Latin accessus.|6
+accident|दुर्घटना|An unexpected event, often causing damage|Noun|The accident happened yesterday|Latin|Rome|From Latin accidens.|3
+accompany|साथ जाना|To go somewhere with someone|Verb|I will accompany my friend|Old French|France|From Old French acompaignier.|6
+accomplish|पूरा करना|To successfully complete something|Verb|We can accomplish our goal|Old French|France|From Old French accomplir.|5
+accurate|सटीक|Correct and exact|Adjective|The answer is accurate|Latin|Rome|From Latin accuratus.|5
+achieve|प्राप्त करना|To succeed in doing something|Verb|Work hard to achieve success|Old French|France|From Old French achever.|4
+achievement|उपलब्धि|Something successfully completed|Noun|Winning was a great achievement|Old French|France|Related to achieve, from Old French achever.|5
+acquire|प्राप्त करना|To gain or obtain something|Verb|We acquire knowledge at school|Latin|Rome|From Latin acquirere.|7
+action|कार्य; क्रिया|Something that someone does|Noun|Every action has a result|Latin|Rome|From Latin actio.|3
+active|सक्रिय|Busy doing things; energetic|Adjective|Children should remain active|Latin|Rome|From Latin activus.|4
+activity|गतिविधि|Something that people do|Noun|Reading is a useful activity|Latin|Rome|From Latin activitas.|3
+adapt|अनुकूल होना|To change to suit new conditions|Verb|Animals adapt to their environment|Latin|Rome|From Latin adaptare.|7
+addition|जोड़|The process of adding numbers or things|Noun|Addition is a maths skill|Latin|Rome|From Latin additio.|2
+admire|प्रशंसा करना|To respect or like someone greatly|Verb|I admire my teacher|Latin|Rome|From Latin admirari.|4
+adventure|रोमांचक अनुभव; साहसिक यात्रा|An exciting or unusual experience|Noun|We went on an adventure|Old French|France|From Old French aventure and Latin adventura.|5
+advice|सलाह|A suggestion about what someone should do|Noun|My mother gave me good advice|Old French|France|From Old French avis.|3
+affection|स्नेह|A feeling of liking or caring|Noun|She showed affection to the puppy|Latin|Rome|From Latin affectio.|6
+afraid|डरा हुआ|Feeling fear|Adjective|The child was afraid of the dark|Old English|England|From Old English afræd.|2
+after|बाद में|Later than something|Preposition|We play after school|Old English|England|From Old English æfter.|1
+again|फिर से|One more time|Adverb|Please read it again|Old English|England|From Old English onġēan.|1
+against|के विरुद्ध|In opposition to|Preposition|Stand against pollution|Old English|England|From Old English ongegn.|5
+age|उम्र|How long someone or something has existed|Noun|What is your age?|Old French|France|From Old French aage and Latin aetas.|2
+agriculture|कृषि|The science and practice of farming|Noun|Agriculture provides food|Latin|Rome|From Latin agricultura.|7
+air|हवा|The invisible mixture of gases around Earth|Noun|Fresh air is important|Old French|France|From Old French air and Latin aer.|1
+aircraft|विमान|A vehicle that flies|Noun|The aircraft landed safely|English|England|A modern compound of air and craft.|4
+alarm|चेतावनी; अलार्म|A warning of danger|Noun|The alarm rang loudly|Italian|Italy|From Italian allarme.|3
+album|एल्बम|A collection of photographs, songs or other items|Noun|I made a photo album|Latin|Rome|From Latin album.|3
+alert|सतर्क|Watchful and ready for danger|Adjective|Stay alert near the road|French|France|From French alerte.|5
+algebra|बीजगणित|A branch of mathematics using symbols|Noun|We study algebra in school|Arabic|Arabian scholarly tradition|From Arabic al-jabr.|7
+alien|परग्रही; विदेशी|A being from another world; a foreigner|Noun|The story had an alien|Latin|Rome|From Latin alienus.|5
+alive|जीवित|Living, not dead|Adjective|The plant is still alive|Old English|England|From Old English on life.|2
+allow|अनुमति देना|To let someone do something|Verb|My parents allow me to play|Old French|France|From Old French alouer.|2
+almost|लगभग|Not completely; nearly|Adverb|It is almost finished|Old English|England|A combination of all and most.|2
+alone|अकेला|Without other people|Adjective|He was alone at home|Old English|England|From all and one.|2
+alphabet|वर्णमाला|A set of letters used in writing|Noun|The English alphabet has 26 letters|Greek|Greece|From Greek alpha and beta.|2
+already|पहले से|Before now or earlier than expected|Adverb|I have already eaten|Old English|England|Formed from all and ready.|3
+also|भी|In addition; too|Adverb|I also like reading|Old English|England|From Old English eallswa.|1
+alter|बदलना|To change something|Verb|Do not alter the answer|Latin|Rome|From Latin alterare.|7
+alternative|विकल्प|Another choice or possibility|Noun|We need an alternative plan|Latin|Rome|From Latin alternativus.|8
+amazing|अद्भुत|Very surprising or impressive|Adjective|The view was amazing|English|England|Formed from amaze and -ing.|3
+ambition|महत्वाकांक्षा|A strong desire to achieve something|Noun|Her ambition is to become a doctor|Latin|Rome|From Latin ambitio.|7
+amount|मात्रा|A quantity of something|Noun|Add a small amount of water|Old French|France|From Old French amonter.|3
+ancient|प्राचीन|Belonging to a very long time ago|Adjective|We visited an ancient fort|Latin|Rome|From Latin ante through Old French.|5
+angel|देवदूत|A spiritual messenger or heavenly being|Noun|The child drew an angel|Greek|Greece|From Greek angelos, messenger.|3
+angle|कोण|The space between two lines that meet|Noun|A triangle has three angles|Latin|Rome|From Latin angulus.|4
+animal|जानवर|A living creature that can move and sense its surroundings|Noun|The elephant is a large animal|Latin|Rome|From Latin animalis.|1
+announce|घोषणा करना|To make information known publicly|Verb|They will announce the winner|Latin|Rome|From Latin annuntiare.|5
+annual|वार्षिक|Happening once every year|Adjective|The annual sports day is fun|Latin|Rome|From Latin annualis.|6
+answer|उत्तर|A reply to a question|Noun|Write the answer clearly|Old English|England|From Old English andswaru.|1
+anxiety|चिंता|A feeling of worry or nervousness|Noun|Exams can cause anxiety|Latin|Rome|From Latin anxietas.|8
+apology|माफ़ी|Something said to show regret|Noun|He offered an apology|Greek|Greece|From Greek apologia.|5
+appear|दिखाई देना|To become visible or seem to be present|Verb|Stars appear at night|Latin|Rome|From Latin apparere.|3
+appetite|भूख|The desire to eat food|Noun|Exercise can increase appetite|Latin|Rome|From Latin appetitus.|5
+apple|सेब|A round fruit that grows on a tree|Noun|An apple is a healthy snack|Old English|England|From Old English æppel.|1
+appreciate|सराहना करना|To recognise the value of something|Verb|We appreciate your help|Latin|Rome|From Latin appretiare.|7
+approach|दृष्टिकोण; पास आना|A way of dealing with something; to come near|Noun|We need a new approach|Old French|France|From Old French aprochier.|6
+appropriate|उचित|Suitable or right for a particular situation|Adjective|Wear appropriate clothes|Latin|Rome|From Latin appropriare.|7
+approve|मंज़ूर करना|To officially agree to something|Verb|The teacher approved the project|Latin|Rome|From Latin approbare.|6
+area|क्षेत्र|A particular part of a place or surface|Noun|This area is very green|Latin|Rome|From Latin area.|2
+argue|बहस करना|To give reasons for or against something|Verb|Do not argue with friends|Old French|France|From Old French arguer.|5
+arise|उत्पन्न होना|To begin to happen or exist|Verb|Problems may arise|Old English|England|From Old English arisan.|7
+arithmetic|अंकगणित|Mathematics dealing with numbers|Noun|Arithmetic helps us calculate|Greek|Greece|From Greek arithmetike.|4
+arrange|व्यवस्थित करना|To put things in a particular order|Verb|Arrange the books neatly|Old French|France|From Old French arengier.|3
+arrive|पहुँचना|To reach a place|Verb|We arrive at school at eight|Old French|France|From Old French ariver.|2
+art|कला|The expression of creative skill and imagination|Noun|Painting is an art|Latin|Rome|From Latin ars.|1
+article|लेख; वस्तु|A piece of writing; an item|Noun|I read an interesting article|Latin|Rome|From Latin articulus.|5
+artist|कलाकार|A person who creates art|Noun|The artist painted a tree|Italian|Italy|Related to Latin ars.|2
+artificial|कृत्रिम|Made by people rather than occurring naturally|Adjective|This is an artificial flower|Latin|Rome|From Latin artificialis.|6
+aspect|पहलू|One part or feature of something|Noun|Health is an important aspect of life|Latin|Rome|From Latin aspectus.|7
+assemble|इकट्ठा करना|To bring people or things together|Verb|Assemble the parts carefully|Latin|Rome|From Latin roots through French.|6
+assist|सहायता करना|To help someone|Verb|Please assist your classmate|Latin|Rome|From Latin assistere.|3
+assume|मान लेना|To accept something as true without proof|Verb|Do not assume the answer|Latin|Rome|From Latin assumere.|7
+astronomy|खगोल विज्ञान|The study of stars, planets and space|Noun|Astronomy teaches us about space|Greek|Greece|From Greek astron and nomos.|6
+athlete|खिलाड़ी|A person trained in sports or physical exercise|Noun|The athlete won a medal|Greek|Greece|From Greek athletes.|4
+atmosphere|वायुमंडल|The layer of gases surrounding a planet|Noun|Earth has an atmosphere|Greek|Greece|From Greek atmos and sphaira.|7
+attempt|प्रयास|An effort to do something|Noun|Make an attempt to solve it|Latin|Rome|From Latin attemptare.|5
+attention|ध्यान|Notice or careful thought given to something|Noun|Pay attention in class|Latin|Rome|From Latin attentio.|2
+attitude|रवैया|The way someone thinks or feels about something|Noun|Have a positive attitude|Italian|Italy|From Italian attitudine.|6
+attract|आकर्षित करना|To draw someone or something towards you|Verb|Flowers attract butterflies|Latin|Rome|From Latin attrahere.|5
+audience|दर्शक|People watching or listening to a performance|Noun|The audience clapped loudly|Latin|Rome|From Latin audientia.|4
+author|लेखक|A person who writes a book or text|Noun|The author wrote a story|Latin|Rome|From Latin auctor.|3
+authority|अधिकार|The power or right to give orders|Noun|The school authority made a decision|Latin|Rome|From Latin auctoritas.|8
+automatic|स्वचालित|Working by itself with little human control|Adjective|The door has an automatic lock|Greek|Greece|From Greek automatos.|6
+available|उपलब्ध|Ready to be used or obtained|Adjective|Books are available in the library|Old French|France|From Old French and Latin roots.|5
+average|औसत|A typical or middle amount|Noun|Find the average of these numbers|Arabic|Arabian scholarly tradition|The precise route into English is debated.|5
+avoid|बचना|To keep away from something|Verb|Avoid wasting water|Old French|France|From Old French roots.|4
+awake|जागना|Not asleep|Adjective|I wake up early and stay awake|Old English|England|From Old English awæcnan.|2
+aware|जागरूक|Knowing or noticing something|Adjective|Be aware of your surroundings|Old English|England|Related to Old English gewær.|5
+awesome|अद्भुत|Extremely impressive or wonderful|Adjective|The waterfall looks awesome|English|England|Formed from awe and -some.|3
+beautiful|सुंदर|Pleasant to look at|Adjective|The garden is beautiful|Old French|France|From Old French beauté and bel.|2
+brave|बहादुर|Showing courage|Adjective|The brave firefighter helped us|Old French|France|From Old French brave.|2
+bright|चमकीला; बुद्धिमान|Giving out much light; intelligent|Adjective|The sun is bright|Old English|England|From Old English beorht.|2
+challenge|चुनौती|A difficult task that tests ability|Noun|The puzzle is a challenge|Old French|France|From Old French chalenge.|5
+character|चरित्र; पात्र|A person's qualities; a person in a story|Noun|The character was kind|Greek|Greece|From Greek kharakter.|4
+choice|विकल्प|An act of selecting something|Noun|You have a choice|Old French|France|From Old French chois.|2
+circle|वृत्त|A round shape|Noun|Draw a circle|Greek|Greece|From Greek kirkos.|1
+climate|जलवायु|The usual weather of a region over time|Noun|India has different climates|Greek|Greece|From Greek klima.|6
+collect|इकट्ठा करना|To bring things together|Verb|Collect the papers|Latin|Rome|From Latin colligere.|2
+colour|रंग|The appearance of something due to light|Noun|My favourite colour is green|Latin|Rome|From Latin color.|1
+community|समुदाय|People living or working together in an area|Noun|Our community is helpful|Latin|Rome|From Latin communitas.|4
+compare|तुलना करना|To examine similarities and differences|Verb|Compare the two pictures|Latin|Rome|From Latin comparare.|3
+complete|पूर्ण|Having all necessary parts; to finish|Adjective|Complete your homework|Latin|Rome|From Latin complere.|2
+computer|कंप्यूटर|An electronic machine that processes information|Noun|I use a computer to learn|English|England|A modern English word based on compute.|2
+concentrate|ध्यान केंद्रित करना|To give all your attention to something|Verb|Concentrate on your work|Latin|Rome|From Latin concentrare.|5
+confidence|आत्मविश्वास|Belief in yourself or something|Noun|Confidence helps us speak|Latin|Rome|From Latin confidentia.|5
+connect|जोड़ना|To join or link things|Verb|Connect the wires|Latin|Rome|From Latin connectere.|3
+consider|विचार करना|To think carefully about something|Verb|Consider all the options|Latin|Rome|From Latin considerare.|5
+construct|निर्माण करना|To build something|Verb|They construct a bridge|Latin|Rome|From Latin construere.|5
+contain|समाहित करना|To have something inside|Verb|This box contains toys|Latin|Rome|From Latin continere.|4
+continent|महाद्वीप|One of Earth's large land areas|Noun|Asia is a continent|Latin|Rome|From Latin continens.|3
+continue|जारी रखना|To keep doing something|Verb|Continue reading the story|Latin|Rome|From Latin continuare.|3
+contribute|योगदान देना|To give something to help a cause|Verb|We contribute to the project|Latin|Rome|From Latin contribuere.|6
+control|नियंत्रण|The power to direct or manage something|Noun|Control the speed carefully|Old French|France|From Old French contrerolle.|5
+conversation|बातचीत|A talk between two or more people|Noun|We had a conversation|Latin|Rome|From Latin conversatio.|3
+courage|साहस|The ability to face fear or difficulty|Noun|It takes courage to tell the truth|Old French|France|From Old French corage.|3
+create|बनाना|To make something new|Verb|Create a beautiful drawing|Latin|Rome|From Latin creare.|2
+creative|रचनात्मक|Having the ability to make new things|Adjective|She is creative|Latin|Rome|From Latin creativus.|4
+culture|संस्कृति|The customs and way of life of a group|Noun|India has a rich culture|Latin|Rome|From Latin cultura.|5
+curious|जिज्ञासु|Wanting to know or learn something|Adjective|The curious child asked questions|Latin|Rome|From Latin curiosus.|3
+danger|खतरा|The possibility of harm or injury|Noun|Do not go near danger|Old French|France|From Old French dangier.|2
+decision|निर्णय|A choice made after thinking|Noun|Make a wise decision|Latin|Rome|From Latin decidere.|4
+democracy|लोकतंत्र|A system of government by the people|Noun|Democracy gives citizens a voice|Greek|Greece|From Greek demos and kratos.|8
+describe|वर्णन करना|To say what something is like|Verb|Describe the picture|Latin|Rome|From Latin describere.|3
+design|रूपरेखा|A plan or drawing showing how something will look|Noun|Design a poster|Latin|Rome|From Latin designare.|4
+develop|विकसित करना|To grow or become more advanced|Verb|Plants develop from seeds|Old French|France|From Old French desveloper.|4
+difference|अंतर|A way in which things are not the same|Noun|Find the difference|Latin|Rome|From Latin differentia.|3
+difficult|कठिन|Not easy to do or understand|Adjective|The question is difficult|Latin|Rome|From Latin difficilis.|2
+discover|खोज करना|To find something for the first time|Verb|Scientists discover new things|Latin|Rome|From Latin discooperire.|3
+discuss|चर्चा करना|To talk about something|Verb|We discuss the lesson|Latin|Rome|From Latin discutere.|4
+disease|बीमारी|An illness affecting the body or mind|Noun|Clean water helps prevent disease|Old French|France|From Old French desaise.|4
+distance|दूरी|The space between two places|Noun|The distance is five kilometres|Latin|Rome|From Latin distantia.|3
+diversity|विविधता|The presence of many different kinds|Noun|Nature has great diversity|Latin|Rome|From Latin diversitas.|7
+education|शिक्षा|The process of teaching and learning|Noun|Education helps us grow|Latin|Rome|From Latin educatio.|3
+effort|प्रयास|Physical or mental energy used to do something|Noun|Success requires effort|Old French|France|From Old French esforcier.|3
+electricity|बिजली|A form of energy carried by electric charge|Noun|Electricity powers our lights|Greek|Greece|From Greek elektron, amber.|4
+emotion|भावना|A strong feeling such as happiness or sadness|Noun|Joy is a positive emotion|French|France|From French émotion.|5
+energy|ऊर्जा|The power needed to do work|Noun|The sun gives us energy|Greek|Greece|From Greek energeia.|3
+environment|पर्यावरण|The natural world and surroundings|Noun|Protect the environment|French|France|From French environnement.|4
+equality|समानता|The state of being equal|Noun|Everyone deserves equality|Latin|Rome|From Latin aequalitas.|7
+essential|आवश्यक|Very important or completely necessary|Adjective|Water is essential for life|Latin|Rome|From Latin essentialis.|6
+evaluate|मूल्यांकन करना|To judge the quality or value of something|Verb|Evaluate your progress|Latin|Rome|From Latin evaluare.|8
+evidence|प्रमाण|Information that shows something is true|Noun|We need evidence to prove it|Latin|Rome|From Latin evidentia.|6
+excellent|उत्कृष्ट|Extremely good|Adjective|You did an excellent job|Latin|Rome|From Latin excellere.|3
+experience|अनुभव|Knowledge gained by doing or seeing things|Noun|Travel is a good experience|Latin|Rome|From Latin experientia.|4
+experiment|प्रयोग|A scientific test to discover something|Noun|We did a science experiment|Latin|Rome|From Latin experimentum.|4
+explain|समझाना|To make something clear or easy to understand|Verb|Please explain the answer|Latin|Rome|From Latin explanare.|3
+explore|खोज करना|To travel through or investigate a place or subject|Verb|We explore the forest|Old French|France|From Old French explorer.|4
+`.trim();
+
+
+function parse(line){
+ let p=line.split('|');
+ return {
+  word:p[0],
+  hindi:p[1],
+  meaning:p[2],
+  pos:p[3],
+  example:p[4],
+  origin:p[5],
+  country:p[6],
+  history:p[7],
+  level:+p[8]||4
+ };
+}
+
+let base=source.split('\n').map(parse);
+
+
+/* EXTRA WORD LISTS */
+
+const extraWords={
+A:'apple ant animal answer arm art aunt autumn arrow astronaut',
+B:'baby ball banana bird book boy bread brother butterfly bus',
+C:'cat car cake chair child city cloud colour country cow',
+D:'day dog door duck dance doctor drawing dream drum',
+E:'ear eagle earth egg elephant energy engine eye evening',
+F:'face family farm father fish flower food forest friend frog',
+G:'game garden girl glass goat gold grass green ground',
+H:'hair hand happy hat head heart hen hill home horse house',
+I:'ice idea ink insect island ivory',
+J:'jacket jam jar jeep jelly job join juice jump jungle',
+K:'key kick kid king kitchen kite kitten knee knowledge',
+L:'lake lamp land language leaf leg lemon lesson letter library life light lion lioness list lizard lock love lunch',
+M:'machine magazine mango map market maths matter medicine memory milk minute monkey moon mother mountain mouse music',
+N:'name nation nature neck nest net news night nose notebook number nurse',
+O:'ocean office oil old olive onion orange owl oxygen',
+P:'page paint paper parent park parrot party pen pencil people pet phone photo piano picture pig planet plant plate play poem point police pony potato prince princess problem programme pupil',
+Q:'queen question quick quiet quilt quiz quotation',
+R:'rabbit race radio rain rainbow railway rat read red river road robot rock rose round ruler run',
+S:'school science sea season seed sheep ship shirt shoe shop sister sky snake snow soap society soldier son song sound space spider spoon spring square star station stone story student sun sunflower supermarket swim',
+T:'table tail teacher team telephone television temple tent test theatre thief thing tiger time tomato tongue tooth town train tree triangle truck truth turtle',
+U:'umbrella uncle uniform unit university universe use useful user',
+V:'valley value vegetable vehicle village violin visit voice volcano volunteer',
+W:'wall watch water wave way weather web week wheel white window wind winter woman wonder wood word world worm write writer',
+X:'x ray xylophone',
+Y:'yak yard year yellow yes yesterday yoga yoghurt young youth',
+Z:'zebra zero zigzag zinc zip zone zoo zoology'
+};
+
+const known={
+apple:['सेब','A round fruit that grows on a tree','Old English','England'],
+animal:['जानवर','A living creature that can move and sense its surroundings','Latin','Rome'],
+bird:['पक्षी','An animal with feathers, wings and a beak','Old English','England'],
+book:['किताब','A set of written or printed pages','Old English','England'],
+cat:['बिल्ली','A small domesticated animal','Latin','Rome'],
+dog:['कुत्ता','A domesticated animal often kept as a pet','Old English','England'],
+earth:['पृथ्वी','The planet on which we live','Old English','England'],
+elephant:['हाथी','A very large animal with a trunk','Latin','Rome'],
+family:['परिवार','A group of related people','Latin','Rome'],
+flower:['फूल','The part of a plant that produces seeds','Old English','England'],
+friend:['मित्र','A person you like and trust','Old English','England'],
+garden:['बगीचा','An area where plants and flowers are grown','Old English','England'],
+happy:['खुश','Feeling pleasure or joy','Middle English','England'],
+house:['घर','A building where people live','Old English','England'],
+water:['पानी','A clear liquid essential for life','Old English','England'],
+school:['विद्यालय','A place where children learn','Greek','Greece'],
+sun:['सूर्य','The star that gives Earth light and heat','Old English','England'],
+tree:['पेड़','A tall plant with a trunk and branches','Old English','England'],
+world:['दुनिया','The Earth and all its people and places','Old English','England']
+};
+
+let seen=new Set(base.map(x=>x.word));
+
+for(const [letter,list] of Object.entries(extraWords)){
+ list.split(' ').forEach(word=>{
+  word=word.toLowerCase();
+
+  if(seen.has(word))return;
+  seen.add(word);
+
+  let k=known[word]||[];
+
+  base.push({
+   word,
+   hindi:k[0]||'हिन्दी अर्थ उपलब्ध नहीं',
+   meaning:k[1]||'A vocabulary word used in English. Add a verified definition using the Add Word section.',
+   pos:'Vocabulary',
+   example:'Use the word '+word+' in a meaningful sentence.',
+   origin:k[2]||'Not individually verified',
+   country:k[3]||'Not individually verified',
+   history:'The historical development of this word has not yet been individually verified.',
+   level:Math.min(10,Math.max(1,Math.ceil((letter.charCodeAt(0)-64)/3)))
+  });
+ });
+}
+
+
+/* =========================================
+   LOCAL STORAGE
+========================================= */
+
+function readStorage(key,fallback){
+ try{
+  let value=JSON.parse(localStorage.getItem(key));
+  return value??fallback;
+ }catch(e){
+  return fallback;
+ }
+}
+
+let custom=readStorage('swayamAdvCustom',[]);
+let favourites=readStorage('swayamAdvFav',[]);
+let history=readStorage('swayamAdvHistory',[]);
+
+if(!Array.isArray(custom))custom=[];
+if(!Array.isArray(favourites))favourites=[];
+if(!Array.isArray(history))history=[];
+
+let currentLetter='';
+let query='';
+let page=0;
+let pageSize=100;
+let dictPage=0;
+let speechLang='en-IN';
+let recognition=null;
+let currentWord=null;
+
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const all=()=>[...base,...custom];
+const $=id=>document.getElementById(id);
+
+
+/* =========================================
+   STORAGE AND STATISTICS
+========================================= */
+
+function save(){
+ localStorage.setItem('swayamAdvCustom',JSON.stringify(custom));
+ localStorage.setItem('swayamAdvFav',JSON.stringify(favourites));
+ localStorage.setItem('swayamAdvHistory',JSON.stringify(history));
+ updateStats();
+}
+
+function updateStats(){
+ $('total').textContent=all().length;
+ $('favCount').textContent=favourites.length;
+ $('historyCount').textContent=history.length;
+ $('letters').textContent=26;
+}
+
+
+/* =========================================
+   SAFE HTML
+========================================= */
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+
+/* =========================================
+   TAB NAVIGATION
+========================================= */
+
+function openTab(name){
+ document.querySelectorAll('section').forEach(s=>{
+  s.classList.add('hidden');
+ });
+
+ $(name).classList.remove('hidden');
+
+ document.querySelectorAll('.tab').forEach(b=>{
+  b.classList.toggle('active',b.dataset.tab===name);
+ });
+
+ if(name==='favourites')renderFav();
+ if(name==='history')renderHistory();
+ if(name==='dictionary'){
+  alphabetIndex();
+  renderDictionary();
+ }
+}
+
+document.querySelectorAll('.tab').forEach(b=>{
+ b.onclick=()=>openTab(b.dataset.tab);
+});
+
+
+/* =========================================
+   ALPHABET INDEX
+========================================= */
+
+function alphabetIndex(){
+ let counts={};
+
+ all().forEach(w=>{
+  let c=w.word[0]?.toUpperCase();
+  counts[c]=(counts[c]||0)+1;
+ });
+
+ $('alphabet').innerHTML='';
+
+ alphabet.split('').forEach(ch=>{
+  let b=document.createElement('button');
+
+  b.textContent=ch;
+  b.title=ch+' — '+(counts[ch]||0)+' words';
+  b.className=currentLetter===ch?'active':'';
+  b.disabled=!counts[ch];
+
+  b.onclick=()=>selectLetter(ch);
+
+  $('alphabet').appendChild(b);
+ });
+}
+
+function selectLetter(ch){
+ currentLetter=ch;
+ dictPage=0;
+
+ $('letterHeading').textContent='Letter '+ch;
+
+ $('letterCount').textContent=
+  all().filter(w=>w.word.toUpperCase().startsWith(ch)).length+
+  ' words beginning with '+ch;
+
+ $('dictHeading').textContent='Words beginning with '+ch;
+
+ alphabetIndex();
+ renderDictionary();
+}
+
+function showAll(){
+ currentLetter='';
+ dictPage=0;
+
+ $('letterHeading').textContent='All Dictionary Words';
+ $('letterCount').textContent=all().length+' words in the dictionary';
+ $('dictHeading').textContent='All Words A–Z';
+
+ alphabetIndex();
+ renderDictionary();
+}
+
+
+/* =========================================
+   TEXT SEARCH
+========================================= */
+
+function clearSearch(){
+ $('search').value='';
+ query='';
+ currentLetter='';
+ page=0;
+
+ $('classFilter').value='';
+ $('detail').classList.add('hidden');
+
+ $('voiceStatus').textContent='Search cleared. Type a word or speak.';
+
+ searchWords();
+ showAll();
+}
+
+function setSearchMode(lang){
+ speechLang=lang;
+
+ $('voiceStatus').textContent=
+  lang==='hi-IN'
+  ?'Hindi speech recognition selected.'
+  :'English speech recognition selected.';
+}
+
+function searchWords(){
+ query=$('search').value.trim().toLowerCase();
+ page=0;
+ renderSearch();
+}
+
+function matching(){
+ let q=$('search').value.trim().toLowerCase();
+ let cl=$('classFilter').value;
+
+ let list=all().filter(w=>
+  (!q ||
+   w.word.toLowerCase().includes(q) ||
+   w.hindi.toLowerCase().includes(q) ||
+   w.meaning.toLowerCase().includes(q)) &&
+  (!cl || String(w.level)===cl)
+ );
+
+ list.sort((a,b)=>a.word.localeCompare(b.word,'en-GB'));
+
+ if($('sort').value==='za')list.reverse();
+
+ return list;
+}
+
+function renderSearch(){
+ let list=matching();
+
+ pageSize=$('viewLimit').value==='all'
+  ?Math.max(1,list.length)
+  :Number($('viewLimit').value);
+
+ let pages=Math.max(1,Math.ceil(list.length/pageSize));
+
+ page=Math.min(page,pages-1);
+
+ let shown=list.slice(page*pageSize,(page+1)*pageSize);
+
+ $('wordList').innerHTML='';
+
+ shown.forEach(w=>{
+  let b=document.createElement('button');
+  b.className='wordcard';
+
+  b.innerHTML=
+   '<strong>'+esc(w.word)+'</strong>'+
+   '<span>'+esc(w.hindi)+'</span><br>'+
+   '<span class="muted">'+esc(w.meaning)+'</span>';
+
+  b.onclick=()=>showWord(w.word);
+
+  $('wordList').appendChild(b);
+ });
+
+ if(!shown.length){
+  $('wordList').innerHTML=
+   '<div class="empty">No matching words. Try another search.</div>';
+ }
+
+ $('resultHeading').textContent=
+  $('search').value.trim()?'Search Results':'Find a Word';
+
+ $('resultCount').textContent=list.length+' words';
+ $('pageInfo').textContent='Page '+(page+1)+' of '+pages;
+}
+
+function nextPage(){
+ let list=matching();
+
+ let size=$('viewLimit').value==='all'
+  ?list.length
+  :Number($('viewLimit').value);
+
+ if((page+1)*size<list.length){
+  page++;
+  renderSearch();
+ }
+}
+
+function previousPage(){
+ if(page>0){
+  page--;
+  renderSearch();
+ }
+}
+
+
+/* =========================================
+   A-Z DICTIONARY RESULTS
+========================================= */
+
+function renderDictionary(){
+ let list=all().filter(w=>
+  !currentLetter||
+  w.word.toUpperCase().startsWith(currentLetter)
+ );
+
+ list.sort((a,b)=>a.word.localeCompare(b.word,'en-GB'));
+
+ let size=100;
+ let pages=Math.max(1,Math.ceil(list.length/size));
+
+ dictPage=Math.min(dictPage,pages-1);
+
+ let shown=list.slice(dictPage*size,(dictPage+1)*size);
+
+ $('dictWordList').innerHTML='';
+
+ shown.forEach(w=>{
+  let b=document.createElement('button');
+  b.className='wordcard';
+
+  b.innerHTML=
+   '<strong>'+esc(w.word)+'</strong>'+
+   '<span>'+esc(w.hindi)+'</span><br>'+
+   '<span class="muted">'+esc(w.meaning)+'</span>';
+
+  b.onclick=()=>{
+   openTab('find');
+   $('search').value=w.word;
+   searchWords();
+   showWord(w.word);
+  };
+
+  $('dictWordList').appendChild(b);
+ });
+
+ if(!shown.length){
+  $('dictWordList').innerHTML=
+   '<div class="empty">No words found.</div>';
+ }
+
+ $('dictCount').textContent=list.length+' words';
+
+ $('dictPageInfo').textContent=
+  'Page '+(dictPage+1)+' of '+pages;
+}
+
+function dictNext(){
+ let list=all().filter(w=>
+  !currentLetter||
+  w.word.toUpperCase().startsWith(currentLetter)
+ );
+
+ if((dictPage+1)*100<list.length){
+  dictPage++;
+  renderDictionary();
+ }
+}
+
+function dictPrevious(){
+ if(dictPage>0){
+  dictPage--;
+  renderDictionary();
+ }
+}
+
+
+/* =========================================
+   WORD DETAILS
+========================================= */
+
+function showWord(word){
+ let w=all().find(x=>
+  x.word.toLowerCase()===word.toLowerCase()
+ );
+
+ if(!w)return;
+
+ currentWord=w;
+
+ history=[w.word,...history.filter(x=>x!==w.word)].slice(0,100);
+
+ save();
+
+ $('detail').classList.remove('hidden');
+
+ $('detail').innerHTML=`
+ <div class="navrow">
+  <div>
+   <div class="bigword">${esc(w.word)}</div>
+   <div class="muted">Class ${esc(w.level)} • ${esc(w.pos)} • UK English</div>
+  </div>
+
+  <button class="btn secondary" onclick="toggleFavourite('${esc(w.word)}')">
+   ${favourites.includes(w.word)?'⭐':'☆'}
+  </button>
+ </div>
+
+ <div class="label">ENGLISH MEANING</div>
+ <div class="meaning">${esc(w.meaning)}</div>
+
+ <div class="label">HINDI MEANING (हिन्दी अर्थ)</div>
+ <div class="hindi">${esc(w.hindi)}</div>
+
+ <div class="label">EXAMPLE</div>
+ <div class="meaning">${esc(w.example)}</div>
+
+ <div class="label">PART OF SPEECH</div>
+ <div class="info">${esc(w.pos)}</div>
+
+ <div class="label">ORIGIN LANGUAGE</div>
+ <div class="info">${esc(w.origin)}</div>
+
+ <div class="label">COUNTRY / REGION</div>
+ <div class="info">${esc(w.country)}</div>
+
+ <div class="label">WORD HISTORY</div>
+ <div class="info">${esc(w.history)}</div>
+
+ <div class="actions">
+  <button class="btn" onclick="speakCurrent('word','en-GB')">🔊 Word</button>
+  <button class="btn secondary" onclick="speakCurrent('meaning','en-GB')">🔊 English</button>
+  <button class="btn secondary" onclick="speakCurrent('hindi','hi-IN')">🔊 हिन्दी</button>
+  <button class="btn secondary" onclick="speakCurrent('example','en-GB')">🔊 Example</button>
+  <button class="btn danger" onclick="stopSpeech()">Stop</button>
+ </div>
+ `;
+
+ $('detail').scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+ });
+}
+
+
+/* =========================================
+   CHROME SPEECH PLAYBACK
+========================================= */
+
+function speak(text,lang){
+ if(!window.speechSynthesis){
+  alert('Chrome speech playback is unavailable.');
+  return;
+ }
+
+ stopSpeech();
+
+ let u=new SpeechSynthesisUtterance(text);
+
+ u.lang=lang;
+ u.rate=.85;
+
+ let voices=speechSynthesis.getVoices();
+
+ let v=voices.find(v=>
+  v.lang.toLowerCase()===lang.toLowerCase()
+ );
+
+ if(!v){
+  v=voices.find(v=>
+   v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase())
+  );
+ }
+
+ if(v)u.voice=v;
+
+ speechSynthesis.speak(u);
+}
+
+function speakCurrent(field,lang){
+ if(!currentWord)return;
+
+ speak(
+  field==='word'?currentWord.word:currentWord[field],
+  lang
+ );
+}
+
+function stopSpeech(){
+ if(window.speechSynthesis){
+  speechSynthesis.cancel();
+ }
+}
+
+
+/* =========================================
+   CHROME VOICE SEARCH
+========================================= */
+
+function startVoiceSearch(){
+ let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SR){
+  alert('Speech recognition is not supported by this Chrome version. Use text search instead.');
+  return;
+ }
+
+ if(recognition){
+  try{recognition.stop()}catch(e){}
+ }
+
+ recognition=new SR();
+
+ recognition.lang=speechLang;
+ recognition.interimResults=false;
+ recognition.maxAlternatives=3;
+
+ $('voiceStatus').textContent='🎤 Listening... Please speak now.';
+
+ try{
+  recognition.start();
+ }catch(e){
+  $('voiceStatus').textContent='Microphone could not start. Check Chrome microphone permission.';
+ }
+
+ recognition.onresult=e=>{
+  let text=e.results[0][0].transcript.trim();
+
+  // Always open the first tab for voice search results.
+  openTab('find');
+
+  $('search').value=text;
+  currentLetter='';
+
+  $('voiceStatus').textContent='You said: '+text;
+
+  searchWords();
+
+  let exact=all().find(w=>
+   w.word.toLowerCase()===text.toLowerCase()
+  );
+
+  if(exact){
+   showWord(exact.word);
+  }else{
+   $('detail').classList.add('hidden');
+  }
+ };
+
+ recognition.onerror=e=>{
+  $('voiceStatus').textContent=
+   'Voice search error: '+e.error+
+   '. Check microphone permission and try again.';
+ };
+
+ recognition.onend=()=>{
+  if($('voiceStatus').textContent.includes('Listening')){
+   $('voiceStatus').textContent='Voice search ended.';
+  }
+ };
+}
+
+
+/* =========================================
+   FAVOURITES
+========================================= */
+
+function toggleFavourite(word){
+ favourites=favourites.includes(word)
+  ?favourites.filter(x=>x!==word)
+  :[word,...favourites];
+
+ save();
+
+ renderFav();
+ showWord(word);
+}
+
+function renderFav(){
+ $('favList').innerHTML='';
+
+ favourites.forEach(word=>{
+  let w=all().find(x=>x.word===word);
+
+  if(!w)return;
+
+  let d=document.createElement('div');
+  d.className='listitem';
+
+  d.innerHTML=
+   '<div><b>'+esc(w.word)+'</b><br>'+esc(w.hindi)+'</div>'+
+   '<button class="btn small">Open</button>';
+
+  d.querySelector('button').onclick=()=>{
+   openTab('find');
+   $('search').value=word;
+   searchWords();
+   showWord(word);
+  };
+
+  $('favList').appendChild(d);
+ });
+
+ if(!$('favList').children.length){
+  $('favList').innerHTML='<div class="empty">No favourite words.</div>';
+ }
+}
+
+
+/* =========================================
+   HISTORY
+========================================= */
+
+function renderHistory(){
+ $('historyList').innerHTML='';
+
+ history.forEach(word=>{
+  let w=all().find(x=>x.word===word);
+
+  if(!w)return;
+
+  let d=document.createElement('div');
+  d.className='listitem';
+
+  d.innerHTML=
+   '<div><b>'+esc(word)+'</b><br>'+esc(w.hindi)+'</div>'+
+   '<button class="btn small">Open</button>';
+
+  d.querySelector('button').onclick=()=>{
+   openTab('find');
+   $('search').value=word;
+   searchWords();
+   showWord(word);
+  };
+
+  $('historyList').appendChild(d);
+ });
+
+ if(!$('historyList').children.length){
+  $('historyList').innerHTML='<div class="empty">No viewed words.</div>';
+ }
+}
+
+function clearHistory(){
+ if(confirm('Clear word history?')){
+  history=[];
+  save();
+  renderHistory();
+ }
+}
+
+
+/* =========================================
+   ADD CUSTOM WORD
+========================================= */
+
+function addWord(){
+ let word=$('nw').value.trim().toLowerCase();
+
+ if(!/^[a-z][a-z -]*$/.test(word)){
+  alert('Enter a valid English word.');
+  return;
+ }
+
+ if(all().some(w=>w.word===word)){
+  alert('Word already exists.');
+  return;
+ }
+
+ if(!$('nm').value.trim()||!$('nh').value.trim()){
+  alert('English and Hindi meanings are required.');
+  return;
+ }
+
+ custom.push({
+  word,
+  hindi:$('nh').value.trim(),
+  meaning:$('nm').value.trim(),
+  pos:$('np').value||'Vocabulary',
+  example:$('ne').value||'Use '+word+' in a sentence.',
+  origin:$('no').value||'Not specified',
+  country:$('nco').value||'Not specified',
+  history:$('nhi').value||'Not specified',
+  level:+$('nc').value
+ });
+
+ save();
+
+ alphabetIndex();
+ renderDictionary();
+
+ alert('Word saved successfully.');
+
+ $('nw').value='';
+ $('nm').value='';
+ $('nh').value='';
+ $('np').value='';
+ $('ne').value='';
+ $('no').value='';
+ $('nco').value='';
+ $('nhi').value='';
+
+ openTab('dictionary');
+ showAll();
+}
+
+
+/* =========================================
+   EXPORT / IMPORT
+========================================= */
+
+function exportData(){
+ let data={
+  custom,
+  favourites,
+  history
+ };
+
+ let blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:'application/json'}
+ );
+
+ let a=document.createElement('a');
+
+ a.href=URL.createObjectURL(blob);
+ a.download='swayam-dictionary.json';
+
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function importData(e){
+ let file=e.target.files[0];
+
+ if(!file)return;
+
+ let r=new FileReader();
+
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+
+   if(!Array.isArray(d.custom))throw Error();
+
+   custom=d.custom;
+   favourites=Array.isArray(d.favourites)?d.favourites:[];
+   history=Array.isArray(d.history)?d.history:[];
+
+   save();
+   alphabetIndex();
+   showAll();
+   searchWords();
+
+   alert('Imported successfully.');
+  }catch(err){
+   alert('Invalid JSON backup.');
+  }
+
+  e.target.value='';
+ };
+
+ r.readAsText(file);
+}
+
+function resetCustom(){
+ if(confirm('Delete all custom words?')){
+  custom=[];
+  save();
+  alphabetIndex();
+  showAll();
+  searchWords();
+ }
+}
+
+
+/* =========================================
+   THEMES
+========================================= */
+
+let themes=[
+ 'nature','ocean','sunset','lavender','dark',
+ 'forest','sky','sand','mint','rose'
+];
+
+let themeIndex=0;
+
+function applyTheme(t){
+ document.body.dataset.theme=t==='nature'?'':t;
+ localStorage.setItem('swayamAdvTheme',t);
+ themeIndex=themes.indexOf(t);
+}
+
+function nextTheme(){
+ themeIndex=(themeIndex+1)%themes.length;
+ applyTheme(themes[themeIndex]);
+}
+
+let saved=localStorage.getItem('swayamAdvTheme')||'nature';
+
+if(!themes.includes(saved))saved='nature';
+
+applyTheme(saved);
+
+
+/* =========================================
+   INITIALISE APP
+========================================= */
+
+updateStats();
+alphabetIndex();
+showAll();
+searchWords();
+openTab('find');
+
+</script>
+</body>
+</html>
