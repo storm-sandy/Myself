@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#16834d">
+<title>Swayam Kids Drawing Studio Pro 3.1</title>
+<style>
+:root{
+--bg:#edf7ef;--card:#fff;--text:#254331;
+--muted:#718477;--primary:#16834d;--line:#dceade;
+--soft:#e6f4e9;--shadow:0 3px 14px #193c2418;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{
+border:1px solid var(--line);background:var(--card);color:var(--text);
+border-radius:8px;padding:8px 11px;cursor:pointer;font-weight:600
+}
+button:active{transform:scale(.97)}
+.primary{background:var(--primary);color:white;border-color:var(--primary)}
+header{
+background:var(--primary);color:white;padding:11px 13px;
+display:flex;align-items:center;justify-content:space-between;
+position:sticky;top:0;z-index:30
+}
+header h2{font-size:16px;margin:0}
+header small{font-size:10px;opacity:.85}
+.headBtns{display:flex;gap:5px}
+.headBtns button{background:#ffffff20;color:white;border-color:#ffffff50}
+.topMenu{
+display:flex;gap:3px;padding:5px 7px;background:#fff;
+overflow-x:auto;border-bottom:1px solid var(--line);
+position:sticky;top:53px;z-index:25
+}
+.topMenu button{white-space:nowrap;border:0;border-radius:6px;font-size:12px}
+.topMenu button.active{background:var(--primary);color:white}
+.ribbon{
+background:var(--card);padding:9px;border-bottom:1px solid var(--line);
+display:flex;gap:7px;align-items:center;overflow-x:auto;
+min-height:70px;position:sticky;top:94px;z-index:24;
+}
+.ribbonGroup{
+display:flex;gap:5px;align-items:center;padding-right:10px;
+border-right:1px solid var(--line);white-space:nowrap
+}
+.ribbon button{font-size:11px;min-width:52px}
+.ribbon button.active{background:var(--soft);border-color:var(--primary)}
+.ribbon small{display:block;font-size:9px;color:var(--muted);text-align:center}
+main{max-width:1150px;margin:auto;padding:10px}
+.panel{
+background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:11px;margin-bottom:10px;box-shadow:var(--shadow)
+}
+.canvasArea{
+width:100%;overflow:auto;background:#dce4df;
+border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center
+}
+.canvasFrame{
+display:inline-block;max-width:100%;vertical-align:top;
+background:white;position:relative;line-height:0
+}
+#canvas{display:block;touch-action:none;max-width:100%;height:auto;cursor:crosshair}
+#objectLayer{
+position:absolute;left:0;top:0;width:100%;height:100%;
+display:block;max-width:none;touch-action:none;pointer-events:none;
+}
+.canvasInfo{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+.tabs{display:flex;gap:7px;margin-bottom:10px}
+.tabs button.active{background:var(--primary);color:white}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.galleryCard{background:var(--card);padding:8px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.galleryCard img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#eee;border-radius:7px}
+.galleryCard strong{display:block;font-size:12px;margin:7px 0;overflow-wrap:anywhere}
+.galleryCard small{font-size:10px;color:var(--muted)}
+.cardButtons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cardButtons button{font-size:10px;padding:7px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.hidden{display:none!important}
+.modalBg{
+position:fixed;inset:0;background:#0008;z-index:80;
+display:none;align-items:center;justify-content:center;padding:12px
+}
+.modalBg.show{display:flex}
+.modal{
+width:min(650px,100%);max-height:90dvh;overflow:auto;
+background:var(--card);color:var(--text);border-radius:15px;
+box-shadow:0 12px 50px #0004
+}
+.modalHead{
+position:sticky;top:0;background:var(--primary);color:white;
+padding:12px 14px;display:flex;justify-content:space-between;
+align-items:center;z-index:2;border-radius:14px 14px 0 0
+}
+.modalHead h3{margin:0;font-size:15px}
+.close{background:#ffffff25;color:white;border-color:#ffffff60;font-size:18px;padding:4px 11px}
+.modalContent{padding:13px}
+.controlGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.group{min-width:0}
+.group label{font-size:11px;font-weight:bold;display:block;margin-bottom:5px;color:var(--muted)}
+.group select,.group input[type=number],.group input[type=text]{
+width:100%;height:39px;padding:7px;border:1px solid var(--line);
+border-radius:8px;background:var(--card);color:var(--text)
+}
+.group input[type=color]{width:100%;height:39px;border:1px solid var(--line);border-radius:8px;padding:3px}
+.subHeading{font-size:12px;font-weight:bold;margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.swatch{
+border:1px solid var(--line);background:var(--card);border-radius:8px;
+padding:5px;display:flex;align-items:center;gap:6px;
+font-size:10px;min-width:0;text-align:left
+}
+.swatch.selected{outline:2px solid var(--primary)}
+.chip{width:22px;height:22px;flex-shrink:0;border-radius:5px;border:1px solid #0002}
+.rangeRow{background:var(--soft);padding:9px;border-radius:9px;margin-top:9px}
+.rangeRow label{display:flex;justify-content:space-between;font-size:11px;font-weight:bold}
+.rangeRow input{width:100%;accent-color:var(--primary)}
+.floatRibbon{
+position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+z-index:40;background:var(--card);border:1px solid var(--line);
+box-shadow:0 4px 22px #0003;border-radius:40px;
+padding:7px;display:flex;gap:5px;align-items:center;
+max-width:96%;overflow-x:auto
+}
+.floatRibbon button{border-radius:30px;min-width:39px;padding:9px;font-size:14px}
+.floatRibbon .active{background:var(--primary);color:white}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+#toast{
+position:fixed;bottom:75px;left:50%;transform:translateX(-50%);
+background:#203d2b;color:white;padding:11px 17px;border-radius:30px;
+z-index:110;display:none;font-size:12px;text-align:center;max-width:90%
+}
+body.dark{
+--bg:#17231b;--card:#25372b;--text:#e6f4e8;
+--muted:#a7bba9;--line:#405b46;--soft:#304c37
+}
+body.dark .topMenu{background:var(--card)}
+body.dark .canvasArea{background:#46534b}
+body.dark .swatch{background:var(--card);color:var(--text)}
+@media(min-width:700px){
+main{padding:16px}
+.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+.palette{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:400px){
+.controlGrid{grid-template-columns:1fr}
+.palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ribbon{min-height:62px}
+}
+</style>
+</head>
+<body>
+<header>
+<div><h2>🎨 Swayam Kids Drawing</h2><small>Drawing Studio Pro 3.1</small></div>
+<div class="headBtns">
+<button onclick="openControls('Home')">⚙️</button>
+<button onclick="toggleTheme()">🌙</button>
+<button onclick="fullScreen()">⛶</button>
+</div>
+</header>
+
+<nav class="topMenu">
+<button class="active" onclick="ribbonTab('Home',this)">Home</button>
+<button onclick="ribbonTab('Insert',this)">Insert</button>
+<button onclick="ribbonTab('Brush',this)">Brush</button>
+<button onclick="ribbonTab('Shapes',this)">Shapes</button>
+<button onclick="ribbonTab('Canvas',this)">Canvas</button>
+<button onclick="ribbonTab('View',this)">View</button>
+<button onclick="ribbonTab('File',this)">File</button>
+</nav>
+<div class="ribbon" id="ribbon"></div>
+
+<main>
+<div class="tabs">
+<button class="active" id="drawTab" onclick="showPage('draw')">🎨 Drawing Studio</button>
+<button id="galleryTab" onclick="showPage('gallery')">🖼️ My Gallery</button>
+</div>
+
+<section id="drawPage">
+<div class="panel">
+<div class="sectionHeading">🖼️ Drawing Canvas</div>
+<div class="canvasArea">
+<div class="canvasFrame" id="canvasFrame">
+<canvas id="canvas" width="600" height="600"></canvas>
+<canvas id="objectLayer" width="600" height="600"></canvas>
+</div>
+</div>
+<div class="canvasInfo" id="canvasInfo">
+Draw with your finger, mouse or stylus. Use Insert to add images, text and geometry.
+</div>
+</div>
+</section>
+
+<section id="galleryPage" class="hidden">
+<div class="panel">
+<div class="sectionHeading">🖼️ My Drawing Gallery</div>
+<button class="primary" onclick="newCanvas()">➕ New Drawing</button>
+<button onclick="exportGallery()">📦 Export</button>
+<button onclick="document.getElementById('importFile').click()">📂 Import</button>
+<input type="file" id="importFile" accept=".json" hidden>
+</div>
+<div id="gallery" class="gallery"></div>
+</section>
+</main>
+
+<input type="file" id="imageFile" accept="image/*" hidden>
+
+<div class="floatRibbon" id="floatRibbon">
+<button onclick="setTool('brush')" title="Brush">🖌️</button>
+<button onclick="setTool('pencil')" title="Pencil">✏️</button>
+<button onclick="setTool('eraser')" title="Eraser">🧽</button>
+<button onclick="openControls('Colours')" title="Colours">🎨</button>
+<button onclick="toggleSelectMode()" title="Move objects">↔️</button>
+<button onclick="undo()" title="Undo">↩️</button>
+<button onclick="redo()" title="Redo">↪️</button>
+<button onclick="saveDrawing()" title="Save">💾</button>
+</div>
+
+<footer>Swayam Kids Drawing Studio Pro 3.1 • Create, Imagine and Explore 🌈</footer>
+<div id="toast"></div>
+
+<div class="modalBg" id="controlBg" onclick="if(event.target===this)closeControls()">
+<div class="modal">
+<div class="modalHead">
+<h3 id="controlTitle">⚙️ Drawing Control Centre</h3>
+<button class="close" onclick="closeControls()">✕</button>
+</div>
+<div class="modalContent" id="controlContent"></div>
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+const objectLayer=document.getElementById('objectLayer');
+const octx=objectLayer.getContext('2d');
+
+let tool='brush',colour='#000000',background='#ffffff';
+let drawing=false,startX=0,startY=0,lastX=0,lastY=0;
+let history=[],redoStack=[],preview=null,currentId=null,saved=[];
+let toastTimer=null,objects=[],selectedObject=null,selectMode=false;
+let dragState=null,objectId=1;
+
+const colours=[
+['Black','#000000'],['White','#ffffff'],['Red','#ff0000'],
+['Light Red','#ff5252'],['Pink','#e91e63'],['Orange','#ff9800'],
+['Yellow','#ffc107'],['Bright Yellow','#ffff00'],
+['Green','#008000'],['Light Green','#4caf50'],
+['Dark Green','#006400'],['Cyan','#00bcd4'],
+['Sky Blue','#03a9f4'],['Blue','#0000ff'],['Navy','#000080'],
+['Indigo','#3f51b5'],['Purple','#800080'],['Violet','#9c27b0'],
+['Brown','#795548'],['Grey','#808080'],['Baby Pink','#ffc0cb'],
+['Chocolate','#d2691e'],['Hot Pink','#ff69b4'],
+['Turquoise','#40e0d0'],['Mint','#98fb98'],['Gold','#ffd700'],
+['Peach','#ffdab9'],['Coral','#ff7f50'],['Olive','#808000'],
+['Silver','#c0c0c0'],['Maroon','#800000'],['Lime','#00ff00']
+];
+const backgrounds=[
+['White','#ffffff'],['Cream','#fff4d6'],['Sky Blue','#dff3ff'],
+['Light Green','#e5f5df'],['Baby Pink','#fce4ec'],
+['Lavender','#e8e0ff'],['Light Yellow','#fff9c4'],
+['Beige','#d7ccc8'],['Light Grey','#eeeeee'],['Peach','#ffe0cc']
+];
+
+function toast(m){
+const t=document.getElementById('toast');
+t.textContent=m;t.style.display='block';
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>t.style.display='none',2300);
+}
+function settings(){
+return{
+size:+document.getElementById('brushSize')?.value||6,
+opacity:(+document.getElementById('opacity')?.value||100)/100,
+style:document.getElementById('shapeStyle')?.value||'stroke'
+};
+}
+function serialObjects(){
+return objects.map(o=>{
+const n={...o};delete n._img;return n;
+});
+}
+function saveHistory(){
+try{
+const state=JSON.stringify({
+base:canvas.toDataURL('image/png'),
+objects:serialObjects()
+});
+if(history[history.length-1]!==state)history.push(state);
+if(history.length>30)history.shift();
+redoStack=[];
+}catch(e){}
+}
+function restoreState(state){
+try{
+const data=typeof state==='string'?JSON.parse(state):state;
+const img=new Image();
+img.onload=()=>{
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+objects=(data.objects||[]).map(o=>({...o}));
+objects.forEach(loadObjectImage);
+selectedObject=null;renderObjects();
+};
+img.src=data.base;
+}catch(e){console.error(e)}
+}
+function undo(){
+if(history.length<=1)return toast('Nothing to undo');
+redoStack.push(history.pop());restoreState(history[history.length-1]);
+}
+function redo(){
+if(!redoStack.length)return toast('Nothing to redo');
+const d=redoStack.pop();history.push(d);restoreState(d);
+}
+function paintBackground(){
+ctx.save();ctx.globalCompositeOperation='destination-over';
+ctx.fillStyle=background;ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.restore();
+}
+function pos(e){
+const r=canvas.getBoundingClientRect();
+return{x:(e.clientX-r.left)*canvas.width/r.width,
+y:(e.clientY-r.top)*canvas.height/r.height};
+}
+function setTool(t){
+tool=t;selectMode=false;updateSelectMode();
+document.querySelectorAll('.floatRibbon button').forEach(b=>b.classList.remove('active'));
+toast('Selected: '+t);
+}
+function segment(x1,y1,x2,y2){
+let s=settings();ctx.save();
+ctx.lineWidth=tool==='pencil'?Math.max(1,s.size*.4):s.size;
+ctx.lineCap='round';ctx.lineJoin='round';
+if(tool==='eraser')ctx.globalCompositeOperation='destination-out';
+else{ctx.globalAlpha=tool==='marker'?s.opacity*.35:s.opacity;ctx.strokeStyle=colour}
+ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function shape(x,y){
+const s=settings();ctx.save();ctx.globalAlpha=s.opacity;
+ctx.strokeStyle=colour;ctx.fillStyle=colour;ctx.lineWidth=s.size;ctx.beginPath();
+if(tool==='line'){ctx.moveTo(startX,startY);ctx.lineTo(x,y)}
+if(tool==='rect')ctx.rect(startX,startY,x-startX,y-startY);
+if(tool==='circle')ctx.ellipse((startX+x)/2,(startY+y)/2,Math.abs(x-startX)/2,Math.abs(y-startY)/2,0,0,Math.PI*2);
+if(tool==='triangle'){ctx.moveTo((startX+x)/2,startY);ctx.lineTo(x,y);ctx.lineTo(startX,y);ctx.closePath()}
+if(s.style==='fill'&&tool!=='line')ctx.fill();else ctx.stroke();
+ctx.restore();
+}
+function begin(e){
+if(selectMode)return;
+e.preventDefault();let p=pos(e);
+startX=lastX=p.x;startY=lastY=p.y;
+if(tool==='text'){textDialog(p.x,p.y);return}
+drawing=true;canvas.setPointerCapture(e.pointerId);
+if(['line','rect','circle','triangle'].includes(tool))preview=canvas.toDataURL();
+else segment(p.x,p.y,p.x,p.y);
+}
+function restorePreview(){
+if(!preview)return;
+const im=new Image();
+im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0)};
+im.src=preview;
+}
+function move(e){
+if(!drawing)return;e.preventDefault();let p=pos(e);
+if(['line','rect','circle','triangle'].includes(tool)){restorePreview();shape(p.x,p.y)}
+else segment(lastX,lastY,p.x,p.y);
+lastX=p.x;lastY=p.y;
+}
+function end(e){
+if(!drawing)return;drawing=false;
+if(['line','rect','circle','triangle'].includes(tool)){let p=pos(e);restorePreview();shape(p.x,p.y)}
+preview=null;paintBackground();saveHistory();
+}
+canvas.addEventListener('pointerdown',begin);
+canvas.addEventListener('pointermove',move);
+canvas.addEventListener('pointerup',end);
+canvas.addEventListener('pointercancel',end);
+
+/* MOVABLE OBJECT LAYER */
+function syncObjectLayer(){
+objectLayer.width=canvas.width;objectLayer.height=canvas.height;
+renderObjects();
+}
+function loadObjectImage(o){
+if(o.type!=='image'||!o.src)return;
+const im=new Image();
+im.onload=()=>{o._img=im;renderObjects()};
+im.src=o.src;
+}
+function addObject(o){
+o.id=objectId++;objects.push(o);
+if(o.type==='image')loadObjectImage(o);
+selectedObject=o.id;selectMode=true;updateSelectMode();
+renderObjects();saveHistory();
+toast('Object added. Drag it to move.');
+}
+function renderObjects(){
+octx.clearRect(0,0,objectLayer.width,objectLayer.height);
+objects.forEach(o=>{
+octx.save();
+if(o.type==='image'){
+if(o._img&&o._img.complete)octx.drawImage(o._img,o.x,o.y,o.w,o.h);
+}else if(o.type==='text'){
+octx.fillStyle=o.color||colour;
+octx.globalAlpha=o.opacity??1;
+octx.font=(o.weight||'bold')+' '+o.fontSize+'px '+(o.font||'Arial');
+octx.textBaseline='top';
+octx.fillText(o.text,o.x,o.y);
+}else if(o.type==='shape'){
+octx.strokeStyle=o.color||colour;octx.fillStyle=o.color||colour;
+octx.lineWidth=o.lineWidth||5;octx.globalAlpha=o.opacity??1;
+octx.beginPath();
+if(o.shape==='rectangle')octx.rect(o.x,o.y,o.w,o.h);
+if(o.shape==='circle')octx.ellipse(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);
+if(o.shape==='triangle'){octx.moveTo(o.x+o.w/2,o.y);octx.lineTo(o.x+o.w,o.y+o.h);octx.lineTo(o.x,o.y+o.h);octx.closePath()}
+if(o.shape==='line'){octx.moveTo(o.x,o.y);octx.lineTo(o.x+o.w,o.y+o.h)}
+if(o.fill&&o.shape!=='line')octx.fill();else octx.stroke();
+}
+octx.restore();
+});
+if(selectMode&&selectedObject){
+const o=objects.find(x=>x.id===selectedObject);
+if(o){
+octx.save();octx.strokeStyle='#16834d';octx.lineWidth=2;
+octx.setLineDash([7,4]);octx.strokeRect(o.x-3,o.y-3,o.w+6,o.h+6);
+octx.setLineDash([]);octx.fillStyle='#fff';octx.strokeStyle='#16834d';
+octx.fillRect(o.x+o.w-7,o.y+o.h-7,14,14);
+octx.strokeRect(o.x+o.w-7,o.y+o.h-7,14,14);octx.restore();
+}
+}
+}
+function updateSelectMode(){
+objectLayer.style.pointerEvents=selectMode?'auto':'none';
+objectLayer.style.cursor=selectMode?'move':'default';
+document.getElementById('canvasInfo').textContent=selectMode?
+'Move mode is ON: tap an object to select it, drag to move it, and drag its bottom-right handle to resize.':
+'Draw with your finger, mouse or stylus. Use Insert to add images, text and geometry.';
+}
+function objectPos(e){
+const r=objectLayer.getBoundingClientRect();
+return{x:(e.clientX-r.left)*objectLayer.width/r.width,
+y:(e.clientY-r.top)*objectLayer.height/r.height};
+}
+function hitObject(p){
+for(let i=objects.length-1;i>=0;i--){
+const o=objects[i];
+const x1=Math.min(o.x,o.x+o.w),x2=Math.max(o.x,o.x+o.w);
+const y1=Math.min(o.y,o.y+o.h),y2=Math.max(o.y,o.y+o.h);
+if(p.x>=x1-5&&p.x<=x2+5&&p.y>=y1-5&&p.y<=y2+5)return o;
+}
+return null;
+}
+objectLayer.addEventListener('pointerdown',e=>{
+if(!selectMode)return;e.preventDefault();
+const p=objectPos(e);let o=objects.find(x=>x.id===selectedObject);
+if(o&&p.x>=o.x+o.w-17&&p.x<=o.x+o.w+10&&p.y>=o.y+o.h-17&&p.y<=o.y+o.h+10){
+dragState={id:o.id,mode:'resize',x:p.x,y:p.y,w:o.w,h:o.h};objectLayer.setPointerCapture(e.pointerId);return;
+}
+o=hitObject(p);
+if(!o){selectedObject=null;renderObjects();return}
+selectedObject=o.id;
+dragState={id:o.id,mode:'move',x:p.x,y:p.y,ox:o.x,oy:o.y};
+objectLayer.setPointerCapture(e.pointerId);renderObjects();
+});
+objectLayer.addEventListener('pointermove',e=>{
+if(!dragState)return;e.preventDefault();
+const p=objectPos(e),o=objects.find(x=>x.id===dragState.id);if(!o)return;
+if(dragState.mode==='move'){
+o.x=dragState.ox+(p.x-dragState.x);o.y=dragState.oy+(p.y-dragState.y);
+}else{
+o.w=Math.max(20,dragState.w+(p.x-dragState.x));
+o.h=Math.max(20,dragState.h+(p.y-dragState.y));
+}
+renderObjects();
+});
+function finishObjectDrag(){
+if(!dragState)return;dragState=null;saveHistory();
+}
+objectLayer.addEventListener('pointerup',finishObjectDrag);
+objectLayer.addEventListener('pointercancel',finishObjectDrag);
+
+function toggleSelectMode(){
+selectMode=!selectMode;updateSelectMode();
+toast(selectMode?'Move Objects mode ON':'Drawing mode ON');
+}
+function deleteSelectedObject(){
+if(!selectedObject)return toast('Select an object first');
+objects=objects.filter(o=>o.id!==selectedObject);
+selectedObject=null;renderObjects();saveHistory();toast('Selected object deleted');
+}
+function bringSelectedForward(){
+if(!selectedObject)return toast('Select an object first');
+const i=objects.findIndex(o=>o.id===selectedObject);
+if(i>=0&&i<objects.length-1){const o=objects.splice(i,1)[0];objects.push(o);renderObjects();saveHistory()}
+}
+function sendSelectedBackward(){
+if(!selectedObject)return toast('Select an object first');
+const i=objects.findIndex(o=>o.id===selectedObject);
+if(i>0){const o=objects.splice(i,1)[0];objects.unshift(o);renderObjects();saveHistory()}
+}
+function addGeometry(){
+const shapeName=document.getElementById('insertShape').value;
+const w=Math.max(30,+document.getElementById('geometryWidth').value||180);
+const h=Math.max(30,+document.getElementById('geometryHeight').value||140);
+const fill=document.getElementById('geometryFill').checked;
+const c=document.getElementById('geometryColor').value;
+addObject({type:'shape',shape:shapeName,x:(canvas.width-w)/2,y:(canvas.height-h)/2,
+w,h,color:c,fill,lineWidth:5,opacity:1});
+closeControls();
+}
+function openGeometry(){
+openControls('Geometry');
+}
+function chooseImage(){
+document.getElementById('imageFile').click();
+}
+document.getElementById('imageFile').addEventListener('change',e=>{
+const file=e.target.files[0];if(!file)return;
+if(!file.type.startsWith('image/')){toast('Please select an image');return}
+const reader=new FileReader();
+reader.onload=()=>{
+const im=new Image();
+im.onload=()=>{
+const scale=Math.min(1,260/im.width,260/im.height);
+const w=Math.max(30,im.width*scale),h=Math.max(30,im.height*scale);
+addObject({type:'image',src:reader.result,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h});
+};
+im.onerror=()=>toast('Unable to open this image');
+im.src=reader.result;
+};
+reader.readAsDataURL(file);e.target.value='';
+});
+
+function clearDrawing(){
+if(!confirm('Clear entire drawing?'))return;
+ctx.clearRect(0,0,canvas.width,canvas.height);objects=[];selectedObject=null;
+paintBackground();renderObjects();currentId=null;saveHistory();toast('Canvas cleared');
+}
+function newCanvas(){
+if(!confirm('Create a new canvas?'))return;
+canvas.width=600;canvas.height=600;background='#ffffff';
+ctx.fillStyle=background;ctx.fillRect(0,0,600,600);
+objects=[];selectedObject=null;syncObjectLayer();
+currentId=null;history=[];redoStack=[];saveHistory();
+showPage('draw');toast('New canvas created');
+}
+function applySize(){
+let preset=document.getElementById('canvasPreset').value;
+let w=600,h=600;
+const p={square:[600,600],portrait:[600,800],landscape:[900,600],
+a4p:[794,1123],a4l:[1123,794],a3p:[1123,1587],a3l:[1587,1123]};
+if(preset==='custom'){
+w=+document.getElementById('canvasWidth').value;
+h=+document.getElementById('canvasHeight').value;
+if(!Number.isInteger(w)||!Number.isInteger(h)||w<200||h<200||w>3000||h>3000)return toast('Use 200–3000 pixels');
+}else [w,h]=p[preset]||[600,600];
+if(!confirm('Change canvas size? Current drawing and inserted objects will be cleared.'))return;
+canvas.width=w;canvas.height=h;ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
+objects=[];selectedObject=null;syncObjectLayer();
+currentId=null;history=[];redoStack=[];saveHistory();
+closeControls();toast('Canvas resized');
+}
+function setColour(c){
+colour=c;
+document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.colour===c));
+}
+function makePalette(list,type){
+return '<div class="palette">'+list.map(([name,c])=>
+`<button class="swatch ${type==='draw'&&colour===c?'selected':''}" data-colour="${c}" onclick="${type==='draw'?'setColour':'setBackground'}('${c}')">
+<span class="chip" style="background:${c}"></span><span>${name}</span></button>`).join('')+'</div>';
+}
+function setBackground(c){
+background=c;
+if(confirm('Apply this colour as canvas background?'))paintBackground();
+saveHistory();toast('Canvas background selected');
+}
+
+/* INSERT TEXT AS AN EDITABLE OBJECT */
+function textDialog(x,y){
+openControls('Insert Text');
+document.getElementById('controlContent').innerHTML=`
+<div class="group"><label>Text to add</label><input id="textValue" type="text" style="width:100%;padding:10px" placeholder="Write something"></div>
+<div class="controlGrid" style="margin-top:10px">
+<div class="group"><label>Font Size</label><input id="textSize" type="number" value="40" min="10" max="200"></div>
+<div class="group"><label>Font Family</label><select id="textFont"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></div>
+<div class="group"><label>Text Colour</label><input id="textColor" type="color" value="${colour}"></div>
+</div>
+<button class="primary" style="margin-top:12px;width:100%" onclick="addText(${x},${y})">Add Text to Canvas</button>`;
+}
+function addText(x,y){
+const v=document.getElementById('textValue').value.trim();
+if(!v)return toast('Enter text');
+const size=Math.min(200,Math.max(10,+document.getElementById('textSize').value||40));
+const font=document.getElementById('textFont').value;
+const c=document.getElementById('textColor').value;
+const measure=document.createElement('canvas').getContext('2d');
+measure.font='bold '+size+'px '+font;
+const w=Math.max(30,measure.measureText(v).width+8),h=size*1.5;
+addObject({type:'text',text:v,x,y,w,h,font,fontSize:size,color:c,weight:'bold',opacity:1});
+closeControls();
+}
+
+/* EXPORT A FLATTENED IMAGE OF BOTH LAYERS */
+function compositeDataURL(){
+const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
+const c=out.getContext('2d');
+c.fillStyle=background;c.fillRect(0,0,out.width,out.height);
+c.drawImage(canvas,0,0);
+objects.forEach(o=>{
+c.save();
+if(o.type==='image'){
+if(o._img&&o._img.complete)c.drawImage(o._img,o.x,o.y,o.w,o.h);
+}else if(o.type==='text'){
+c.fillStyle=o.color||'#000';c.globalAlpha=o.opacity??1;
+c.font=(o.weight||'bold')+' '+o.fontSize+'px '+(o.font||'Arial');
+c.textBaseline='top';c.fillText(o.text,o.x,o.y);
+}else if(o.type==='shape'){
+c.strokeStyle=o.color||'#000';c.fillStyle=o.color||'#000';
+c.lineWidth=o.lineWidth||5;c.globalAlpha=o.opacity??1;c.beginPath();
+if(o.shape==='rectangle')c.rect(o.x,o.y,o.w,o.h);
+if(o.shape==='circle')c.ellipse(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);
+if(o.shape==='triangle'){c.moveTo(o.x+o.w/2,o.y);c.lineTo(o.x+o.w,o.y+o.h);c.lineTo(o.x,o.y+o.h);c.closePath()}
+if(o.shape==='line'){c.moveTo(o.x,o.y);c.lineTo(o.x+o.w,o.y+o.h)}
+if(o.fill&&o.shape!=='line')c.fill();else c.stroke();
+}
+c.restore();
+});
+return out.toDataURL('image/png');
+}
+function downloadPNG(){
+const a=document.createElement('a');a.href=compositeDataURL();
+a.download='Swayam-Drawing-'+Date.now()+'.png';a.click();toast('PNG downloaded');
+}
+function loadSaved(){
+try{saved=JSON.parse(localStorage.getItem('swayamKidsDrawings2')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){saved=[]}
+}
+function persist(){
+try{localStorage.setItem('swayamKidsDrawings2',JSON.stringify(saved));return true}
+catch(e){toast('Storage full. Download old drawings.');return false}
+}
+function saveDrawing(){
+loadSaved();let index=saved.findIndex(x=>x.id===currentId);
+let name=index>=0?saved[index].name:prompt('Drawing name:','My Drawing '+(saved.length+1));
+if(!name||!name.trim())return;
+let item={
+id:currentId||Date.now().toString(),name:name.trim(),
+data:compositeDataURL(),baseData:canvas.toDataURL('image/png'),
+objects:serialObjects(),width:canvas.width,height:canvas.height,
+background,date:new Date().toLocaleString()
+};
+if(index>=0)saved[index]=item;else saved.unshift(item);
+currentId=item.id;if(persist())toast('Drawing saved!');
+}
+function showPage(p){
+let d=p==='draw';
+document.getElementById('drawPage').classList.toggle('hidden',!d);
+document.getElementById('galleryPage').classList.toggle('hidden',d);
+document.getElementById('drawTab').classList.toggle('active',d);
+document.getElementById('galleryTab').classList.toggle('active',!d);
+if(!d)renderGallery();
+}
+function renderGallery(){
+loadSaved();let g=document.getElementById('gallery');g.innerHTML='';
+if(!saved.length){g.innerHTML='<div class="empty">🎨<h3>No drawings yet</h3>Save your first masterpiece!</div>';return}
+saved.forEach(item=>{
+let card=document.createElement('div');card.className='galleryCard';
+let im=document.createElement('img');im.src=item.data;
+let title=document.createElement('strong');title.textContent=item.name;
+let date=document.createElement('small');date.textContent=item.date||'';
+let actions=document.createElement('div');actions.className='cardButtons';
+function btn(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)}
+btn('✏️ Open',()=>openDrawing(item.id));
+btn('⬇️ Download',()=>downloadSaved(item));
+btn('📝 Rename',()=>renameDrawing(item.id));
+btn('🗑️ Delete',()=>deleteDrawing(item.id));
+card.append(im,title,date,actions);g.append(card);
+});
+}
+function openDrawing(id){
+let item=saved.find(x=>x.id===id);if(!item)return;
+canvas.width=item.width||600;canvas.height=item.height||600;
+background=item.background||'#fff';
+objects=(item.objects||[]).map(o=>({...o}));
+objects.forEach(loadObjectImage);
+selectedObject=null;syncObjectLayer();
+const im=new Image();
+im.onload=()=>{
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(im,0,0,canvas.width,canvas.height);
+renderObjects();history=[];redoStack=[];saveHistory();
+};
+im.src=item.baseData||item.data;
+currentId=id;showPage('draw');selectMode=false;updateSelectMode();
+}
+function downloadSaved(item){
+let a=document.createElement('a');a.href=item.data;
+a.download=item.name.replace(/[^a-z0-9_-]/gi,'_')+'.png';a.click();
+}
+function renameDrawing(id){
+let item=saved.find(x=>x.id===id);if(!item)return;
+let n=prompt('New name:',item.name);
+if(n&&n.trim()){item.name=n.trim();persist();renderGallery()}
+}
+function deleteDrawing(id){
+let item=saved.find(x=>x.id===id);if(!item)return;
+if(!confirm('Delete '+item.name+'?'))return;
+saved=saved.filter(x=>x.id!==id);if(currentId===id)currentId=null;
+persist();renderGallery();toast('Drawing deleted');
+}
+function exportGallery(){
+loadSaved();if(!saved.length)return toast('Gallery empty');
+let blob=new Blob([JSON.stringify(saved)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='Swayam-Drawing-Backup.json';a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+document.getElementById('importFile').onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=()=>{
+try{
+let data=JSON.parse(r.result);
+if(!Array.isArray(data)||data.some(x=>!x.id||!x.data||!x.name))throw Error();
+loadSaved();data.forEach(x=>{if(!saved.some(y=>y.id===x.id))saved.push(x)});
+if(persist()){renderGallery();toast('Backup imported')}
+}catch(err){toast('Invalid backup')}
+e.target.value='';
+};r.readAsText(f);
+};
+
+/* RIBBON */
+function ribbonTab(tab,button){
+document.querySelectorAll('.topMenu button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');renderRibbon(tab);
+}
+function renderRibbon(tab){
+let r=document.getElementById('ribbon'),html='';
+const group=items=>'<div class="ribbonGroup">'+items+'</div>';
+const b=(label,action)=>`<button onclick="${action}">${label}</button>`;
+if(tab==='Home'){
+html+=group(b('⚙️ Controls',"openControls('Home')")+b('🧹 Clear','clearDrawing()')+b('➕ New','newCanvas()'));
+html+=group(b('↩️ Undo','undo()')+b('↪️ Redo','redo()'));
+html+=group(b('💾 Save','saveDrawing()')+b('⬇️ PNG','downloadPNG()'));
+}
+if(tab==='Insert'){
+html+=group(b('🔤 Text',"setTool('text')")+b('🖼️ Image','chooseImage()')+b('📐 Geometry','openGeometry()'));
+html+=group(b(selectMode?'✏️ Draw':'↔️ Move Objects','toggleSelectMode()')+b('🖼️ Gallery',"showPage('gallery')"));
+html+=group(b('🗑️ Delete Selected','deleteSelectedObject()'));
+}
+if(tab==='Brush'){
+html+=group(b('🖌️ Brush',"setTool('brush')")+b('✏️ Pencil',"setTool('pencil')")+b('🖍️ Marker',"setTool('marker')")+b('🧽 Eraser',"setTool('eraser')"));
+html+=group(b('🎨 Colours',"openControls('Colours')")+b('📏 Size',"openControls('Brush')"));
+}
+if(tab==='Shapes'){
+html+=group(b('📏 Line',"setTool('line')")+b('▭ Rectangle',"setTool('rect')"));
+html+=group(b('⭕ Circle',"setTool('circle')")+b('🔺 Triangle',"setTool('triangle')"));
+html+=group(b('➕ Insert Shape','openGeometry()')+b('⚙️ Shape Style',"openControls('Shapes')"));
+}
+if(tab==='Canvas'){
+html+=group(b('📐 Canvas Size',"openControls('Canvas')")+b('🎨 Background',"openControls('Background')"));
+html+=group(b('🧹 Clear','clearDrawing()')+b('➕ New','newCanvas()'));
+}
+if(tab==='View'){
+html+=group(b('🖥️ Full Screen','fullScreen()')+b('🌙 Dark Mode','toggleTheme()'));
+html+=group(b('↔️ Move Objects','toggleSelectMode()')+b('⚙️ Controls',"openControls('View')"));
+}
+if(tab==='File'){
+html+=group(b('💾 Save','saveDrawing()')+b('⬇️ Download','downloadPNG()'));
+html+=group(b('📦 Backup','exportGallery()')+b('📂 Import',"document.getElementById('importFile').click()"));
+}
+r.innerHTML=html;
+}
+
+/* FLOATING CONTROL WINDOW */
+function openControls(section){
+let title=document.getElementById('controlTitle');
+let content=document.getElementById('controlContent');
+document.getElementById('controlBg').classList.add('show');
+let html='';
+const control=(label,inside)=>`<div class="group"><label>${label}</label>${inside}</div>`;
+const selectTool=`<select id="toolSelect" onchange="setTool(this.value)">
+<option value="brush">Paint Brush</option><option value="pencil">Pencil</option>
+<option value="marker">Marker</option><option value="eraser">Eraser</option>
+<option value="line">Straight Line</option><option value="rect">Rectangle</option>
+<option value="circle">Circle</option><option value="triangle">Triangle</option>
+<option value="text">Add Text</option></select>`;
+if(section==='Colours'){
+title.textContent='🌈 Drawing Colour Palette';
+html='<div class="subHeading">Choose a drawing colour</div>'+makePalette(colours,'draw');
+html+='<div class="subHeading">Custom Colour</div>'+control('Choose custom colour','<input type="color" id="customPick" value="'+colour+'" onchange="setColour(this.value)">');
+}
+else if(section==='Background'){
+title.textContent='🖼️ Canvas Background';
+html=makePalette(backgrounds,'background');
+html+='<div class="subHeading">Custom Background</div>'+control('Choose colour','<input type="color" id="bgPick" value="'+background+'" onchange="setBackground(this.value)">');
+}
+else if(section==='Brush'){
+title.textContent='🖌️ Brush Settings';
+html=control('Drawing Tool',selectTool);
+html+=`<div class="rangeRow"><label>Brush Size <output id="sizeOut">6 px</output></label><input id="brushSize" type="range" min="1" max="80" value="6" oninput="document.getElementById('sizeOut').value=this.value+' px'"></div>`;
+html+=`<div class="rangeRow"><label>Opacity <output id="opacityOut">100%</output></label><input id="opacity" type="range" min="5" max="100" value="100" oninput="document.getElementById('opacityOut').value=this.value+'%'"></div>`;
+}
+else if(section==='Shapes'){
+title.textContent='📐 Shape Settings';
+html=control('Shape Style','<select id="shapeStyle"><option value="stroke">Outline</option><option value="fill">Filled</option></select>');
+html+=control('Drawing Tool',selectTool);
+}
+else if(section==='Geometry'){
+title.textContent='📐 Insert Geometry';
+html=control('Choose Geometry',`<select id="insertShape">
+<option value="rectangle">Rectangle</option><option value="circle">Circle / Oval</option>
+<option value="triangle">Triangle</option><option value="line">Straight Line</option></select>`);
+html+='<div class="controlGrid" style="margin-top:10px">';
+html+=control('Width (pixels)','<input id="geometryWidth" type="number" value="180" min="30" max="2500">');
+html+=control('Height (pixels)','<input id="geometryHeight" type="number" value="140" min="30" max="2500">');
+html+=control('Shape Colour','<input id="geometryColor" type="color" value="'+colour+'">');
+html+='</div><label style="display:block;margin-top:12px;font-size:12px"><input type="checkbox" id="geometryFill"> Fill shape</label>';
+html+='<button class="primary" style="margin-top:12px;width:100%" onclick="addGeometry()">Insert Geometry</button>';
+html+='<p style="font-size:11px;color:var(--muted)">The shape will be inserted in the centre. Use Move Objects mode to position and resize it.</p>';
+}
+else if(section==='Canvas'){
+title.textContent='📐 Canvas Size Settings';
+html=control('Canvas Preset',`<select id="canvasPreset" onchange="document.getElementById('customSize').classList.toggle('hidden',this.value!=='custom')">
+<option value="square">Square 600 × 600</option><option value="portrait">Portrait 600 × 800</option>
+<option value="landscape">Landscape 900 × 600</option><option value="a4p">A4 Portrait</option>
+<option value="a4l">A4 Landscape</option><option value="a3p">A3 Portrait</option>
+<option value="a3l">A3 Landscape</option><option value="custom">Custom Size</option></select>`);
+html+='<div class="controlGrid" id="customSize" style="margin-top:10px"><div class="group"><label>Width</label><input type="number" id="canvasWidth" value="800" min="200" max="3000"></div><div class="group"><label>Height</label><input type="number" id="canvasHeight" value="600" min="200" max="3000"></div></div>';
+html+='<button class="primary" style="margin-top:12px;width:100%" onclick="applySize()">Apply Canvas Size</button>';
+}
+else if(section==='View'){
+title.textContent='👁️ View Settings';
+html='<label><input type="checkbox" id="floatToggle" '+(localStorage.getItem('swayamFloatRibbon')!=='0'?'checked':'')+' onchange="toggleFloat(this.checked)"> Show floating quick ribbon</label>';
+html+='<p style="font-size:11px;color:var(--muted)">Choose whether the quick-access toolbar appears at the bottom of the screen.</p>';
+html+='<button onclick="fullScreen()">⛶ Full Screen</button> <button onclick="toggleTheme()">🌙 Theme</button>';
+}
+else{
+title.textContent='⚙️ Drawing Control Centre';
+html='<div class="subHeading">Drawing Tool</div>'+control('Select tool',selectTool);
+html+='<div class="subHeading">Drawing Colour</div>'+makePalette(colours.slice(0,16),'draw');
+html+='<button onclick="openControls(\'Colours\')">View all colours</button>';
+html+='<div class="subHeading">Brush Size & Opacity</div>';
+html+='<div class="rangeRow"><label>Brush Size</label><input id="brushSize" type="range" min="1" max="80" value="6"></div>';
+html+='<div class="rangeRow"><label>Opacity</label><input id="opacity" type="range" min="5" max="100" value="100"></div>';
+html+='<div class="subHeading">Shape Style</div>'+control('Style','<select id="shapeStyle"><option value="stroke">Outline</option><option value="fill">Filled</option></select>');
+html+='<button onclick="openControls(\'Canvas\')">📐 Canvas settings</button> <button onclick="openControls(\'Background\')">🎨 Background</button>';
+}
+content.innerHTML=html;
+if(document.getElementById('toolSelect'))document.getElementById('toolSelect').value=tool;
+}
+function closeControls(){document.getElementById('controlBg').classList.remove('show')}
+function toggleFloat(show){
+document.getElementById('floatRibbon').classList.toggle('hidden',!show);
+localStorage.setItem('swayamFloatRibbon',show?'1':'0');
+}
+function toggleTheme(){
+document.body.classList.toggle('dark');
+localStorage.setItem('swayamDrawingDark2',document.body.classList.contains('dark')?'1':'0');
+}
+function fullScreen(){
+if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
+else document.exitFullscreen?.();
+}
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape')closeControls();
+if(e.target.matches('input,select,textarea'))return;
+if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
+if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveDrawing()}
+if(e.key==='Delete'&&selectMode)deleteSelectedObject();
+});
+
+loadSaved();
+if(localStorage.getItem('swayamDrawingDark2')==='1')document.body.classList.add('dark');
+toggleFloat(localStorage.getItem('swayamFloatRibbon')!=='0');
+ctx.fillStyle=background;ctx.fillRect(0,0,canvas.width,canvas.height);
+syncObjectLayer();saveHistory();renderRibbon('Home');
+</script>
+</body>
+</html>
