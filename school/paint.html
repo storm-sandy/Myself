@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#16834d">
-<title>Swayam Kids Drawing Studio Pro 3.3</title>
+<title>Swayam Kids Drawing Studio Pro 3.4</title>
 <style>
 :root{--bg:#edf7ef;--card:#fff;--text:#254331;--muted:#718477;--primary:#16834d;--line:#dceade;--soft:#e6f4e9;--shadow:0 3px 14px #193c2418}
 *{box-sizing:border-box}
@@ -30,7 +30,7 @@ main{max-width:1150px;margin:auto;padding:10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px;box-shadow:var(--shadow)}
 .sectionHeading{font-size:14px;font-weight:bold;margin-bottom:10px}
 .canvasArea{width:100%;overflow:auto;background:#dce4df;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;overscroll-behavior:contain}
-.canvasFrame{display:inline-block;max-width:100%;vertical-align:top;background:#fff;position:relative;line-height:0;overflow:hidden}
+.canvasFrame{display:inline-block;max-width:100%;vertical-align:top;background:#fff;position:relative;overflow:hidden;line-height:0}
 #canvas{display:block;touch-action:none;max-width:100%;height:auto;cursor:crosshair;background:transparent}
 #objectLayer{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none;touch-action:none;pointer-events:none}
 .canvasInfo{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
@@ -66,6 +66,8 @@ main{max-width:1150px;margin:auto;padding:10px}
 .rangeRow{background:var(--soft);padding:9px;border-radius:9px;margin-top:9px}
 .rangeRow label{display:flex;justify-content:space-between;font-size:11px;font-weight:bold}
 .rangeRow input{width:100%;accent-color:var(--primary)}
+.quickAngles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.quickAngles button{font-size:12px;padding:10px 5px}
 .floatRibbon{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:40;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 22px #0003;border-radius:40px;padding:7px;display:flex;gap:5px;align-items:center;max-width:96%;overflow-x:auto}
 .floatRibbon button{border-radius:30px;min-width:39px;padding:9px;font-size:14px}
 .floatRibbon .active{background:var(--primary);color:white}
@@ -82,7 +84,7 @@ body.dark .canvasFrame{border:1px solid #52695a}
 </head>
 <body>
 <header>
-<div><h2>🎨 Swayam Kids Drawing</h2><small>Drawing Studio Pro 3.3</small></div>
+<div><h2>🎨 Swayam Kids Drawing</h2><small>Drawing Studio Pro 3.4</small></div>
 <div class="headBtns">
 <button onclick="openControls('Home')">⚙️</button>
 <button onclick="toggleTheme()">🌙</button>
@@ -138,11 +140,12 @@ body.dark .canvasFrame{border:1px solid #52695a}
 <button onclick="setTool('eraser')" title="Eraser">🧽</button>
 <button onclick="openControls('Colours')" title="Colours">🎨</button>
 <button onclick="toggleSelectMode()" title="Move objects">↔️</button>
+<button onclick="openRotateControls()" title="Rotate selected object">🔄</button>
 <button onclick="undo()" title="Undo">↩️</button>
 <button onclick="redo()" title="Redo">↪️</button>
 <button onclick="saveDrawing()" title="Save">💾</button>
 </div>
-<footer>Swayam Kids Drawing Studio Pro 3.3 • Create, Imagine and Explore 🌈</footer>
+<footer>Swayam Kids Drawing Studio Pro 3.4 • Create, Imagine and Explore 🌈</footer>
 <div id="toast"></div>
 
 <div class="modalBg" id="controlBg" onclick="if(event.target===this)closeControls()">
@@ -212,6 +215,61 @@ function updateCanvasBackground(){canvasFrame.style.backgroundColor=background}
 function getPosition(e,element){
 const r=element.getBoundingClientRect();
 return{x:(e.clientX-r.left)*(element.width/r.width),y:(e.clientY-r.top)*(element.height/r.height)};
+}
+
+/* OBJECT ROTATION HELPERS */
+function getRotation(o){
+const n=Number(o.rotation);
+return Number.isFinite(n)?n:0;
+}
+function normalizeRotation(value){
+let n=Number(value);
+if(!Number.isFinite(n))n=0;
+return Math.max(0,Math.min(360,n));
+}
+function objectCenter(o){
+return{x:o.x+o.w/2,y:o.y+o.h/2};
+}
+function rotateContext(c,o){
+const center=objectCenter(o);
+c.translate(center.x,center.y);
+c.rotate(getRotation(o)*Math.PI/180);
+c.translate(-center.x,-center.y);
+}
+function objectLocalPoint(o,p,center=objectCenter(o)){
+const angle=-getRotation(o)*Math.PI/180;
+const dx=p.x-center.x,dy=p.y-center.y;
+return{
+x:center.x+dx*Math.cos(angle)-dy*Math.sin(angle),
+y:center.y+dx*Math.sin(angle)+dy*Math.cos(angle)
+};
+}
+function rotateSelectedTo(value,save=false){
+const o=objects.find(x=>x.id===selectedObject);
+if(!o){toast('Select an object first');return}
+o.rotation=normalizeRotation(value);
+updateRotationControls(o.rotation);
+renderObjects();
+if(save)saveHistory();
+}
+function rotateSelectedBy(degrees){
+const o=objects.find(x=>x.id===selectedObject);
+if(!o){toast('Select an object first');return}
+let next=(getRotation(o)+degrees)%360;
+if(next<0)next+=360;
+rotateSelectedTo(next,true);
+}
+function updateRotationControls(value){
+const slider=document.getElementById('rotationSlider');
+const number=document.getElementById('rotationNumber');
+const output=document.getElementById('rotationOutput');
+if(slider)slider.value=value;
+if(number)number.value=value;
+if(output)output.textContent=value+'°';
+}
+function openRotateControls(){
+if(!selectedObject){toast('Select an object first using Move Objects');return}
+openControls('Rotate');
 }
 
 /* Runtime image objects are deliberately excluded from saved JSON.
@@ -335,9 +393,10 @@ im.src=o.srcFill;
 }
 }
 function addObject(o){
-o.id=objectId++;objects.push(o);
+o.id=objectId++;o.rotation=normalizeRotation(o.rotation||0);
+objects.push(o);
 loadObjectImage(o);selectedObject=o.id;selectMode=true;
-updateSelectMode();renderObjects();saveHistory();toast('Object added. Drag to move or resize.');
+updateSelectMode();renderObjects();saveHistory();toast('Object added. Drag to move, resize or rotate.');
 }
 
 /* SHAPE PATHS */
@@ -491,66 +550,166 @@ reader.readAsDataURL(file);
 }
 
 /* OBJECT RENDERING */
+function drawOneObject(c,o){
+c.save();
+rotateContext(c,o);
+if(o.type==='shape')makeShapePattern(c,o);
+else if(o.type==='image'){
+if(o._img&&o._img.complete&&o._img.naturalWidth)c.drawImage(o._img,o.x,o.y,o.w,o.h);
+}
+else if(o.type==='text'){
+c.fillStyle=o.color||colour;c.globalAlpha=o.opacity??1;
+c.font=(o.weight||'bold')+' '+o.fontSize+'px '+(o.font||'Arial');c.textBaseline='top';
+String(o.text).split('\n').forEach((line,i)=>c.fillText(line,o.x,o.y+i*o.fontSize*1.5));
+}
+c.restore();
+}
+function drawSelection(c,o){
+const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h);
+const center=objectCenter(o);
+c.save();
+rotateContext(c,o);
+c.strokeStyle='#16834d';c.lineWidth=2;c.setLineDash([7,4]);
+c.strokeRect(x-3,y-3,w+6,h+6);
+c.setLineDash([]);
+c.fillStyle='#fff';c.strokeStyle='#16834d';
+c.fillRect(x+w-7,y+h-7,14,14);c.strokeRect(x+w-7,y+h-7,14,14);
+
+/* Rotation connector and circular handle */
+c.beginPath();c.moveTo(center.x,y-3);c.lineTo(center.x,y-28);c.stroke();
+c.beginPath();c.arc(center.x,y-30,10,0,Math.PI*2);
+c.fillStyle='#ffffff';c.fill();c.stroke();
+c.beginPath();c.arc(center.x,y-30,4,0,Math.PI*2);
+c.fillStyle='#16834d';c.fill();
+c.restore();
+}
 function renderObjects(){
 octx.clearRect(0,0,objectLayer.width,objectLayer.height);
-objects.forEach(o=>{
-octx.save();
-if(o.type==='shape')makeShapePattern(octx,o);
-else if(o.type==='image'){if(o._img&&o._img.complete&&o._img.naturalWidth)octx.drawImage(o._img,o.x,o.y,o.w,o.h)}
-else if(o.type==='text'){
-octx.fillStyle=o.color||colour;octx.globalAlpha=o.opacity??1;
-octx.font=(o.weight||'bold')+' '+o.fontSize+'px '+(o.font||'Arial');octx.textBaseline='top';
-String(o.text).split('\n').forEach((line,i)=>octx.fillText(line,o.x,o.y+i*o.fontSize*1.5));
-}
-octx.restore();
-});
+objects.forEach(o=>drawOneObject(octx,o));
 if(selectMode&&selectedObject){
 const o=objects.find(x=>x.id===selectedObject);
-if(o){
-const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h);
-octx.save();octx.strokeStyle='#16834d';octx.lineWidth=2;octx.setLineDash([7,4]);octx.strokeRect(x-3,y-3,w+6,h+6);
-octx.setLineDash([]);octx.fillStyle='#fff';octx.strokeStyle='#16834d';octx.fillRect(x+w-7,y+h-7,14,14);octx.strokeRect(x+w-7,y+h-7,14,14);octx.restore();
-}
+if(o)drawSelection(octx,o);
 }
 }
 function syncObjectLayer(){objectLayer.width=canvas.width;objectLayer.height=canvas.height;renderObjects()}
 function updateSelectMode(){
-objectLayer.style.pointerEvents=selectMode?'auto':'none';objectLayer.style.cursor=selectMode?'move':'default';
-document.getElementById('canvasInfo').textContent=selectMode?'Move mode ON: tap an object to select it. Drag to move it or use the bottom-right handle to resize.':'Draw with your finger, mouse or stylus. Use Insert to add images, text and geometry.';
+objectLayer.style.pointerEvents=selectMode?'auto':'none';
+objectLayer.style.cursor=selectMode?'move':'default';
+document.getElementById('canvasInfo').textContent=selectMode?
+'Move mode ON: drag an object to move it, bottom-right handle to resize, or top circular handle to rotate.':
+'Draw with your finger, mouse or stylus. Use Insert to add images, text and geometry.';
 }
 function objectPos(e){return getPosition(e,objectLayer)}
 function hitObject(p){
 for(let i=objects.length-1;i>=0;i--){
-const o=objects[i],x1=Math.min(o.x,o.x+o.w),x2=Math.max(o.x,o.x+o.w),y1=Math.min(o.y,o.y+o.h),y2=Math.max(o.y,o.y+o.h);
-if(p.x>=x1-5&&p.x<=x2+5&&p.y>=y1-5&&p.y<=y2+5)return o;
+const o=objects[i],q=objectLocalPoint(o,p);
+const x1=Math.min(o.x,o.x+o.w),x2=Math.max(o.x,o.x+o.w);
+const y1=Math.min(o.y,o.y+o.h),y2=Math.max(o.y,o.y+o.h);
+if(q.x>=x1-5&&q.x<=x2+5&&q.y>=y1-5&&q.y<=y2+5)return o;
 }
 return null;
 }
+function pointNear(p,x,y,r){
+return Math.hypot(p.x-x,p.y-y)<=r;
+}
 objectLayer.addEventListener('pointerdown',e=>{
-if(!selectMode)return;e.preventDefault();const p=objectPos(e);let o=objects.find(x=>x.id===selectedObject);
+if(!selectMode)return;
+e.preventDefault();
+const p=objectPos(e);
+let o=objects.find(x=>x.id===selectedObject);
+
 if(o){
-const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h),w=Math.abs(o.w),h=Math.abs(o.h);
-if(p.x>=x+w-17&&p.x<=x+w+10&&p.y>=y+h-17&&p.y<=y+h+10){
-dragState={id:o.id,mode:'resize',x:p.x,y:p.y,w:o.w,h:o.h};objectLayer.setPointerCapture(e.pointerId);return;
+const center=objectCenter(o);
+const local=objectLocalPoint(o,p,center);
+const x=Math.min(o.x,o.x+o.w),y=Math.min(o.y,o.y+o.h);
+const w=Math.abs(o.w),h=Math.abs(o.h);
+
+/* Rotation handle */
+if(pointNear(local,center.x,y-30,16)){
+const pointerAngle=Math.atan2(p.y-center.y,p.x-center.x);
+dragState={
+id:o.id,mode:'rotate',
+startAngle:pointerAngle,
+startRotation:getRotation(o)
+};
+objectLayer.setPointerCapture(e.pointerId);
+return;
+}
+
+/* Resize handle */
+if(local.x>=x+w-17&&local.x<=x+w+10&&local.y>=y+h-17&&local.y<=y+h+10){
+dragState={
+id:o.id,mode:'resize',
+startPoint:local,
+center,
+startX:o.x,startY:o.y,
+w:o.w,h:o.h
+};
+objectLayer.setPointerCapture(e.pointerId);
+return;
 }
 }
+
 o=hitObject(p);
-if(!o){selectedObject=null;renderObjects();return}
-selectedObject=o.id;dragState={id:o.id,mode:'move',x:p.x,y:p.y,ox:o.x,oy:o.y};objectLayer.setPointerCapture(e.pointerId);renderObjects();
-});
-objectLayer.addEventListener('pointermove',e=>{
-if(!dragState)return;e.preventDefault();const p=objectPos(e),o=objects.find(x=>x.id===dragState.id);if(!o)return;
-if(dragState.mode==='move'){o.x=dragState.ox+(p.x-dragState.x);o.y=dragState.oy+(p.y-dragState.y)}
-else{o.w=Math.max(20,dragState.w+(p.x-dragState.x));o.h=Math.max(20,dragState.h+(p.y-dragState.y))}
+if(!o){
+selectedObject=null;renderObjects();return;
+}
+selectedObject=o.id;
+dragState={id:o.id,mode:'move',x:p.x,y:p.y,ox:o.x,oy:o.y};
+objectLayer.setPointerCapture(e.pointerId);
 renderObjects();
 });
-function finishObjectDrag(){if(!dragState)return;dragState=null;saveHistory()}
+objectLayer.addEventListener('pointermove',e=>{
+if(!dragState)return;
+e.preventDefault();
+const p=objectPos(e);
+const o=objects.find(x=>x.id===dragState.id);
+if(!o)return;
+
+if(dragState.mode==='move'){
+o.x=dragState.ox+(p.x-dragState.x);
+o.y=dragState.oy+(p.y-dragState.y);
+}
+else if(dragState.mode==='rotate'){
+const currentAngle=Math.atan2(p.y-objectCenter(o).y,p.x-objectCenter(o).x);
+let degrees=dragState.startRotation+(currentAngle-dragState.startAngle)*180/Math.PI;
+degrees=((degrees%360)+360)%360;
+o.rotation=degrees;
+updateRotationControls(Math.round(degrees));
+}
+else if(dragState.mode==='resize'){
+const local=objectLocalPoint(o,p,dragState.center);
+const dx=local.x-dragState.startPoint.x;
+const dy=local.y-dragState.startPoint.y;
+o.x=dragState.startX;
+o.y=dragState.startY;
+o.w=Math.max(20,dragState.w+dx);
+o.h=Math.max(20,dragState.h+dy);
+}
+renderObjects();
+});
+function finishObjectDrag(){
+if(!dragState)return;
+const finished=dragState;
+dragState=null;
+if(finished.mode==='rotate'){
+const o=objects.find(x=>x.id===finished.id);
+if(o){o.rotation=Math.round(getRotation(o)*10)/10;updateRotationControls(o.rotation)}
+}
+saveHistory();
+}
 objectLayer.addEventListener('pointerup',finishObjectDrag);
 objectLayer.addEventListener('pointercancel',finishObjectDrag);
-function toggleSelectMode(){selectMode=!selectMode;updateSelectMode();renderObjects();toast(selectMode?'Move Objects mode ON':'Drawing mode ON')}
+
+function toggleSelectMode(){
+selectMode=!selectMode;
+updateSelectMode();renderObjects();
+toast(selectMode?'Move Objects mode ON':'Drawing mode ON');
+}
 function deleteSelectedObject(){
 if(!selectedObject){toast('Select an object first');return}
-objects=objects.filter(o=>o.id!==selectedObject);selectedObject=null;renderObjects();saveHistory();toast('Selected object deleted');
+objects=objects.filter(o=>o.id!==selectedObject);
+selectedObject=null;renderObjects();saveHistory();toast('Selected object deleted');
 }
 function bringSelectedForward(){
 if(!selectedObject)return toast('Select an object first');
@@ -572,7 +731,7 @@ const h=Math.max(30,Math.min(2500,+document.getElementById('geometryHeight').val
 const fillType=document.getElementById('shapeFillType').value;
 const obj={type:'shape',shape:shapeName,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,
 color:document.getElementById('geometryOutline').value,lineWidth:5,fillType,
-fillColor:document.getElementById('shapeFillColor').value,fillColor2:document.getElementById('shapeFillColor2').value,fillColor3:magicColour()};
+fillColor:document.getElementById('shapeFillColor').value,fillColor2:document.getElementById('shapeFillColor2').value,fillColor3:magicColour(),rotation:0};
 if(fillType==='magic')Object.assign(obj,makeMagicFill());
 if(fillType==='image'){
 if(!shapeFillImage){toast('Select a fill image first');return}
@@ -592,7 +751,7 @@ reader.onload=()=>{
 const im=new Image();
 im.onload=()=>{
 const scale=Math.min(1,260/im.width,260/im.height),w=Math.max(30,im.width*scale),h=Math.max(30,im.height*scale);
-addObject({type:'image',src:reader.result,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h});
+addObject({type:'image',src:reader.result,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,rotation:0});
 };
 im.onerror=()=>toast('Unable to open this image');im.src=reader.result;
 };
@@ -633,10 +792,10 @@ const v=document.getElementById('textValue').value.trim();if(!v)return toast('En
 const size=Math.min(200,Math.max(10,+document.getElementById('textSize').value||40)),font=document.getElementById('textFont').value,c=document.getElementById('textColor').value;
 const measure=document.createElement('canvas').getContext('2d');measure.font='bold '+size+'px '+font;
 const lines=v.split('\n'),w=Math.max(30,...lines.map(line=>measure.measureText(line).width))+8,h=size*1.5*lines.length;
-addObject({type:'text',text:v,x,y,w,h,font,fontSize:size,color:c,weight:'bold',opacity:1});closeControls();
+addObject({type:'text',text:v,x,y,w,h,font,fontSize:size,color:c,weight:'bold',opacity:1,rotation:0});closeControls();
 }
 
-/* EXPORT: wait for all image objects to finish loading before rendering */
+/* EXPORT */
 function waitForObjectImages(){
 return Promise.all(objects.map(o=>{
 if(o.type==='image'&&o.src&&(!o._img||!o._img.complete)){
@@ -653,14 +812,7 @@ return Promise.resolve();
 }));
 }
 function drawObjectOnContext(c,o){
-c.save();
-if(o.type==='shape')makeShapePattern(c,o);
-else if(o.type==='image'){if(o._img&&o._img.complete&&o._img.naturalWidth)c.drawImage(o._img,o.x,o.y,o.w,o.h)}
-else if(o.type==='text'){
-c.fillStyle=o.color||'#000';c.globalAlpha=o.opacity??1;c.font=(o.weight||'bold')+' '+o.fontSize+'px '+(o.font||'Arial');c.textBaseline='top';
-String(o.text||'').split('\n').forEach((line,i)=>c.fillText(line,o.x,o.y+i*o.fontSize*1.5));
-}
-c.restore();
+drawOneObject(c,o);
 }
 function compositeCanvas(){
 const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;
@@ -745,7 +897,7 @@ function openDrawing(id){
 loadSaved();const item=saved.find(x=>x.id===id);if(!item)return;
 const token=++restoreToken;canvas.width=item.width||600;canvas.height=item.height||600;
 background=item.background||'#ffffff';updateCanvasBackground();
-objects=(item.objects||[]).map(o=>({...o}));selectedObject=null;
+objects=(item.objects||[]).map(o=>({...o,rotation:normalizeRotation(o.rotation||0)}));selectedObject=null;
 objectId=Math.max(1,...objects.map(o=>Number(o.id)||0))+1;objects.forEach(loadObjectImage);syncObjectLayer();
 const im=new Image();
 im.onload=()=>{
@@ -773,7 +925,7 @@ if(persist()){renderGallery();toast('Drawing deleted')}
 function exportGallery(){
 loadSaved();if(!saved.length){toast('Gallery empty');return}
 try{
-const blob=new Blob([JSON.stringify({app:'Swayam Kids Drawing Studio',version:'3.3',exported:new Date().toISOString(),drawings:saved},null,2)],{type:'application/json'});
+const blob=new Blob([JSON.stringify({app:'Swayam Kids Drawing Studio',version:'3.4',exported:new Date().toISOString(),drawings:saved},null,2)],{type:'application/json'});
 downloadBlob(blob,'Swayam-Drawing-Backup.json');toast('Gallery backup exported');
 }catch(e){toast('Export failed')}
 }
@@ -827,7 +979,8 @@ html+=group(b('🧹 Clear','clearDrawing()')+b('➕ New','newCanvas()'));
 }
 if(tab==='View'){
 html+=group(b('🖥️ Full Screen','fullScreen()')+b('🌙 Dark Mode','toggleTheme()'));
-html+=group(b('↔️ Move Objects','toggleSelectMode()')+b('⚙️ Controls',"openControls('View')"));
+html+=group(b('↔️ Move Objects','toggleSelectMode()')+b('🔄 Rotate Object','openRotateControls()'));
+html+=group(b('⚙️ Controls',"openControls('View')"));
 }
 if(tab==='File'){
 html+=group(b('💾 Save','saveDrawing()')+b('⬇️ Download','downloadPNG()'));
@@ -885,7 +1038,54 @@ html=`<div class="subHeading">50 Available Shapes</div>
 <input type="file" id="shapeFillUpload" accept="image/*">
 <p id="fillImageStatus" style="font-size:11px;color:var(--muted)">${shapeFillImage?'✓ Image ready':'No image selected.'}</p></div>
 <button class="primary" style="width:100%;margin-top:12px" onclick="addGeometry()">➕ Insert Filled Shape</button>
-<p style="font-size:11px;color:var(--muted)">After inserting, use Move Objects to reposition, resize, or delete the shape.</p>`;
+<p style="font-size:11px;color:var(--muted)">After inserting, use Move Objects to reposition, resize, or rotate the shape.</p>`;
+}
+else if(section==='Rotate'){
+title.textContent='🔄 Rotate Selected Object';
+const o=objects.find(x=>x.id===selectedObject);
+if(!o){
+html='<p>Select an object first using Move Objects.</p>';
+}else{
+const angle=getRotation(o);
+html=`
+<div class="panel">
+<div class="sectionHeading">Selected object rotation</div>
+<div style="text-align:center;font-size:30px;font-weight:bold;color:var(--primary)" id="rotationOutput">${angle}°</div>
+<div class="rangeRow">
+<label>Rotation angle <span>0° – 360°</span></label>
+<input id="rotationSlider" type="range" min="0" max="360" step="1" value="${angle}"
+oninput="rotateSelectedTo(this.value,false)"
+onchange="rotateSelectedTo(this.value,true)">
+</div>
+<div class="group" style="margin-top:12px">
+<label>Enter exact angle</label>
+<input id="rotationNumber" type="number" min="0" max="360" step="1" value="${angle}"
+oninput="if(this.value!==''&&Number(this.value)>=0&&Number(this.value)<=360)rotateSelectedTo(this.value,false)"
+onchange="rotateSelectedTo(this.value,true)">
+</div>
+<div class="subHeading">Quick Rotation</div>
+<div class="quickAngles">
+<button onclick="rotateSelectedBy(-90)">↶ -90°</button>
+<button onclick="rotateSelectedBy(-45)">↶ -45°</button>
+<button onclick="rotateSelectedBy(-15)">↶ -15°</button>
+<button onclick="rotateSelectedBy(15)">↷ +15°</button>
+<button onclick="rotateSelectedBy(45)">↷ +45°</button>
+<button onclick="rotateSelectedBy(90)">↷ +90°</button>
+</div>
+<div class="subHeading">Angle Presets</div>
+<div class="quickAngles">
+<button onclick="rotateSelectedTo(0,true)">0°</button>
+<button onclick="rotateSelectedTo(90,true)">90°</button>
+<button onclick="rotateSelectedTo(180,true)">180°</button>
+<button onclick="rotateSelectedTo(270,true)">270°</button>
+<button onclick="rotateSelectedTo(360,true)">360°</button>
+<button onclick="rotateSelectedTo(0,true)">Reset</button>
+</div>
+<p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px">
+You can also rotate the selected object directly on the canvas by dragging the circular handle above it. Rotation is saved with your drawing and included in PNG export.
+</p>
+</div>`;
+}
 }
 else if(section==='Canvas'){
 title.textContent='📐 Canvas Size Settings';
