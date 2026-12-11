@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#7138c8">
+<title>Swayam Kids Voice Magic Studio Pro 2.0</title>
+<style>
+:root{
+ --bg:#f6f1ff;--card:#fff;--text:#34234d;--muted:#837795;
+ --primary:#8050d5;--dark:#6035ae;--soft:#eee5ff;
+ --pink:#ff70ad;--blue:#60b9ec;--green:#50bd91;
+ --border:#e8def5;--shadow:0 4px 15px #48236a12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;padding-bottom:25px}
+header{
+ background:linear-gradient(130deg,#7138c8,#a34bc5,#ed70a9);
+ color:white;padding:17px 14px 13px;border-radius:0 0 23px 23px;
+ position:sticky;top:0;z-index:20;box-shadow:0 4px 15px #6035ae35
+}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:19px;font-weight:900}
+.brand small{display:block;font-size:10px;font-weight:normal;margin-top:4px}
+.topplay{background:#fff;color:#7034bd;border-radius:30px;padding:11px 15px}
+.topplay:disabled{opacity:.5}
+.topinfo{font-size:10px;margin-top:10px;opacity:.9}
+.container{max-width:900px;margin:auto;padding:11px}
+.card{background:var(--card);border:1px solid var(--border);
+ border-radius:17px;padding:14px;margin-bottom:11px;box-shadow:var(--shadow)}
+h3{font-size:15px;margin:0 0 12px}
+h4{font-size:13px;margin:10px 0}
+p{line-height:1.5}
+button,input,select{font:inherit}
+button{border:0;border-radius:11px;padding:11px 13px;
+ background:var(--primary);color:white;font-weight:bold;
+ cursor:pointer;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.light{background:var(--soft);color:#6335a6}
+button.pink{background:#ff70ad}
+button.blue{background:#42a9df}
+button.green{background:#36a77c}
+button.red{background:#df5555}
+button.dark{background:#46345d}
+button:active{transform:scale(.98)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{flex:1;min-width:90px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.tab{background:#e9e0f5;color:#66547c;padding:12px 4px;border-radius:12px}
+.tab.active{background:var(--primary);color:white}
+.tab span{display:block;font-size:19px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+.status{background:#f2edfa;padding:10px;border-radius:10px;
+ font-size:12px;line-height:1.5;margin-top:10px}
+#timer{font-size:34px;font-weight:900;text-align:center;
+ color:var(--primary);margin:10px}
+#wave{width:100%;height:65px;background:#f8f4ff;border-radius:10px}
+.audio{width:100%;margin-top:9px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.voice{
+ background:#f8f4ff;color:#49345e;border:1px solid #e9def7;
+ padding:10px 4px;border-radius:13px;min-height:82px;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:4px;font-size:11px;position:relative
+}
+.voice .emoji{font-size:25px}
+.voice small{font-size:9px;color:#8b7c9c;font-weight:normal}
+.voice.active{background:#e5d7ff;border:2px solid var(--primary)}
+.voice.active:after{content:"✓";position:absolute;right:5px;top:4px;
+ background:var(--primary);color:white;border-radius:50%;padding:3px 5px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.count{font-size:10px;background:#f0e6ff;color:#7041ad;
+ border-radius:20px;padding:6px 9px}
+.search{width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:11px;margin-bottom:10px;outline-color:var(--primary)}
+.categories{display:flex;gap:6px;overflow-x:auto;padding:3px 0 10px}
+.categories button{white-space:nowrap;flex-shrink:0;padding:8px 11px}
+.categories button.active{background:#46345d}
+label{font-size:12px;font-weight:bold;display:block;margin-bottom:6px}
+.slider{margin:16px 0}
+.slider input{width:100%;accent-color:var(--primary)}
+.values{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+select{width:100%;padding:11px;border:1px solid var(--border);
+ border-radius:10px;background:white;color:var(--text)}
+.note{font-size:11px;color:var(--muted);line-height:1.6}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#f1e9ff;color:#7545b4;font-size:10px}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.download-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.download-item:last-child{border:0}
+.download-item strong{font-size:12px}
+.download-item small{display:block;color:var(--muted);margin-top:4px}
+.hidden{display:none!important}
+footer{text-align:center;font-size:10px;color:var(--muted);padding:15px}
+@media(max-width:390px){.grid{grid-template-columns:repeat(2,1fr)}
+ .brand{font-size:16px}.topplay{padding:10px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="headrow">
+  <div class="brand">🌈 Voice Magic Studio
+   <small>🎤 Record • Transform • Have Fun!</small>
+  </div>
+  <button class="topplay" id="topPlay" onclick="playEffect()" disabled>▶ PLAY</button>
+ </div>
+ <div class="topinfo">✨ 100+ voice effects | 🐾 Animal sounds | 🎨 Cartoon magic</div>
+</header>
+
+<div class="container">
+
+<nav class="tabs">
+ <button class="tab active" data-tab="record"><span>🎙️</span>Record</button>
+ <button class="tab" data-tab="voices"><span>🪄</span>Voices</button>
+ <button class="tab" data-tab="studio"><span>🎚️</span>Studio</button>
+ <button class="tab" data-tab="downloads"><span>💾</span>Downloads</button>
+</nav>
+
+<!-- RECORD TAB -->
+<section class="page active" id="record">
+ <div class="card">
+  <h3>🎤 Let's Record Your Voice!</h3>
+  <div id="timer">00:00</div>
+  <canvas id="wave"></canvas>
+  <div class="controls" style="margin-top:12px">
+   <button class="pink" id="recordBtn" onclick="startRecording()">🔴 Record</button>
+   <button class="light" id="pauseBtn" onclick="pauseRecording()" disabled>Ⅱ Pause</button>
+   <button class="red" id="stopBtn" onclick="stopRecording()" disabled>■ Stop</button>
+  </div>
+  <div id="status" class="status">Welcome! Allow microphone access to start.</div>
+ </div>
+
+ <div class="card">
+  <h3>🧹 Clean My Voice</h3>
+  <p class="note">Enable microphone noise suppression to reduce background noise while recording. Chrome also provides echo cancellation and automatic gain control.</p>
+  <label><input type="checkbox" id="noiseEnabled" checked> Enable noise cancellation</label>
+  <label style="margin-top:12px"><input type="checkbox" id="echoEnabled" checked> Remove microphone echo</label>
+  <label style="margin-top:12px"><input type="checkbox" id="gainEnabled" checked> Automatic volume adjustment</label>
+  <div class="controls" style="margin-top:12px">
+   <button class="green" onclick="cleanOriginal()">✨ Clean Recorded Audio</button>
+  </div>
+  <div id="cleanStatus" class="status">Noise reduction is enabled for new recordings.</div>
+ </div>
+
+ <div class="card">
+  <h3>🎧 Original Recording</h3>
+  <audio id="originalAudio" class="audio" controls></audio>
+  <div class="controls">
+   <button class="light" onclick="playOriginal()">▶ Original</button>
+   <button class="light" onclick="showTab('voices')">🪄 Change Voice</button>
+   <button class="red" onclick="clearRecording()">🗑 Delete</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>⭐ Quick Voice Magic</h3>
+  <div class="grid" id="quickVoices"></div>
+ </div>
+</section>
+
+<!-- VOICES TAB -->
+<section class="page" id="voices">
+ <div class="card">
+  <div class="sectionhead">
+   <h3>🪄 Voice Magic Library</h3>
+   <span class="count" id="voiceCount">120+ effects</span>
+  </div>
+  <input class="search" id="search" placeholder="🔍 Search voice, animal, cartoon...">
+  <div class="categories" id="categories"></div>
+  <div class="grid" id="voiceGrid"></div>
+  <p class="note">Select any voice and use the PLAY button at the top to listen.</p>
+ </div>
+</section>
+
+<!-- STUDIO TAB -->
+<section class="page" id="studio">
+ <div class="card">
+  <h3>🎛️ Voice Control Studio</h3>
+  <div id="selectedVoice" class="status">Choose a voice from Voice Magic.</div>
+
+  <div class="slider">
+   <label>🎵 Pitch / Voice Height</label>
+   <input id="pitch" type="range" min=".5" max="2" step=".01" value="1">
+   <div class="values"><span>Deep</span><b id="pitchVal">1.00</b><span>High</span></div>
+  </div>
+  <div class="slider">
+   <label>🏃 Speed</label>
+   <input id="speed" type="range" min=".5" max="2" step=".01" value="1">
+   <div class="values"><span>Slow</span><b id="speedVal">1.00</b><span>Fast</span></div>
+  </div>
+  <div class="slider">
+   <label>🔊 Bass</label>
+   <input id="bass" type="range" min="-18" max="18" value="0">
+   <div class="values"><span>Low</span><b id="bassVal">0 dB</b><span>High</span></div>
+  </div>
+  <div class="slider">
+   <label>✨ Treble</label>
+   <input id="treble" type="range" min="-18" max="18" value="0">
+   <div class="values"><span>Low</span><b id="trebleVal">0 dB</b><span>High</span></div>
+  </div>
+  <div class="slider">
+   <label>🌊 Echo</label>
+   <input id="echo" type="range" min="0" max=".8" step=".01" value="0">
+   <div class="values"><span>None</span><b id="echoVal">0%</b><span>Strong</span></div>
+  </div>
+  <div class="slider">
+   <label>🤖 Funny Distortion</label>
+   <input id="distortion" type="range" min="0" max="90" value="0">
+   <div class="values"><span>Clean</span><b id="distortionVal">0%</b><span>Strong</span></div>
+  </div>
+  <div class="slider">
+   <label>🌀 Voice Wobble</label>
+   <input id="wobble" type="range" min="0" max="20" value="0">
+   <div class="values"><span>None</span><b id="wobbleVal">0</b><span>Strong</span></div>
+  </div>
+  <div class="controls">
+   <button onclick="applyCustom()">✨ Apply Changes</button>
+   <button class="light" onclick="resetSettings()">↺ Reset</button>
+   <button class="green" onclick="playEffect()">▶ Listen</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>💾 Create My Voice File</h3>
+  <p class="note">Create an audio file containing the processed recording.</p>
+  <button class="green" style="width:100%" id="exportBtn" onclick="exportAudio()">⬇ Create & Download Voice</button>
+  <div id="exportStatus" class="status">Your audio file will be ready here.</div>
+  <a id="downloadLink" class="hidden" download="voice-magic.webm" style="display:block;text-align:center;padding:12px;background:#16834d;color:white;border-radius:10px;text-decoration:none;margin-top:10px">⬇ Download Audio</a>
+ </div>
+</section>
+
+<!-- DOWNLOADS TAB -->
+<section class="page" id="downloads">
+ <div class="card">
+  <h3>💾 My Voice Downloads</h3>
+  <div id="downloadList"><div class="empty">Your downloaded voices will appear here.</div></div>
+  <div class="controls">
+   <button class="light" onclick="clearDownloadHistory()">🗑 Clear History</button>
+  </div>
+  <p class="note">Files are downloaded to your device. This list remembers download names, not the audio files themselves.</p>
+ </div>
+</section>
+
+<footer>🌈 Swayam Kids Voice Magic Studio • Have fun creating!</footer>
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+let AC=null,buffer=null,blob=null,stream=null,recorder=null,chunks=[];
+let state="idle",seconds=0,timer=null,source=null,nodes=[];
+let chosen=null,category="All",exporting=false;
+let downloadHistory=[];
+let waveFrame=null;
+
+const human=[
+ ["Baby Voice","👶",1.65,1.15,0,6,.05,0,4],
+ ["Little Girl","👧",1.4,1.08,-2,5,.02,0,1],
+ ["Little Boy","👦",1.28,1.08,2,4,.02,0,1],
+ ["Deep Man","👨",.68,.85,10,-4,.02,3,0],
+ ["Female Style","👩",1.25,1.03,-2,5,.03,0,0],
+ ["Grandpa","👴",.85,.9,5,-1,.1,5,2],
+ ["Grandma","👵",1.12,.95,1,4,.08,2,2],
+ ["Tiny Mouse","🐭",1.8,1.35,-5,10,.03,10,5],
+ ["Giant Voice","🦍",.55,.72,15,-7,.15,15,2],
+ ["Robot","🤖",1,1,0,3,.15,45,5],
+ ["Alien","👽",1.5,1.15,-5,8,.3,50,15],
+ ["Whisper","🤫",1.05,1,-8,8,.05,0,0],
+ ["Radio Voice","📻",1,1,-15,-3,.02,20,0],
+ ["Telephone","☎️",1,1,-13,1,0,15,0],
+ ["Monster","👹",.62,.78,12,-5,.15,55,10],
+ ["Fairy","🧚",1.55,1.12,-5,10,.2,5,5],
+ ["Superhero","🦸",.82,1,8,2,.08,8,2],
+ ["Villain","😈",.72,.85,12,0,.2,25,3],
+ ["Ghost","👻",1.18,.85,-2,7,.5,10,4],
+ ["Opera Singer","🎤",1.1,.92,4,5,.35,0,1],
+ ["Sports Announcer","🏆",1.02,1.12,3,5,.03,5,0],
+ ["Sleepy Voice","😴",.85,.75,5,-2,.12,0,1],
+ ["Chipmunk","🐿️",1.85,1.4,-7,12,.02,15,5],
+ ["Cave Voice","🕳️",.65,.8,12,-7,.5,8,1]
+];
+
+const cartoon=[
+ ["Nobita Style","👓",1.32,1.1,-2,5,.04,5,2],
+ ["Doraemon Style","🔵",.85,.92,5,2,.08,8,2],
+ ["Chhota Bheem Style","💪",.9,1.04,5,3,.03,3,1],
+ ["Donald Duck Style","🦆",1.7,1.2,-5,10,.05,65,12],
+ ["Mickey Mouse Style","🐭",1.55,1.2,-4,8,.05,15,5],
+ ["Goofy Style","🐕",.85,.9,8,-1,.15,35,5],
+ ["Tom Cat Style","🐱",1.4,1.2,-2,8,.05,30,8],
+ ["Jerry Mouse Style","🐭",1.85,1.35,-8,12,.02,15,8],
+ ["Sponge Cartoon","🧽",1.35,1.12,-2,7,.12,20,7],
+ ["Pikachu Style","⚡",1.65,1.25,-6,10,.1,30,12],
+ ["Superhero Cartoon","🦸",.75,.9,12,-2,.1,20,3],
+ ["Princess Cartoon","👸",1.4,1.04,-3,9,.15,0,1],
+ ["Wizard Cartoon","🧙",.78,.82,10,-3,.3,20,3],
+ ["Funny Duck","🦆",1.4,1.05,3,4,.08,60,14],
+ ["Space Cartoon","🚀",1.3,1.1,-3,9,.3,45,15],
+ ["Funny Uncle","👨‍🦳",.85,.85,5,2,.08,12,2],
+ ["Funny Teacher","👩‍🏫",1.08,1.02,0,5,.02,5,0],
+ ["Funny Baby","🍼",1.7,1.18,-3,9,.08,15,7],
+ ["Cartoon Monster","👾",.65,.8,12,-4,.2,65,12],
+ ["Magic Fairy","🧚",1.65,1.12,-7,12,.3,5,8]
+];
+
+const animals=[
+ ["Cat Meow","🐱",1.55,1.12,-3,9,.1,15,10],
+ ["Dog Bark","🐶",.8,1.08,9,3,.03,55,7],
+ ["Puppy","🐕",1.3,1.18,2,7,.05,40,9],
+ ["Lion Growl","🦁",.55,.72,16,-8,.15,70,12],
+ ["Tiger Roar","🐯",.65,.82,12,-4,.1,65,12],
+ ["Monkey","🐵",1.5,1.3,-4,9,.1,30,14],
+ ["Cow Moo","🐮",.65,.72,13,-5,.1,20,4],
+ ["Calf","🐄",.9,.85,6,1,.08,20,4],
+ ["Sheep Baa","🐑",1.25,1.05,0,8,.05,30,14],
+ ["Goat","🐐",1.05,1.08,3,7,.05,40,12],
+ ["Bird Chirp","🐦",1.8,1.4,-10,14,.08,15,12],
+ ["Parrot","🦜",1.5,1.2,-5,10,.05,35,8],
+ ["Duck Quack","🦆",1.15,1.05,5,2,.05,65,10],
+ ["Chicken","🐔",1.25,1.12,3,7,.03,35,12],
+ ["Rooster","🐓",1.6,1.2,-4,12,.05,40,12],
+ ["Wolf Howl","🐺",.82,.8,4,5,.4,20,5],
+ ["Elephant","🐘",.55,.72,16,-8,.2,55,10],
+ ["Horse Neigh","🐴",1.1,1.05,2,7,.1,40,12],
+ ["Frog Croak","🐸",.8,1.1,8,3,.08,65,17],
+ ["Snake Hiss","🐍",1.1,.9,-8,12,.05,50,5],
+ ["Pig Oink","🐷",.8,.9,10,-2,.06,55,9],
+ ["Bear Growl","🐻",.55,.7,15,-8,.2,65,10],
+ ["Dolphin","🐬",1.8,1.4,-8,14,.3,30,15],
+ ["Whale","🐳",.5,.6,18,-10,.5,45,5],
+ ["Owl","🦉",.85,.85,6,5,.2,15,3],
+ ["Eagle","🦅",1.35,1.2,-3,9,.15,30,8],
+ ["Crow","🐦‍⬛",1.15,1.1,3,6,.1,45,8],
+ ["Turkey","🦃",.95,.9,5,4,.1,55,12],
+ ["Deer","🦌",1.15,1.08,0,8,.08,15,5],
+ ["Rabbit","🐰",1.6,1.3,-5,12,.05,10,9],
+ ["Fox","🦊",1.3,1.12,-3,9,.1,25,8],
+ ["Hyena","😂",.9,1.15,5,5,.12,60,15],
+ ["Gorilla","🦍",.5,.65,17,-10,.2,70,10],
+ ["Camel","🐪",.65,.75,12,-5,.1,30,6],
+ ["Seal","🦭",1.1,1.1,2,7,.2,40,12],
+ ["Penguin","🐧",1.25,1.05,1,8,.1,25,8],
+ ["Bee Buzz","🐝",1.75,1.4,-8,13,.05,55,18],
+ ["Mosquito","🦟",1.9,1.6,-12,15,.05,65,18],
+ ["Cricket","🦗",1.7,1.35,-8,13,.1,45,15],
+ ["Dinosaur","🦖",.5,.68,18,-10,.3,75,13]
+];
+
+const fun=[
+ ["Helium","🎈",1.9,1.25,-5,10,.05,5,3],
+ ["Underwater","🌊",.8,.85,8,-5,.5,15,3],
+ ["Echo Cave","🏔️",.9,.9,3,3,.65,5,0],
+ ["Walkie Talkie","📡",1,1,-12,0,.02,35,0],
+ ["8 Bit Game","🎮",1.5,1.2,-8,10,.02,65,12],
+ ["Megaphone","📢",.9,1,8,3,.12,35,2],
+ ["Dream Voice","💫",1.2,.9,-2,7,.5,5,3],
+ ["Space Radio","🛸",1.3,1.1,-5,8,.3,45,12],
+ ["Old Movie","🎞️",.9,.9,3,4,.1,25,1],
+ ["Cyborg","🦾",.8,.95,8,0,.08,55,8],
+ ["Tiny Fairy","🧚",1.9,1.3,-9,14,.25,8,10],
+ ["Giant Monster","👾",.5,.65,18,-10,.3,80,15],
+ ["Underworld","🔥",.62,.75,14,-8,.45,55,10],
+ ["Telephone Comedy","☎️",1.1,1.1,-12,2,.04,40,5],
+ ["Funny Slow Motion","🐌",.65,.55,10,-5,.2,20,5],
+ ["Fast Cartoon","⚡",1.75,1.6,-6,12,.05,35,12],
+ ["Magic Echo","✨",1.1,1,-2,8,.7,5,5],
+ ["Haunted House","🏚️",.75,.8,8,-4,.55,25,8],
+ ["Alien Radio","👽",1.45,1.2,-6,10,.3,60,15],
+ ["Funny Game","🕹️",1.4,1.25,-3,8,.1,45,12]
+];
+
+let presets=[];
+function addGroup(group,type){
+ group.forEach(a=>presets.push({
+  name:a[0],emoji:a[1],pitch:a[2],speed:a[3],bass:a[4],
+  treble:a[5],echo:a[6],distortion:a[7],wobble:a[8],category:type
+ }));
+}
+addGroup(human,"Human");
+addGroup(cartoon,"Cartoon");
+addGroup(animals,"Animals");
+addGroup(fun,"Fun");
+
+// Add 40+ named variations for a large preset library.
+const variationTypes=[
+ {name:"Soft",pitch:1.05,speed:.96,bass:2,treble:2,echo:.08,distortion:0,wobble:0},
+ {name:"Funny",pitch:1.18,speed:1.15,bass:-2,treble:5,echo:.12,distortion:20,wobble:7},
+ {name:"Deep",pitch:.78,speed:.85,bass:8,treble:-3,echo:.1,distortion:12,wobble:2},
+ {name:"Super",pitch:1.3,speed:1.08,bass:1,treble:7,echo:.25,distortion:30,wobble:10}
+];
+const variationBases=[
+ ...human.slice(0,10),...cartoon.slice(0,10),...animals.slice(0,12)
+];
+variationBases.forEach((base,i)=>{
+ const v=variationTypes[i%variationTypes.length];
+ presets.push({
+  name:base[0]+" "+v.name,
+  emoji:base[1],
+  pitch:Math.max(.5,Math.min(2,base[2]*v.pitch)),
+  speed:Math.max(.5,Math.min(2,base[3]*v.speed)),
+  bass:Math.max(-18,Math.min(18,base[4]+v.bass)),
+  treble:Math.max(-18,Math.min(18,base[5]+v.treble)),
+  echo:Math.min(.8,base[6]+v.echo),
+  distortion:Math.min(90,base[7]+v.distortion),
+  wobble:Math.min(20,base[8]+v.wobble),
+  category:"Mix"
+ });
+});
+
+function showTab(tab){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+ $(tab).classList.add("active");
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+let categories=["All","Human","Cartoon","Animals","Fun","Mix"];
+function renderCategories(){
+ $("categories").innerHTML="";
+ categories.forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c==="Animals"?"🐾 Animals":c==="Cartoon"?"🎬 Cartoon":c==="Human"?"👨 Human":c==="Fun"?"🎉 Fun":c==="Mix"?"✨ Mix":"🌈 All";
+  b.className="light"+(category===c?" active":"");
+  b.onclick=()=>{category=c;renderCategories();renderVoices()};
+  $("categories").appendChild(b);
+ });
+}
+function renderVoices(){
+ const q=$("search").value.toLowerCase();
+ const list=presets.filter(p=>(category==="All"||p.category===category)&&
+  (p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)));
+ $("voiceGrid").innerHTML="";
+ $("voiceCount").textContent=list.length+" voices";
+ list.forEach(p=>{
+  const b=document.createElement("button");
+  b.className="voice"+(chosen===p?" active":"");
+  b.innerHTML=`<span class="emoji">${p.emoji}</span><b>${p.name}</b><small>${p.category}</small>`;
+  b.onclick=()=>selectVoice(p,b);
+  $("voiceGrid").appendChild(b);
+ });
+ if(!list.length)$("voiceGrid").innerHTML='<div class="empty">No matching voices found.</div>';
+}
+renderCategories();
+renderVoices();
+$("search").addEventListener("input",renderVoices);
+
+function quickRender(){
+ const picks=["Robot","Baby Voice","Nobita Style","Doraemon Style","Donald Duck Style","Cat Meow","Dog Bark","Lion Growl","Bird Chirp"];
+ $("quickVoices").innerHTML="";
+ picks.forEach(name=>{
+  const p=presets.find(x=>x.name===name);
+  if(!p)return;
+  const b=document.createElement("button");
+  b.className="voice";
+  b.innerHTML=`<span class="emoji">${p.emoji}</span><b>${p.name}</b>`;
+  b.onclick=()=>{selectVoice(p);showTab("studio")};
+  $("quickVoices").appendChild(b);
+ });
+}
+quickRender();
+
+async function getAC(){
+ if(!AC){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)throw Error("Web Audio is not supported.");
+  AC=new C();
+ }
+ if(AC.state==="suspended")await AC.resume();
+ return AC;
+}
+function status(t){$("status").textContent=t}
+function formatTime(s){
+ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+function drawWave(s){
+ const canvas=$("wave"),ctx=canvas.getContext("2d");
+ const a=AC.createAnalyser(),input=AC.createMediaStreamSource(s);
+ a.fftSize=256;input.connect(a);
+ const d=new Uint8Array(a.frequencyBinCount);
+ function frame(){
+  if(state==="idle")return;
+  waveFrame=requestAnimationFrame(frame);
+  a.getByteTimeDomainData(d);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.beginPath();ctx.strokeStyle="#8050d5";ctx.lineWidth=2;
+  d.forEach((v,i)=>{
+   let x=i*canvas.width/d.length,y=v/255*canvas.height;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });ctx.stroke();
+ }
+ frame();
+}
+async function startRecording(){
+ try{
+  await getAC();
+  stopPlayback();
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("Use HTTPS or localhost for microphone access.");
+  stream=await navigator.mediaDevices.getUserMedia({audio:{
+   noiseSuppression:$("noiseEnabled").checked,
+   echoCancellation:$("echoEnabled").checked,
+   autoGainControl:$("gainEnabled").checked,
+   channelCount:1
+  }});
+  chunks=[];
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x));
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{
+   blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+   try{
+    buffer=await AC.decodeAudioData(await blob.arrayBuffer());
+    $("originalAudio").src=URL.createObjectURL(blob);
+    status("🎉 Recording ready! Choose a voice makeover.");
+    $("topPlay").disabled=false;
+    $("cleanStatus").textContent="Recording is ready for audio cleanup and voice effects.";
+   }catch(e){status("Could not decode recording. Please try recording again in Chrome.");}
+   stream?.getTracks().forEach(t=>t.stop());stream=null;
+  };
+  recorder.start();state="recording";seconds=0;
+  $("timer").textContent="00:00";
+  clearInterval(timer);
+  timer=setInterval(()=>{if(state==="recording"){$("timer").textContent=formatTime(++seconds)}},1000);
+  $("recordBtn").disabled=true;$("pauseBtn").disabled=false;$("stopBtn").disabled=false;
+  $("pauseBtn").textContent="Ⅱ Pause";
+  status("🔴 Recording... Speak now!");
+  drawWave(stream);
+ }catch(e){status("Microphone error: "+e.message)}
+}
+function pauseRecording(){
+ if(!recorder)return;
+ if(state==="recording"){
+  recorder.pause();state="paused";$("pauseBtn").textContent="▶ Resume";status("Recording paused.");
+ }else if(state==="paused"){
+  recorder.resume();state="recording";$("pauseBtn").textContent="Ⅱ Pause";status("Recording resumed.");
+ }
+}
+function stopRecording(){
+ if(!recorder||recorder.state==="inactive")return;
+ recorder.stop();state="idle";clearInterval(timer);
+ cancelAnimationFrame(waveFrame);
+ $("recordBtn").disabled=false;$("pauseBtn").disabled=true;$("stopBtn").disabled=true;
+ $("pauseBtn").textContent="Ⅱ Pause";
+ status("Processing recording...");
+}
+function playOriginal(){
+ if(!$("originalAudio").src){status("Record your voice first.");return}
+ $("originalAudio").play();
+}
+function clearRecording(){
+ if(recorder&&recorder.state!=="inactive"){alert("Stop recording first.");return}
+ stopPlayback();buffer=null;blob=null;chosen=null;
+ $("originalAudio").removeAttribute("src");$("originalAudio").load();
+ $("topPlay").disabled=true;$("timer").textContent="00:00";
+ $("selectedVoice").textContent="Choose a voice from Voice Magic.";
+ $("downloadLink").classList.add("hidden");
+ renderVoices();status("Recording cleared. Ready for a new recording.");
+}
+function selectVoice(p,btn){
+ stopPlayback();chosen=p;
+ setSettings(p);
+ $("selectedVoice").textContent=p.emoji+" "+p.name+" selected.";
+ $("topPlay").disabled=!buffer;
+ if(btn){
+  document.querySelectorAll(".voice").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+ }else renderVoices();
+}
+function setSettings(p){
+ ["pitch","speed","bass","treble","echo","distortion","wobble"].forEach(id=>$(id).value=p[id]);
+ updateLabels();
+}
+function readSettings(){
+ return Object.fromEntries(["pitch","speed","bass","treble","echo","distortion","wobble"].map(id=>[id,+$(id).value]));
+}
+function updateLabels(){
+ ["pitch","speed","bass","treble","echo","distortion","wobble"].forEach(id=>{
+  let v=+$(id).value;
+  $(id+"Val").textContent=id==="bass"||id==="treble"?v+" dB":
+   id==="echo"||id==="distortion"?Math.round(v*(id==="echo"?100:1))+"%":
+   id==="wobble"?v:v.toFixed(2);
+ });
+}
+["pitch","speed","bass","treble","echo","distortion","wobble"].forEach(id=>{
+ $(id).oninput=()=>{updateLabels();chosen=null;$("selectedVoice").textContent="Custom voice settings."};
+});
+updateLabels();
+function applyCustom(){chosen=null;$("selectedVoice").textContent="🎛️ Custom voice makeover ready.";stopPlayback()}
+function resetSettings(){
+ setSettings({pitch:1,speed:1,bass:0,treble:0,echo:0,distortion:0,wobble:0});
+ chosen=null;stopPlayback();$("selectedVoice").textContent="Original voice settings restored.";
+}
+function makeShaper(amount){
+ const sh=AC.createWaveShaper(),curve=new Float32Array(44100),k=amount*2;
+ for(let i=0;i<curve.length;i++){
+  let x=i*2/curve.length-1;
+  curve[i]=amount?((1+k)*x/(1+k*Math.abs(x))):x;
+ }
+ sh.curve=curve;sh.oversample="4x";return sh;
+}
+function createGraph(src,s,destination){
+ const bass=AC.createBiquadFilter();bass.type="lowshelf";bass.frequency.value=180;bass.gain.value=s.bass;
+ const treble=AC.createBiquadFilter();treble.type="highshelf";treble.frequency.value=3200;treble.gain.value=s.treble;
+ const sh=makeShaper(s.distortion/100);
+ const out=AC.createGain();out.gain.value=.8;
+ const delay=AC.createDelay(1);delay.delayTime.value=.22;
+ const feedback=AC.createGain();feedback.gain.value=.18;
+ const wet=AC.createGain();wet.gain.value=s.echo;
+ src.connect(bass);bass.connect(treble);treble.connect(sh);sh.connect(out);
+ sh.connect(delay);delay.connect(wet);wet.connect(out);delay.connect(feedback);feedback.connect(delay);
+ out.connect(destination);
+ const all=[bass,treble,sh,out,delay,feedback,wet];
+ if(s.wobble>0){
+  const lfo=AC.createOscillator(),lg=AC.createGain();
+  lfo.frequency.value=4+s.wobble*.3;lg.gain.value=s.wobble*.0015;
+  lfo.connect(lg);lg.connect(src.playbackRate);lfo.start();all.push(lfo,lg);
+ }
+ return {out,all};
+}
+function stopPlayback(){
+ if(source){try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}source=null}
+ nodes.forEach(n=>{try{n.disconnect()}catch(e){}try{if(n.stop)n.stop()}catch(e){}});
+ nodes=[];
+}
+async function playEffect(){
+ if(!buffer){status("Record your voice first.");return}
+ try{
+  await getAC();stopPlayback();
+  source=AC.createBufferSource();source.buffer=buffer;
+  let s=readSettings();source.playbackRate.value=s.pitch*s.speed;
+  let g=createGraph(source,s,AC.destination);nodes=g.all;
+  const thisSource=source;
+  source.onended=()=>{if(source===thisSource){source=null;nodes.forEach(n=>{try{n.disconnect()}catch(e){}});nodes=[]}};
+  source.start();
+  $("selectedVoice").textContent="▶ Playing "+(chosen?chosen.name:"Custom Voice");
+ }catch(e){status("Playback error: "+e.message)}
+}
+async function cleanOriginal(){
+ if(!buffer){$("cleanStatus").textContent="Record audio first.";return}
+ try{
+  await getAC();
+  // Offline cleanup: high-pass rumble filter and a gentle expander/gate.
+  const off=new OfflineAudioContext(buffer.numberOfChannels,buffer.length,buffer.sampleRate);
+  const src=off.createBufferSource();src.buffer=buffer;
+  const hp=off.createBiquadFilter();hp.type="highpass";hp.frequency.value=100;hp.Q.value=.7;
+  const lp=off.createBiquadFilter();lp.type="lowpass";lp.frequency.value=10500;
+  const comp=off.createDynamicsCompressor();
+  comp.threshold.value=-32;comp.knee.value=20;comp.ratio.value=3;
+  comp.attack.value=.01;comp.release.value=.2;
+  src.connect(hp);hp.connect(lp);lp.connect(comp);comp.connect(off.destination);
+  src.start();
+  buffer=await off.startRendering();
+  const wav=bufferToWav(buffer);
+  blob=wav;
+  $("originalAudio").src=URL.createObjectURL(wav);
+  $("cleanStatus").textContent="✨ Audio cleaned with filtering and dynamic compression. Noise suppression during recording remains the main noise-reduction step.";
+ }catch(e){$("cleanStatus").textContent="Cleanup error: "+e.message}
+}
+function bufferToWav(b){
+ const channels=b.numberOfChannels,length=b.length*channels*2+44;
+ const ab=new ArrayBuffer(length),v=new DataView(ab);
+ let pos=0;
+ function str(s){for(let i=0;i<s.length;i++)v.setUint8(pos++,s.charCodeAt(i))}
+ function u16(x){v.setUint16(pos,x,true);pos+=2}
+ function u32(x){v.setUint32(pos,x,true);pos+=4}
+ str("RIFF");u32(length-8);str("WAVE");str("fmt ");u32(16);u16(1);u16(channels);
+ u32(b.sampleRate);u32(b.sampleRate*channels*2);u16(channels*2);u16(16);str("data");u32(length-44);
+ let data=Array.from({length:channels},(_,i)=>b.getChannelData(i));
+ for(let i=0;i<b.length;i++)for(let c=0;c<channels;c++){
+  let x=Math.max(-1,Math.min(1,data[c][i]));
+  v.setInt16(pos,x<0?x*32768:x*32767,true);pos+=2;
+ }
+ return new Blob([ab],{type:"audio/wav"});
+}
+async function exportAudio(){
+ if(!buffer){$("exportStatus").textContent="Record your voice first.";return}
+ if(exporting)return;
+ exporting=true;$("exportBtn").disabled=true;
+ $("downloadLink").classList.add("hidden");
+ let src=null,g=null,streamOut=null,rec=null,timeout=null;
+ try{
+  await getAC();stopPlayback();
+  let s=readSettings();
+  src=AC.createBufferSource();src.buffer=buffer;src.playbackRate.value=s.pitch*s.speed;
+  streamOut=AC.createMediaStreamDestination();
+  g=createGraph(src,s,streamOut);
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x));
+  rec=new MediaRecorder(streamOut.stream,mime?{mimeType:mime}:{});
+  let parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  const finished=new Promise((resolve,reject)=>{
+   rec.onstop=()=>resolve(new Blob(parts,{type:rec.mimeType||"audio/webm"}));
+   rec.onerror=()=>reject(Error("Export failed."));
+  });
+  rec.start();$("exportStatus").textContent="🎵 Creating your transformed audio...";
+  src.onended=()=>{if(rec.state!=="inactive")rec.stop()};
+  src.start();
+  timeout=setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},Math.ceil(buffer.duration/(s.pitch*s.speed)*1000)+3000);
+  let out=await finished;clearTimeout(timeout);
+  let ext=out.type.includes("ogg")?"ogg":"webm";
+  let url=URL.createObjectURL(out);
+  let name=(chosen?.name||"Custom Voice");
+  $("downloadLink").href=url;
+  $("downloadLink").download="Swayam-"+name.replace(/[^a-z0-9]+/gi,"-")+"."+ext;
+  $("downloadLink").classList.remove("hidden");
+  $("exportStatus").textContent="✅ Your voice makeover is ready!";
+  saveHistory(name,url);
+ }catch(e){$("exportStatus").textContent="Export error: "+e.message}
+ finally{
+  clearTimeout(timeout);try{if(src)src.stop()}catch(e){}
+  if(g)g.all.forEach(n=>{try{n.disconnect()}catch(e){}});
+  if(streamOut)streamOut.stream.getTracks().forEach(t=>t.stop());
+  exporting=false;$("exportBtn").disabled=false;
+ }
+}
+function saveHistory(name,url){
+ downloadHistory.unshift({name,date:new Date().toLocaleString(),url});
+ renderHistory();
+}
+function renderHistory(){
+ $("downloadList").innerHTML="";
+ if(!downloadHistory.length){$("downloadList").innerHTML='<div class="empty">Your downloaded voices will appear here.</div>';return}
+ downloadHistory.forEach((d,i)=>{
+  const div=document.createElement("div");div.className="download-item";
+  const title=document.createElement("strong");title.textContent="🎵 "+d.name;
+  const small=document.createElement("small");small.textContent=d.date;
+  const a=document.createElement("a");a.href=d.url;a.download="voice-"+i+".webm";a.textContent="⬇ Download again";a.style.cssText="display:inline-block;margin-top:8px;color:#7545b4;font-size:12px";
+  div.append(title,small,a);$("downloadList").appendChild(div);
+ });
+}
+function clearDownloadHistory(){
+ downloadHistory.forEach(d=>URL.revokeObjectURL(d.url));
+ downloadHistory=[];renderHistory();
+}
+window.addEventListener("beforeunload",()=>{
+ clearInterval(timer);
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+});
+$("voiceCount").textContent=presets.length+" effects";
+</script>
+</body>
+</html>
