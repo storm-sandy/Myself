@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#16834d">
+<title>Swayam Smart Text-to-Speech Studio Pro</title>
+<style>
+:root{
+ --bg:#edf7ef;--card:#fff;--text:#203b2b;--muted:#718477;
+ --primary:#16834d;--primary2:#086b38;--border:#dce9df;
+ --soft:#e2f3e7;--danger:#d94b4b;--shadow:0 3px 14px #163b2410;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;font-size:14px}
+header{background:linear-gradient(120deg,#16834d,#075c35);
+ color:white;padding:16px;text-align:center}
+header h2{margin:0 0 5px;font-size:20px}
+header p{margin:0;font-size:12px;opacity:.85}
+.container{max-width:900px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);
+ border-radius:14px;padding:13px;margin-bottom:12px;box-shadow:var(--shadow)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 10px}
+.tab{border:1px solid var(--border);background:white;color:var(--text);
+ padding:10px 13px;border-radius:10px;white-space:nowrap;font-weight:bold}
+.tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+h3{font-size:15px;margin:0 0 11px}
+label{display:block;font-weight:bold;font-size:12px;margin:10px 0 5px}
+textarea,select,input[type=text],input[type=file]{
+ width:100%;padding:11px;border:1px solid var(--border);
+ border-radius:9px;background:#fff;color:var(--text);font:inherit}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 13px;
+ background:var(--primary);color:white;font-weight:bold;font-size:13px}
+button:active{transform:scale(.98)}
+button.secondary{background:var(--soft);color:var(--primary2)}
+button.danger{background:#ffe8e8;color:#b72e2e}
+button.dark{background:#344b3b}
+button:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.actions button{flex:1;min-width:75px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.status{padding:9px;border-radius:8px;background:var(--soft);
+ color:var(--primary2);font-size:12px;margin-top:9px}
+.range{width:100%;accent-color:var(--primary)}
+.voicebox{background:#f4faf5;padding:10px;border-radius:10px;margin-top:10px}
+.voicebox p{margin:5px 0}
+.section{display:none}
+.section.active{display:block}
+.preset{display:flex;gap:7px;flex-wrap:wrap}
+.preset button{font-size:12px}
+.progress{height:6px;background:#e3ece5;border-radius:10px;overflow:hidden;margin-top:9px}
+.progress span{display:block;height:100%;width:0;background:var(--primary)}
+footer{text-align:center;padding:14px;color:var(--muted);font-size:11px}
+@media(max-width:480px){
+ header h2{font-size:18px}
+ .container{padding:8px}
+ .card{padding:11px}
+ .grid{gap:7px}
+ .tab{padding:9px 11px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🎙️ Swayam Smart Voice Studio</h2>
+<p>Text Reader • PDF Reader • Image OCR • Voice Effects</p>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+<button class="tab active" data-tab="reader">📝 Text</button>
+<button class="tab" data-tab="pdf">📄 PDF</button>
+<button class="tab" data-tab="ocr">📷 Image OCR</button>
+<button class="tab" data-tab="studio">🎭 Voice Studio</button>
+<button class="tab" data-tab="settings">⚙️ Settings</button>
+</div>
+
+<!-- TEXT READER -->
+<section id="reader" class="section active">
+<div class="card">
+<h3>📝 Enter or import your text</h3>
+<textarea id="mainText" placeholder="Type or paste your text here. The app will read it aloud..."></textarea>
+<div class="actions">
+<button onclick="speakText()">▶ Play</button>
+<button class="secondary" onclick="pauseSpeech()">⏸ Pause</button>
+<button class="secondary" onclick="resumeSpeech()">▶ Resume</button>
+<button class="danger" onclick="stopSpeech()">■ Stop</button>
+</div>
+<div class="actions">
+<button class="secondary" onclick="copyText()">📋 Copy</button>
+<button class="secondary" onclick="downloadText()">⬇ Download</button>
+<button class="secondary" onclick="clearText()">🗑 Clear</button>
+</div>
+<div id="readerStatus" class="status">Ready to read your text.</div>
+</div>
+
+<div class="card">
+<h3>✨ Sample content</h3>
+<div class="preset">
+<button class="secondary" onclick="sample('story')">📖 Short Story</button>
+<button class="secondary" onclick="sample('poem')">🌸 Poem</button>
+<button class="secondary" onclick="sample('learning')">🎓 Learning</button>
+<button class="secondary" onclick="sample('marathi')">मराठी</button>
+<button class="secondary" onclick="sample('hindi')">हिंदी</button>
+</div>
+</div>
+</section>
+
+<!-- PDF READER -->
+<section id="pdf" class="section">
+<div class="card">
+<h3>📄 PDF Reader</h3>
+<p class="small">Select a PDF file. Its text will be extracted and transferred to the Text Reader.</p>
+<input type="file" id="pdfFile" accept="application/pdf">
+<div class="actions">
+<button onclick="extractPDF()">Extract PDF Text</button>
+</div>
+<div class="progress"><span id="pdfProgress"></span></div>
+<div id="pdfStatus" class="status">Choose a PDF to begin.</div>
+</div>
+</section>
+
+<!-- OCR -->
+<section id="ocr" class="section">
+<div class="card">
+<h3>📷 Image to Text (OCR)</h3>
+<p class="small">Select a photo, screenshot or scanned document to recognize its text.</p>
+<input type="file" id="imageFile" accept="image/*">
+<label>OCR Language</label>
+<select id="ocrLanguage">
+<option value="eng">English</option>
+<option value="hin">Hindi</option>
+<option value="mar">Marathi</option>
+</select>
+<div class="actions">
+<button onclick="extractImageText()">🔍 Recognize Text</button>
+</div>
+<div class="progress"><span id="ocrProgress"></span></div>
+<div id="ocrStatus" class="status">Choose an image to begin.</div>
+</div>
+</section>
+
+<!-- VOICE STUDIO -->
+<section id="studio" class="section">
+<div class="card">
+<h3>🎭 Voice Personality Studio</h3>
+<label>Voice category / personality</label>
+<select id="personality" onchange="applyPersonality()">
+<option value="normal">Normal Natural Voice</option>
+<option value="child">👶 Child-like Voice</option>
+<option value="girl">👧 Young Girl Style</option>
+<option value="woman">👩 Women Style</option>
+<option value="man">👨 Men Style</option>
+<option value="senior">👴 Senior Style</option>
+<option value="cartoon">🎨 Cartoon Character</option>
+<option value="robot">🤖 Robot Style</option>
+<option value="mouse">🐭 Mouse-inspired</option>
+<option value="giant">🦖 Giant-inspired</option>
+<option value="cat">🐱 Cat-inspired</option>
+<option value="dog">🐶 Dog-inspired</option>
+<option value="bird">🐦 Bird-inspired</option>
+<option value="owl">🦉 Owl-inspired</option>
+<option value="chipmunk">🐿️ Chipmunk-inspired</option>
+</select>
+
+<label>Installed device voice</label>
+<select id="voiceSelect"></select>
+<div class="small" id="voiceInfo">Loading available device voices...</div>
+
+<div class="voicebox">
+<div class="row"><label>Speaking Speed</label><strong id="rateValue">1.0x</strong></div>
+<input class="range" id="rate" type="range" min="0.5" max="2" step="0.1" value="1" oninput="rateValue.textContent=this.value+'x'">
+
+<div class="row"><label>Voice Pitch</label><strong id="pitchValue">1.0</strong></div>
+<input class="range" id="pitch" type="range" min="0" max="2" step="0.1" value="1" oninput="pitchValue.textContent=this.value">
+
+<div class="row"><label>Volume</label><strong id="volumeValue">100%</strong></div>
+<input class="range" id="volume" type="range" min="0" max="1" step="0.1" value="1" oninput="volumeValue.textContent=Math.round(this.value*100)+'%'">
+</div>
+
+<div class="actions">
+<button onclick="previewVoice()">🔊 Test Voice</button>
+<button class="secondary" onclick="applyPersonality()">Reset Preset</button>
+</div>
+<p class="small">Voice categories adjust pitch and speed. The actual sound depends on installed voices and browser support. Animal and bird options are playful voice effects, not real animal recordings.</p>
+</div>
+
+<div class="card">
+<h3>🌍 Reading Language</h3>
+<select id="language" onchange="selectLanguageVoice()">
+<option value="auto">Automatic / Selected Voice</option>
+<option value="en-IN">English India</option>
+<option value="en-US">English US</option>
+<option value="en-GB">English UK</option>
+<option value="hi-IN">Hindi</option>
+<option value="mr-IN">Marathi</option>
+<option value="gu-IN">Gujarati</option>
+<option value="ta-IN">Tamil</option>
+<option value="te-IN">Telugu</option>
+<option value="bn-IN">Bengali</option>
+<option value="fr-FR">French</option>
+<option value="de-DE">German</option>
+<option value="es-ES">Spanish</option>
+</select>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="section">
+<div class="card">
+<h3>⚙️ App Settings</h3>
+<label>Default voice language</label>
+<select id="defaultLanguage" onchange="language.value=this.value">
+<option value="auto">Automatic</option>
+<option value="en-IN">English India</option>
+<option value="hi-IN">Hindi</option>
+<option value="mr-IN">Marathi</option>
+<option value="en-US">English US</option>
+<option value="en-GB">English UK</option>
+</select>
+<div class="actions">
+<button onclick="refreshVoices()">🔄 Refresh Voices</button>
+<button class="secondary" onclick="stopSpeech()">Stop All Speech</button>
+</div>
+<div id="settingsStatus" class="status">Speech is provided by your browser and device.</div>
+</div>
+<div class="card">
+<h3>ℹ️ Feature information</h3>
+<p class="small">
+• Text reading uses the browser Web Speech API.<br>
+• Available voices depend on Android and Chrome.<br>
+• PDF extraction uses PDF.js.<br>
+• Image recognition uses Tesseract OCR.<br>
+• Internet is needed to load PDF/OCR libraries and language data for the first time.<br>
+• Some voices may require downloading in Android text-to-speech settings.
+</p>
+</div>
+</section>
+
+<footer>Swayam Smart Text-to-Speech Studio Pro</footer>
+</div>
+
+<script>
+let voices=[];
+let utterance=null;
+let pdfLoaded=false;
+let ocrLoaded=false;
+
+const $=id=>document.getElementById(id);
+
+document.querySelectorAll('.tab').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  $(btn.dataset.tab).classList.add('active');
+ });
+});
+
+function loadVoices(){
+ if(!('speechSynthesis' in window)){
+  $('voiceInfo').textContent='Speech synthesis is not supported in this browser.';
+  return;
+ }
+ voices=speechSynthesis.getVoices()||[];
+ const select=$('voiceSelect');
+ const old=select.value;
+ select.innerHTML='';
+ if(!voices.length){
+  let op=document.createElement('option');
+  op.textContent='No voices currently available';
+  select.appendChild(op);
+  $('voiceInfo').textContent='Waiting for device voices. Try Refresh Voices.';
+  return;
+ }
+ voices.forEach((v,i)=>{
+  const op=document.createElement('option');
+  op.value=i;
+  op.textContent=v.name+' ('+v.lang+')';
+  select.appendChild(op);
+ });
+ if(old && Number(old)<voices.length)select.value=old;
+ $('voiceInfo').textContent=voices.length+' device voices available.';
+}
+if('speechSynthesis' in window){
+ speechSynthesis.onvoiceschanged=loadVoices;
+ setTimeout(loadVoices,300);
+ setTimeout(loadVoices,1200);
+}
+
+function refreshVoices(){loadVoices();$('settingsStatus').textContent='Voice list refreshed.';}
+
+function getVoice(){
+ const i=Number($('voiceSelect').value);
+ return voices[i]||null;
+}
+
+function speakText(){
+ const text=$('mainText').value.trim();
+ if(!text){$('readerStatus').textContent='Please enter some text first.';return;}
+ if(!('speechSynthesis' in window)){alert('Speech synthesis is not supported.');return;}
+ stopSpeech();
+ utterance=new SpeechSynthesisUtterance(text);
+ const voice=getVoice();
+ if(voice)utterance.voice=voice;
+ const lang=$('language').value;
+ if(lang!=='auto')utterance.lang=lang;
+ utterance.rate=Number($('rate').value);
+ utterance.pitch=Number($('pitch').value);
+ utterance.volume=Number($('volume').value);
+ utterance.onstart=()=>{$('readerStatus').textContent='🔊 Speaking...';};
+ utterance.onend=()=>{$('readerStatus').textContent='Reading completed.';};
+ utterance.onerror=e=>{$('readerStatus').textContent='Speech error: '+e.error;};
+ speechSynthesis.speak(utterance);
+}
+function pauseSpeech(){
+ if(speechSynthesis.speaking)speechSynthesis.pause();
+ $('readerStatus').textContent='Speech paused.';
+}
+function resumeSpeech(){
+ speechSynthesis.resume();
+ $('readerStatus').textContent='Speech resumed.';
+}
+function stopSpeech(){
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ $('readerStatus').textContent='Speech stopped.';
+}
+function copyText(){
+ const t=$('mainText').value;
+ if(!t)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(()=>alert('Text copied.')).catch(()=>fallbackCopy(t));
+ }else fallbackCopy(t);
+}
+function fallbackCopy(t){
+ const a=document.createElement('textarea');a.value=t;
+ document.body.appendChild(a);a.select();
+ document.execCommand('copy');a.remove();alert('Text copied.');
+}
+function downloadText(){
+ const t=$('mainText').value;
+ if(!t)return alert('No text to download.');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+ a.download='Swayam-Reading-Text.txt';a.click();
+ URL.revokeObjectURL(a.href);
+}
+function clearText(){
+ stopSpeech();$('mainText').value='';
+ $('readerStatus').textContent='Text cleared.';
+}
+function sample(type){
+ const samples={
+ story:"Once upon a time, there was a little bird who wanted to fly across the big blue sky. Every day, the bird practised its wings. One beautiful morning, it flew higher than ever before. It learned that patience and practice can make dreams come true.",
+ poem:"Twinkle, twinkle, little star,\nHow I wonder what you are.\nUp above the world so high,\nLike a diamond in the sky.",
+ learning:"The Sun is a star at the centre of our solar system. Earth moves around the Sun. Plants need sunlight, water and air to grow. Reading every day helps us learn new things.",
+ marathi:"नमस्कार! आजचा दिवस खूप सुंदर आहे. आपण दररोज नवीन गोष्टी शिकूया. वाचन केल्यामुळे आपले ज्ञान वाढते.",
+ hindi:"नमस्ते! आज का दिन बहुत सुंदर है। हमें हर दिन कुछ नया सीखना चाहिए। पढ़ने से हमारा ज्ञान बढ़ता है।"
+ };
+ $('mainText').value=samples[type];
+ $('readerStatus').textContent='Sample loaded. Press Play to listen.';
+}
+
+const presets={
+ normal:[1,1],child:[1.3,1.2],girl:[1.35,1.05],
+ woman:[1.15,1],man:[0.85,0.95],senior:[0.8,0.85],
+ cartoon:[1.65,1.15],robot:[0.65,0.9],
+ mouse:[1.9,1.3],giant:[0.4,0.8],
+ cat:[1.55,1.05],dog:[0.75,1.2],
+ bird:[1.8,1.25],owl:[0.65,0.85],
+ chipmunk:[1.95,1.35]
+};
+function applyPersonality(){
+ const p=presets[$('personality').value]||presets.normal;
+ $('pitch').value=p[0];$('rate').value=p[1];
+ $('pitchValue').textContent=p[0].toFixed(1);
+ $('rateValue').textContent=p[1].toFixed(1)+'x';
+}
+function previewVoice(){
+ $('mainText').value=$('mainText').value||'Hello! Welcome to Swayam Smart Voice Studio. Let us learn and have fun!';
+ speakText();
+}
+function selectLanguageVoice(){
+ const lang=$('language').value;
+ if(lang==='auto')return;
+ const match=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase());
+ if(match)$('voiceSelect').value=voices.indexOf(match);
+}
+
+// PDF.JS
+async function extractPDF(){
+ const file=$('pdfFile').files[0];
+ if(!file)return alert('Select a PDF file.');
+ $('pdfStatus').textContent='Loading PDF reader...';
+ try{
+  if(!pdfLoaded){
+   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+   pdfjsLib.GlobalWorkerOptions.workerSrc=
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   pdfLoaded=true;
+  }
+  const data=new Uint8Array(await file.arrayBuffer());
+  const pdf=await pdfjsLib.getDocument({data}).promise;
+  let output='';
+  for(let i=1;i<=pdf.numPages;i++){
+   const page=await pdf.getPage(i);
+   const content=await page.getTextContent();
+   output+='\n\n--- Page '+i+' ---\n';
+   output+=content.items.map(x=>x.str).join(' ');
+   $('pdfProgress').style.width=Math.round(i/pdf.numPages*100)+'%';
+   $('pdfStatus').textContent='Extracting page '+i+' of '+pdf.numPages;
+  }
+  $('mainText').value=output.trim();
+  $('pdfStatus').textContent='PDF extraction complete. '+pdf.numPages+' pages extracted.';
+  document.querySelector('[data-tab="reader"]').click();
+ }catch(e){
+  $('pdfStatus').textContent='PDF error: '+e.message;
+ }
+}
+
+// OCR
+async function extractImageText(){
+ const file=$('imageFile').files[0];
+ if(!file)return alert('Select an image first.');
+ $('ocrStatus').textContent='Loading OCR engine...';
+ try{
+  if(!ocrLoaded){
+   await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+   ocrLoaded=true;
+  }
+  const lang=$('ocrLanguage').value;
+  const worker=await Tesseract.createWorker(lang,1,{
+   logger:m=>{
+    if(m.status){
+     $('ocrStatus').textContent=m.status+' '+Math.round((m.progress||0)*100)+'%';
+     $('ocrProgress').style.width=Math.round((m.progress||0)*100)+'%';
+    }
+   }
+  });
+  const result=await worker.recognize(file);
+  $('mainText').value=result.data.text.trim();
+  await worker.terminate();
+  $('ocrStatus').textContent='OCR completed successfully.';
+  document.querySelector('[data-tab="reader"]').click();
+ }catch(e){
+  $('ocrStatus').textContent='OCR error: '+e.message+' (Check internet and try again.)';
+ }
+}
+
+function loadScript(src){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load library.'));
+  document.head.appendChild(s);
+ });
+}
+
+applyPersonality();
+</script>
+</body>
+</html>
