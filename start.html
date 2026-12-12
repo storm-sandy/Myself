@@ -6,45 +6,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#138a4b">
 <title>Swayam LifeSuite</title>
-
 <style>
 *{box-sizing:border-box}
-:root{
- --primary:#138a4b;--deep:#086b38;--bg:#eff7f0;--panel:#fff;
- --text:#183b2a;--muted:#65796b;--border:#d8e8dc;--soft:#e4f4e8;
- --shadow:0 3px 14px #163c2010;--font:14px;
- --text-scale:1;--page-zoom:1
-}
-html,body{margin:0;min-height:100%;font:var(--font) system-ui,-apple-system,Segoe UI,sans-serif}
-body{background:var(--bg);color:var(--text);font-size:calc(var(--font)*var(--text-scale,1))}
+:root{--primary:#138a4b;--deep:#086b38;--bg:#eff7f0;--panel:#fff;--text:#183b2a;--muted:#65796b;--border:#d8e8dc;--soft:#e4f4e8;--shadow:0 3px 14px #163c2010;--font:14px;--text-scale:1;--page-zoom:1}
+html,body{margin:0;min-height:100%;font:var(--font) system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);font-size:calc(var(--font)*var(--text-scale))}
 button,input,select{font:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.app{max-width:1350px;margin:auto;padding:12px;zoom:var(--page-zoom,1)}
+.app{max-width:1350px;margin:auto;padding:12px;zoom:var(--page-zoom)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);padding:14px 16px;border-radius:18px;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:11px}
 .logo{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:27px}
 .brand h1{font-size:21px;margin:0;color:var(--deep)}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.nav{display:flex;gap:7px;overflow:auto;margin:12px 0;padding:3px 0}
-.nav button{white-space:nowrap;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);padding:10px 15px;font-weight:750;font-size:calc(14px*var(--text-scale,1))}
-.nav button.active{background:var(--primary);color:white;border-color:var(--primary)}
+.nav{display:flex;gap:7px;overflow-x:auto;margin:12px 0;padding:3px 0}
+.nav button,.category-tabs button{white-space:nowrap;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);padding:10px 14px;font-weight:750}
+.nav button.active,.category-tabs button.active{background:var(--primary);color:white;border-color:var(--primary)}
 .page{display:none}.page.active{display:block}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.panel-title h2,.panel h2{font-size:calc(17px*var(--text-scale,1));margin:0 0 8px}
-.muted,.small{color:var(--muted);font-size:calc(12px*var(--text-scale,1))}
-.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:10px;font-weight:650;font-size:calc(14px*var(--text-scale,1))}
+.panel-title h2,.panel h2{font-size:17px;margin:0 0 8px}
+.muted,.small{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:10px;font-weight:650}
 .btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
 .btn.soft{background:var(--soft);color:var(--deep)}
 .btn.danger{color:#b42318}
-.btn.small{padding:6px 9px;font-size:calc(12px*var(--text-scale,1))}
+.btn.small{padding:6px 9px;font-size:12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field label{font-size:calc(12px*var(--text-scale,1));font-weight:750;color:var(--muted)}
+.field label{font-size:12px;font-weight:750;color:var(--muted)}
 input,select{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);min-width:0}
 input[type=checkbox]{width:auto;accent-color:var(--primary)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2,.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .wide{grid-column:1/-1}
 .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;align-items:end}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -68,103 +61,84 @@ input[type=checkbox]{width:auto;accent-color:var(--primary)}
 .cards.rail .card{padding:8px;gap:6px}
 .cards.rail .appicon{width:34px;height:34px;flex-basis:34px;font-size:20px}
 .cards.rail .info h3{font-size:12px}
-.cards.rail .actions .btn{padding:5px 7px}
 .card{min-width:0;border:1px solid var(--border);border-radius:15px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow)}
 .cardtop{display:flex;align-items:center;gap:9px;min-width:0}
-.appicon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:calc(24px*var(--text-scale,1))}
+.appicon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:24px}
 .info{min-width:0;flex:1}
-.info h3{font-size:calc(14px*var(--text-scale,1));margin:0 0 5px;overflow-wrap:anywhere}
-.info p{font-size:calc(11px*var(--text-scale,1));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.info h3{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+.info p{font-size:11px;color:var(--muted);margin:0;overflow-wrap:anywhere}
 .actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
 .star{border:0;background:transparent;color:#c68c14;font-size:22px;padding:0}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{background:var(--soft);padding:13px;border-radius:13px}
-.stat b{display:block;font-size:calc(25px*var(--text-scale,1))}
+.stat b{display:block;font-size:25px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin:7px 0}
 .itemmain{display:flex;align-items:center;gap:10px;min-width:0}
 .empty{padding:25px;text-align:center;border:1px dashed var(--border);border-radius:13px;color:var(--muted);grid-column:1/-1}
-.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.theme{padding:10px 5px;background:var(--panel);border:1px solid var(--border);border-radius:12px;color:var(--text);min-width:0}
-.theme.active{outline:2px solid var(--primary);background:var(--soft)}
-.dot{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 5px;background:var(--sw)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;padding:11px 16px;border-radius:12px;display:none;z-index:3000;max-width:90%}
-#mgrList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.mgr-entry{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--panel);min-width:0}
-.mgr-content{min-width:0}
-.mgr-head{display:flex;gap:10px;align-items:center;min-width:0}
-.mgr-meta{min-width:0;overflow-wrap:anywhere}
-.mgr-url{font-size:calc(11px*var(--text-scale,1));color:var(--muted);overflow-wrap:anywhere;margin-top:6px}
-.mgr-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.path-badge{display:inline-flex;border-radius:99px;padding:3px 7px;font-size:calc(10px*var(--text-scale,1));font-weight:800;border:1px solid var(--border);background:var(--soft);margin-top:4px}
+.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 12px}
+.category-tabs button{padding:9px 14px;flex-shrink:0}
+.category-tabs button span{font-size:11px;opacity:.8;margin-left:4px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;padding:11px 16px;border-radius:12px;display:none;z-index:5000;max-width:90%}
+.chart-wrap{width:100%;height:350px;overflow-x:auto;overflow-y:hidden}
+.chart-wrap canvas{display:block;max-width:none;height:100%}
+.chart-table{width:100%;border-collapse:collapse}
+.chart-table td,.chart-table th{padding:9px;border-bottom:1px solid var(--border);text-align:left}
+.path-badge{display:inline-flex;border-radius:99px;padding:3px 7px;font-size:10px;font-weight:800;border:1px solid var(--border);background:var(--soft);margin-top:4px}
 .path-badge.ok{background:#e0f6e8;color:#176b37}
 .path-badge.bad{background:#ffebeb;color:#a51d1d}
-.chart-wrap{width:100%;height:350px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
-.chart-wrap canvas{display:block;max-width:none;height:100%}
-
-/* App overlay and floating windows */
 #appWindowLayer{position:fixed;inset:0;z-index:2000;pointer-events:none;overflow:hidden}
 .app-window{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(850px,calc(100vw - 24px));height:min(650px,calc(100dvh - 80px));min-width:280px;min-height:200px;display:flex;flex-direction:column;overflow:hidden;resize:both;pointer-events:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 45px #0005}
-.app-window.maximized{left:4px!important;top:4px!important;transform:none!important;width:calc(100vw - 8px)!important;height:calc(100dvh - 8px)!important;max-width:none;max-height:none;resize:none;border-radius:10px}
+.app-window.maximized{left:4px!important;top:4px!important;transform:none!important;width:calc(100vw - 8px)!important;height:calc(100dvh - 8px)!important;resize:none}
 .app-window.minimized{display:none}
 .app-window-header{min-height:46px;display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--primary);color:white;cursor:move;user-select:none;touch-action:none;flex-shrink:0}
-.app-window-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-window-title{flex:1;min-width:0;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-window-controls{display:flex;gap:5px;flex-shrink:0}
 .app-window-controls button{width:32px;height:30px;padding:0;border:1px solid #ffffff55;border-radius:7px;background:#ffffff20;color:white;font-size:17px;font-weight:bold}
 .app-window-controls .window-close:hover{background:#c62828}
 .app-window-body{flex:1;min-height:0;position:relative;background:var(--panel)}
 .app-window-body iframe{display:block;width:100%;height:100%;border:0;background:white}
-.app-window-loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--panel);color:var(--text);pointer-events:none;z-index:1}
-.app-window.fullscreen{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100dvh!important;max-width:none;max-height:none;min-width:0;min-height:0;resize:none;border:0;border-radius:0}
-.app-window.fullscreen .app-window-header{min-height:48px}
-#minimizedApps{position:fixed;z-index:2500;bottom:8px;left:8px;right:8px;display:flex;gap:7px;align-items:center;overflow-x:auto;padding:7px;border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:0 3px 18px #0002}
+.app-window.fullscreen{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100dvh!important;resize:none;border:0;border-radius:0}
+#minimizedApps{position:fixed;z-index:2500;bottom:8px;left:8px;right:8px;display:flex;gap:7px;overflow-x:auto;padding:7px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
 #minimizedApps:empty{display:none}
-.minimized-app-button{flex:0 0 auto;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:9px;padding:8px 11px;font-weight:700}
-
-/* Dashboard display controls */
+.minimized-app-button{flex:0 0 auto;border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:9px;padding:8px 11px;font-weight:700}
 .dashboard-actions{justify-content:flex-end}
-.layout-state{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--soft);color:var(--deep);border-radius:999px;padding:7px 10px;font-size:calc(11px*var(--text-scale,1));font-weight:750;white-space:nowrap}
-.display-panel{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:11px 15px}
-.display-control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.display-label{font-weight:750;white-space:nowrap}
-.display-label strong{display:inline-block;min-width:47px;text-align:center;background:var(--soft);color:var(--deep);border-radius:8px;padding:5px 7px;margin-left:4px}
+.layout-state{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--soft);color:var(--deep);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:750}
 .size-btn{min-width:38px;padding:7px 10px;font-weight:800}
-.display-hint{margin-left:auto}
-@media(max-width:900px){
- .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
- .cards.compact{grid-template-columns:repeat(4,minmax(0,1fr))}
- .cards.large{grid-template-columns:repeat(2,minmax(0,1fr))}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .themes{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
+.floating-panel{position:fixed;z-index:4000;top:12px;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 15px 55px #0004;padding:14px;display:none}
+.floating-panel.open{display:block}
+.float-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
+.float-head h3{margin:0;font-size:16px}
+.float-close{width:34px;height:34px;border:0;border-radius:10px;background:#fee8e8;color:#b42318;font-size:22px;font-weight:bold}
+.float-body{display:grid;gap:12px}
+.control-box{border:1px solid var(--border);border-radius:12px;padding:11px}
+.control-box h4{margin:0 0 9px;font-size:13px}
+.control-box .row{margin-top:7px}
+.theme-choice{display:flex;align-items:center;gap:9px}
+.theme-dot{width:18px;height:18px;border-radius:50%;background:var(--primary);display:inline-block}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.compact{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.large{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
- .cards.split{grid-template-columns:1fr}
- .cards.icons{grid-template-columns:repeat(3,minmax(0,1fr))}
- .app{padding:8px}
- .cards,.cards.compact,.cards.large{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .cards.list{grid-template-columns:1fr}
- .toolbar,.formgrid,.grid2{grid-template-columns:1fr}
- .wide{grid-column:auto}
- .themes{grid-template-columns:repeat(3,minmax(0,1fr))}
- .brand h1{font-size:18px}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- #mgrList{grid-template-columns:1fr}
+ .app{padding:8px}.cards,.cards.compact,.cards.large{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cards.list{grid-template-columns:1fr}.cards.split{grid-template-columns:1fr}
+ .toolbar,.formgrid,.grid2{grid-template-columns:1fr}.wide{grid-column:auto}
+ .brand h1{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .app-window{left:5px;top:5px;transform:none;width:calc(100vw - 10px);height:calc(100dvh - 10px);min-width:0;min-height:180px;resize:none}
  .app-window-controls button{width:29px;height:29px}
- .display-panel{gap:10px}
- .display-control{width:100%;justify-content:space-between}
- .display-hint{margin-left:0}
  .dashboard-actions{justify-content:flex-start}
- .layout-state{white-space:normal}
+ .floating-panel{top:5px;max-height:calc(100dvh - 10px)}
 }
 </style>
-
-<!-- Central theme stylesheet: load AFTER the fallback styles above -->
 <link rel="stylesheet" href="/Myself/theme.css">
 </head>
-
 <body data-theme="forest">
 <div class="app" id="mainApp">
+
+<header>
+ <div class="brand">
+  <div class="logo">🌿</div>
+  <div><h1>Swayam LifeSuite</h1><p>Personal Governance Simplified</p></div>
+ </div>
+ <span class="small">My Digital Hub</span>
+</header>
 
 <nav class="nav">
 <button class="active" data-page="dashboard">🏠 Dashboard</button>
@@ -177,200 +151,268 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 
 <main>
 <section class="page active" id="page-dashboard">
-<div class="panel">
- <div class="panel-title">
-  <div><h2>🏠 Dashboard</h2><div class="small">Your apps and recent activity.</div></div>
-  <div class="row dashboard-actions">
-   <button class="btn size-btn" id="textDown" aria-label="Decrease text size" title="Decrease text size">A−</button>
-   <button class="btn size-btn" id="textUp" aria-label="Increase text size" title="Increase text size">A+</button>
-   <button class="btn size-btn" id="pageDown" aria-label="Decrease page zoom" title="Decrease page zoom">−</button>
-   <button class="btn size-btn" id="pageUp" aria-label="Increase page zoom" title="Increase page zoom">+</button>
-   <button class="btn primary" id="randomLayout">🔀</button>
-   <span class="layout-state" id="layoutLabel">Current layout: Auto-fit dashboard</span>
-   <button class="btn" id="randomTheme">🎨 Random theme</button>
-   <div class="display-label">🔎 Page zoom <strong id="pagePercent">100%</strong></div>
-   <div class="display-label">🔤 Text size <strong id="textPercent">100%</strong></div>
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>🏠 Dashboard</h2><div class="small">Your apps and recent activity.</div></div>
+   <div class="row dashboard-actions">
+    <button class="btn primary" id="dashboardSettings" title="Dashboard controls">⚙️ Settings</button>
+    <span class="layout-state" id="layoutLabel">Auto-fit dashboard</span>
+   </div>
   </div>
  </div>
-</div>
-
-<div class="panel">
- <div class="panel-title"><h2>⭐ Favourite apps</h2><button class="btn small" data-goto="store">Manage favourites →</button></div>
- <div id="dashFav" class="cards"></div>
-</div>
-
-<div class="panel">
- <div class="panel-title"><h2>🕘 Recently opened</h2><span class="small">Showing up to 10 most recent apps · includes last-opened date and time</span></div>
- <div id="dashRecent"></div>
-</div>
+ <div class="panel">
+  <div class="panel-title"><h2>⭐ Favourite apps</h2><button class="btn small" data-goto="store">Manage favourites →</button></div>
+  <div id="dashFav" class="cards"></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title"><h2>🕘 Recently opened</h2><span class="small">Up to 10 recent apps</span></div>
+  <div id="dashRecent"></div>
+ </div>
 </section>
 
 <section class="page" id="page-store">
-<div class="panel">
- <div class="panel-title">
-  <div><h2>🛍️ App Store</h2><div class="small">Load catalogue from apps-data.json or a shared JSON URL.</div></div>
-  <button class="btn" id="storeLoad">↻ Load JSON</button>
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>🛍️ App Store</h2><div class="small">Browse your apps by category.</div></div>
+   <div class="row">
+    <button class="btn" id="storeControls">🔎 Search & filters</button>
+    <button class="btn" id="storeLoad">↻ Load JSON</button>
+   </div>
+  </div>
+  <div class="category-tabs" id="storeCategoryTabs"></div>
+  <div class="between">
+   <span class="small" id="storeCount">0 apps</span>
+   <div class="row"><button class="btn small" id="storeFavAll">☆ Favourite visible</button><button class="btn small" id="storeUnfavAll">Remove favourites</button></div>
+  </div>
+  <div id="storeCards" class="cards"></div>
  </div>
- <div class="toolbar">
-  <div class="field"><label>Search catalogue</label><input id="storeSearch" placeholder="Search app name, category…"></div>
-  <div class="field"><label>Category</label><select id="storeCategory"><option value="all">All categories</option></select></div>
-  <div class="field"><label>Show</label><select id="storeFilter"><option value="all">All apps</option><option value="favorites">Favourites</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
- </div>
- <div class="between">
-  <span class="small" id="storeCount">0 apps</span>
-  <div class="row"><button class="btn small" id="storeFavAll">☆ Favourite visible</button><button class="btn small" id="storeUnfavAll">Remove favourites</button></div>
- </div>
- <div id="storeCards" class="cards"></div>
-</div>
 </section>
 
 <section class="page" id="page-manager">
-<div class="panel">
- <div class="panel-title">
-  <div><h2>📱 App Manager</h2><div class="small">Manage app catalogue and categories.</div></div>
-  <button class="btn primary" id="newApp">＋ Add app</button>
- </div>
- <div class="formgrid">
-  <div class="field"><label>App name *</label><input id="fName" placeholder="App name"></div>
-  <div class="field"><label>Emoji icon</label><input id="fIcon" value="📱" maxlength="8"></div>
-  <div class="field"><label>Category</label><select id="fCategory"></select></div>
-  <div class="field"><label>App URL / relative path</label><input id="fUrl" placeholder="./folder/app.html"></div>
-  <div class="field"><label>Status</label><select id="fEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-  <div class="field"><label>Favourite</label><select id="fFavorite"><option value="false">No</option><option value="true">Yes</option></select></div>
- </div>
- <div class="between">
-  <div class="row"><button class="btn primary" id="saveApp">Save app</button><button class="btn" id="clearForm">Clear form</button></div>
-  <span class="small" id="formMode">Add a new app</span>
- </div>
-</div>
-
-<div class="panel">
- <div class="toolbar">
-  <div class="field"><label>Search manager</label><input id="mgrSearch" placeholder="Search apps…"></div>
-  <div class="field"><label>Category</label><select id="mgrCategory"></select></div>
-  <div class="field"><label>Sort</label><select id="mgrSort"><option value="name">Name A–Z</option><option value="newest">Recently added</option><option value="favorites">Favourites first</option></select></div>
- </div>
- <div class="between">
-  <span class="small" id="mgrCount">0 apps</span>
-  <div class="row">
-   <button class="btn small" id="checkAllPaths">🔎 Check all paths</button>
-   <button class="btn small" id="selectVisible">Select visible</button>
-   <button class="btn small" id="clearSelected">Clear selection</button>
-   <button class="btn small danger" id="deleteSelected">Delete selected</button>
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>📱 App Manager</h2><div class="small">Select an app to manage its settings.</div></div>
+   <button class="btn primary" id="newApp">＋ Add new app</button>
   </div>
+  <div class="field">
+   <label>Select application</label>
+   <select id="managerAppSelect"><option value="">-- Select an app --</option></select>
+  </div>
+  <div id="managerEditor" style="display:none;margin-top:14px">
+   <div class="formgrid">
+    <div class="field"><label>App name *</label><input id="fName"></div>
+    <div class="field"><label>Emoji icon</label><input id="fIcon" value="📱" maxlength="8"></div>
+    <div class="field"><label>Category</label><select id="fCategory"></select></div>
+    <div class="field"><label>App URL / relative path</label><input id="fUrl" placeholder="./folder/app.html"></div>
+    <div class="field"><label>Status</label><select id="fEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+    <div class="field"><label>Favourite</label><select id="fFavorite"><option value="false">No</option><option value="true">Yes</option></select></div>
+   </div>
+   <div class="between">
+    <div class="row">
+     <button class="btn primary" id="saveApp">Save changes</button>
+     <button class="btn" id="clearForm">Clear</button>
+     <button class="btn" id="managerOpen">↗ Open app</button>
+    </div>
+    <span class="small" id="formMode"></span>
+   </div>
+   <div class="control-box">
+    <h4>App tools</h4>
+    <div class="row">
+     <button class="btn small" id="checkSelectedPath">🔎 Check path</button>
+     <button class="btn small" id="copySelected">⧉ Duplicate</button>
+     <button class="btn small" id="toggleSelected">Enable / Disable</button>
+     <button class="btn small danger" id="deleteSelectedApp">Delete app</button>
+    </div>
+    <div class="small" id="selectedPathStatus" style="margin-top:8px"></div>
+   </div>
+  </div>
+  <div id="managerEmpty" class="empty" style="margin-top:12px">Select an app above or choose Add new app.</div>
  </div>
- <div class="row" style="margin-bottom:10px">
-  <select id="bulkCategory" style="max-width:220px"><option value="">Move selected to…</option></select>
-  <button class="btn small" id="bulkMove">Move</button>
-  <button class="btn small" id="bulkEnable">Enable</button>
-  <button class="btn small" id="bulkDisable">Disable</button>
- </div>
- <div id="mgrList"></div>
-</div>
 </section>
 
 <section class="page" id="page-categories">
-<div class="panel">
- <h2>🗂️ Category Manager</h2>
- <div class="row"><input id="newCategory" placeholder="New category name" style="max-width:360px"><button class="btn primary" id="addCategory">＋ Add category</button></div>
- <div id="categoryList"></div>
-</div>
-<div class="panel"><h2>Category overview</h2><div id="categorySummary" class="stats"></div></div>
+ <div class="panel">
+  <h2>🗂️ Category Manager</h2>
+  <div class="control-box" style="margin:12px 0">
+   <h4>➕ Add category</h4>
+   <div class="row">
+    <input id="newCategory" placeholder="Enter new category name">
+    <button class="btn primary" id="addCategory">＋ Add</button>
+   </div>
+  </div>
+  <div class="control-box">
+   <h4>Manage existing category</h4>
+   <div class="field">
+    <label>Select category</label>
+    <select id="categorySelect"><option value="">-- Select category --</option></select>
+   </div>
+   <div id="categoryEditor" style="display:none;margin-top:12px">
+    <div class="small" id="categoryAppCount"></div>
+    <div class="field" style="margin-top:10px">
+     <label>Rename category</label>
+     <input id="renameCategory" placeholder="New category name">
+    </div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn primary" id="renameCategoryBtn">✏️ Rename</button>
+     <button class="btn danger" id="deleteCategoryBtn">🗑️ Delete category</button>
+    </div>
+    <p class="small">When deleting a category, its apps will be moved to the first remaining category.</p>
+   </div>
+   <div id="categoryEmpty" class="empty" style="margin-top:10px">Choose a category to manage it.</div>
+  </div>
+ </div>
 </section>
 
 <section class="page" id="page-charts">
-<div class="panel">
- <div class="panel-title">
-  <div><h2>📈 Catalogue analytics</h2><div class="small">Live statistics from current catalogue.</div></div>
-  <button class="btn" id="refreshCharts">↻ Refresh charts</button>
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>📈 Catalogue analytics</h2><div class="small">Live statistics from current catalogue.</div></div>
+   <button class="btn" id="refreshCharts">↻ Refresh charts</button>
+  </div>
+  <div id="chartStats" class="stats"></div>
  </div>
- <div id="chartStats" class="stats"></div>
-</div>
-<div class="panel">
- <div class="formgrid">
-  <div class="field"><label>Graph type</label><select id="chartType"><option value="bar">Vertical bar</option><option value="horizontal">Horizontal bar</option><option value="line">Line</option><option value="pie">Pie</option><option value="doughnut">Doughnut</option></select></div>
-  <div class="field"><label>Statistics</label><select id="chartMetric"><option value="category">Apps by category</option><option value="status">Enabled vs disabled</option><option value="favorites">Favourite vs other apps</option><option value="opens">Most opened apps</option></select></div>
+ <div class="panel">
+  <div class="formgrid">
+   <div class="field"><label>Graph type</label><select id="chartType"><option value="bar">Vertical bar</option><option value="horizontal">Horizontal bar</option><option value="line">Line</option><option value="pie">Pie</option><option value="doughnut">Doughnut</option></select></div>
+   <div class="field"><label>Statistics</label><select id="chartMetric"><option value="category">Apps by category</option><option value="status">Enabled vs disabled</option><option value="favorites">Favourite vs other apps</option><option value="opens">Most opened apps</option></select></div>
+  </div>
+  <div class="chart-wrap"><canvas id="statsCanvas" width="1000" height="350"></canvas></div>
  </div>
- <div class="chart-wrap"><canvas id="statsCanvas" width="1000" height="350"></canvas></div>
-</div>
-<div class="panel"><h2>📋 Category statistics</h2><div id="chartTable"></div></div>
+ <div class="panel"><h2>📋 Category statistics</h2><div id="chartTable"></div></div>
 </section>
 
 <section class="page" id="page-settings">
-<div class="panel">
- <h2>🌐 JSON catalogue source</h2>
- <div class="field"><label>Shared JSON URL (or ./apps-data.json)</label><input id="jsonUrl" placeholder="./apps-data.json"></div>
- <div class="between">
-  <div class="row">
-   <button class="btn primary" id="fetchJson">Fetch / reload from URL</button>
-   <button class="btn" id="pickJson">Choose local JSON</button>
-   <input id="jsonFile" type="file" accept=".json,.txt,application/json" hidden>
-  </div>
-  <button class="btn" id="mergeJson">Merge selected JSON</button>
- </div>
- <p class="small">Automatic fetch requires a hosted URL that permits CORS. Relative app paths resolve from this HTML file.</p>
-</div>
-
-<div class="panel">
- <div class="panel-title">
-  <div><h2>🎨 Nature themes</h2><div class="small">Themes are managed centrally and shared with compatible Swayam child pages.</div></div>
-  <button class="btn small" id="reloadThemes">↻ Refresh themes</button>
- </div>
- <div id="themeStatus" class="small" style="margin-bottom:10px"></div>
- <div class="themes" id="themes"></div>
-</div>
-
-<div class="grid2">
  <div class="panel">
-  <h2>💾 Export / backup</h2>
-  <div class="row">
-   <button class="btn primary" id="backupJson">Full JSON backup</button>
-   <button class="btn" id="exportJson">Apps JSON</button>
-   <button class="btn" id="exportCsv">CSV</button>
-   <button class="btn" id="exportHtml">HTML report</button>
+  <h2>🌐 JSON catalogue source</h2>
+  <div class="field"><label>Shared JSON URL</label><input id="jsonUrl" placeholder="./apps-data.json"></div>
+  <div class="between">
+   <div class="row">
+    <button class="btn primary" id="fetchJson">Fetch / reload URL</button>
+    <button class="btn" id="pickJson">Choose local JSON</button>
+    <input id="jsonFile" type="file" accept=".json,.txt,application/json" hidden>
+   </div>
+   <button class="btn" id="mergeJson">Merge selected JSON</button>
   </div>
+  <p class="small">Automatic fetch requires a hosted URL that permits CORS. Relative app paths resolve from this HTML file.</p>
  </div>
- <div class="panel">
-  <h2>🗄️ SQLite database</h2>
-  <p class="small">Creates/imports SQLite using sql.js. First use needs internet.</p>
-  <div class="row">
-   <button class="btn primary" id="exportSqlite">Export SQLite</button>
-   <button class="btn" id="importSqliteBtn">Import SQLite</button>
-   <input id="sqliteFile" type="file" accept=".sqlite,.db,application/octet-stream" hidden>
-  </div>
-  <div class="small" id="sqliteStatus">SQLite library not loaded yet.</div>
- </div>
-</div>
 
-<div class="panel">
- <h2>🛠️ Preferences</h2>
+ <div class="panel">
+  <h2>🎨 Nature theme</h2>
+  <div class="field">
+   <label>Select theme</label>
+   <select id="themeSelect"><option value="">Loading themes…</option></select>
+  </div>
+  <div class="between">
+   <span class="small" id="themeStatus"></span>
+   <div class="row">
+    <button class="btn" id="applyTheme">Apply theme</button>
+    <button class="btn" id="randomTheme">🎲 Random theme</button>
+    <button class="btn small" id="reloadThemes">↻ Refresh</button>
+   </div>
+  </div>
+ </div>
+
  <div class="grid2">
-  <div class="field"><label>Default app card size</label><select id="prefLayout"><option value="grid">Standard grid</option><option value="compact">Compact cards</option><option value="large">Large cards</option><option value="list">List view</option><option value="icons">Icons only</option><option value="split">Split view</option><option value="dashboard">Auto-fit dashboard</option><option value="horizontal">Horizontal scroll</option><option value="rail">Compact rail</option></select></div>
-  <div class="field"><label>Text size</label><select id="prefFont"><option>13px</option><option selected>14px</option><option>16px</option><option>18px</option></select></div>
-  <div class="field"><label>Default app opening mode</label><select id="prefOpenMode"><option value="fullscreen">Full Window (covers page)</option><option value="floating">Floating Window</option></select></div>
+  <div class="panel">
+   <h2>💾 Export / backup</h2>
+   <div class="row">
+    <button class="btn primary" id="backupJson">Full JSON backup</button>
+    <button class="btn" id="exportJson">Apps JSON</button>
+    <button class="btn" id="exportCsv">CSV</button>
+    <button class="btn" id="exportHtml">HTML report</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>🗄️ SQLite database</h2>
+   <p class="small">Creates/imports SQLite using sql.js. First use needs internet.</p>
+   <div class="row">
+    <button class="btn primary" id="exportSqlite">Export SQLite</button>
+    <button class="btn" id="importSqliteBtn">Import SQLite</button>
+    <input id="sqliteFile" type="file" accept=".sqlite,.db,application/octet-stream" hidden>
+   </div>
+   <div class="small" id="sqliteStatus">SQLite library not loaded yet.</div>
+  </div>
  </div>
- <p class="small">Full Window covers the complete LifeSuite screen. Floating Window opens a movable window over the page. Each window also has a Full/Floating switch.</p>
- <div class="between"><button class="btn" id="savePrefs">Save preferences</button><button class="btn danger" id="reset">Clear local app data</button></div>
-</div>
+
+ <div class="panel">
+  <h2>🛠️ Preferences</h2>
+  <div class="grid2">
+   <div class="field"><label>Default app card size</label><select id="prefLayout"><option value="grid">Standard grid</option><option value="compact">Compact cards</option><option value="large">Large cards</option><option value="list">List view</option><option value="icons">Icons only</option><option value="split">Split view</option><option value="dashboard">Auto-fit dashboard</option><option value="horizontal">Horizontal scroll</option><option value="rail">Compact rail</option></select></div>
+   <div class="field"><label>Text size</label><select id="prefFont"><option>13px</option><option selected>14px</option><option>16px</option><option>18px</option></select></div>
+   <div class="field"><label>Default app opening mode</label><select id="prefOpenMode"><option value="fullscreen">Full Window</option><option value="floating">Floating Window</option></select></div>
+  </div>
+  <div class="between">
+   <button class="btn" id="savePrefs">Save preferences</button>
+   <button class="btn danger" id="reset">Clear local app data</button>
+  </div>
+ </div>
 </section>
 </main>
-
 <footer>Swayam LifeSuite · Local-first app launcher</footer>
 </div>
 
-<div id="appWindowLayer" aria-label="Open application windows"></div>
-<div id="minimizedApps" aria-label="Minimized applications"></div>
+<!-- Dashboard floating controls -->
+<div class="floating-panel" id="dashboardPanel">
+ <div class="float-head"><h3>⚙️ Dashboard settings</h3><button class="float-close" data-close="dashboardPanel">×</button></div>
+ <div class="float-body">
+  <div class="control-box">
+   <h4>🔤 Text size</h4>
+   <div class="row">
+    <button class="btn" id="textDown">A−</button>
+    <b id="textPercent">100%</b>
+    <button class="btn" id="textUp">A+</button>
+   </div>
+  </div>
+  <div class="control-box">
+   <h4>🔎 Page zoom</h4>
+   <div class="row">
+    <button class="btn" id="pageDown">−</button>
+    <b id="pagePercent">100%</b>
+    <button class="btn" id="pageUp">+</button>
+   </div>
+  </div>
+  <div class="control-box">
+   <h4>🗂️ Card layout</h4>
+   <select id="dashLayout">
+    <option value="grid">Standard grid</option><option value="compact">Compact cards</option><option value="large">Large cards</option><option value="list">List view</option><option value="icons">Icons only</option><option value="split">Split view</option><option value="dashboard">Auto-fit dashboard</option><option value="horizontal">Horizontal scroll</option><option value="rail">Compact rail</option>
+   </select>
+   <div class="row"><button class="btn primary" id="applyDashLayout">Apply layout</button><button class="btn" id="randomLayout">🔀 Random layout</button></div>
+  </div>
+  <div class="control-box">
+   <h4>🎨 Quick theme</h4>
+   <select id="dashTheme"></select>
+   <div class="row"><button class="btn primary" id="applyDashTheme">Apply theme</button><button class="btn" id="randomDashTheme">Random theme</button></div>
+  </div>
+  <div class="control-box">
+   <h4>⚙️ Other settings</h4>
+   <button class="btn" data-goto="settings" id="goSettings">Open all settings →</button>
+  </div>
+ </div>
+</div>
+
+<!-- App Store floating controls -->
+<div class="floating-panel" id="storePanel">
+ <div class="float-head"><h3>🔎 App Store search & filters</h3><button class="float-close" data-close="storePanel">×</button></div>
+ <div class="float-body">
+  <div class="field"><label>Search catalogue</label><input id="storeSearch" placeholder="Search app name, category…"></div>
+  <div class="field"><label>Show apps</label><select id="storeFilter"><option value="all">All apps</option><option value="favorites">Favourites</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+  <div class="control-box">
+   <h4>Bulk favourite controls</h4>
+   <div class="row"><button class="btn primary" id="storeFavAllModal">☆ Favourite matching apps</button><button class="btn" id="storeUnfavAllModal">Remove favourites</button></div>
+  </div>
+ </div>
+</div>
+
+<div id="appWindowLayer"></div>
+<div id="minimizedApps"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- Load central theme engine BEFORE the LifeSuite script -->
 <script src="/Myself/theme.js"></script>
-
 <script>
 "use strict";
 
 const KEY="swayam_lifesuite_v6";
 const THEME_STORAGE_KEY="swayam_nature_theme";
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -384,1474 +426,696 @@ const FALLBACK_THEMES=[
  ["fire","🔥 Fire","#d74c24"],["earth","🌍 Earth","#887044"]
 ];
 
-/* -------------------------------------------------------
-   CENTRAL THEME INTEGRATION
-   Expected API:
-   window.SwayamTheme.getThemes()
-   window.SwayamTheme.getCurrent()
-   window.SwayamTheme.apply(themeId)
-   Event: swayam:themechange
-------------------------------------------------------- */
-
-function themeApi(){
- return window.SwayamTheme||null;
-}
-
-function themeIdFromValue(value){
- if(typeof value==="string")return value;
- if(value&&typeof value==="object"){
-  return String(value.id||value.value||value.key||value.theme||"");
- }
+function themeApi(){return window.SwayamTheme||null}
+function themeIdFromValue(v){
+ if(typeof v==="string")return v;
+ if(v&&typeof v==="object")return String(v.id||v.value||v.key||v.theme||"");
  return "";
 }
-
 function getCentralThemeId(){
  try{
-  const api=themeApi();
-  if(api&&typeof api.getCurrent==="function"){
-   const id=themeIdFromValue(api.getCurrent());
-   if(id)return id;
+  let a=themeApi();
+  if(a&&typeof a.getCurrent==="function"){
+   let id=themeIdFromValue(a.getCurrent());if(id)return id;
   }
- }catch(e){console.warn("Theme current lookup failed:",e)}
- try{
-  return localStorage.getItem(THEME_STORAGE_KEY)||document.body.dataset.theme||"forest";
- }catch(e){
-  return document.body.dataset.theme||"forest";
- }
+ }catch(e){}
+ try{return localStorage.getItem(THEME_STORAGE_KEY)||document.body.dataset.theme||"forest"}
+ catch(e){return "forest"}
 }
-
 function normalizeThemeItem(item,index){
- if(typeof item==="string"){
-  return {id:item,label:item,icon:"🎨",color:"var(--primary)"};
- }
- if(Array.isArray(item)){
-  return {id:String(item[0]||"theme-"+index),label:String(item[1]||item[0]||"Theme"),icon:"🎨",color:item[2]||"var(--primary)"};
- }
+ if(typeof item==="string")return{id:item,label:item,icon:"🎨",color:"var(--primary)"};
+ if(Array.isArray(item))return{id:String(item[0]||"theme-"+index),label:String(item[1]||item[0]),icon:"🎨",color:item[2]||"var(--primary)"};
  if(!item||typeof item!=="object")return null;
-
- const id=String(item.id||item.value||item.key||item.theme||"");
+ let id=String(item.id||item.value||item.key||item.theme||"");
  if(!id)return null;
-
- const colors=item.colors||{};
- return {
-  id,
-  label:String(item.label||item.title||item.name||id),
-  icon:String(item.icon||item.emoji||"🎨"),
-  color:item.primary||item.color||colors.primary||"var(--primary)"
- };
+ let colors=item.colors||{};
+ return{id,label:String(item.label||item.title||item.name||id),icon:String(item.icon||item.emoji||"🎨"),color:item.primary||item.color||colors.primary||"var(--primary)"};
 }
-
 function getCentralThemes(){
  try{
-  const api=themeApi();
-  if(api&&typeof api.getThemes==="function"){
-   const result=api.getThemes();
-   if(Array.isArray(result)){
-    const list=result.map(normalizeThemeItem).filter(Boolean);
-    if(list.length)return list;
-   }
+  let a=themeApi();
+  if(a&&typeof a.getThemes==="function"){
+   let r=a.getThemes();
+   if(Array.isArray(r)){let list=r.map(normalizeThemeItem).filter(Boolean);if(list.length)return list}
   }
- }catch(e){console.warn("Central theme list unavailable:",e)}
+ }catch(e){}
  return FALLBACK_THEMES.map(normalizeThemeItem);
 }
-
 function applyCentralTheme(id){
- if(!id)return false;
- const api=themeApi();
-
+ if(!id)return;
  try{
-  if(api&&typeof api.apply==="function"){
-   api.apply(id);
-   try{localStorage.setItem(THEME_STORAGE_KEY,id)}catch(e){}
-   syncThemeInterface();
-   return true;
-  }
- }catch(e){
-  console.warn("Central theme apply failed:",e);
- }
-
- /* Fallback only if the shared theme engine is unavailable. */
- document.body.dataset.theme=id;
- try{localStorage.setItem(THEME_STORAGE_KEY,id)}catch(e){}
+  let a=themeApi();
+  if(a&&typeof a.apply==="function")a.apply(id);
+  document.body.dataset.theme=id;
+  localStorage.setItem(THEME_STORAGE_KEY,id);
+ }catch(e){document.body.dataset.theme=id}
  syncThemeInterface();
- return false;
 }
-
+function fillThemeSelects(){
+ let themes=getCentralThemes(),current=getCentralThemeId();
+ ["themeSelect","dashTheme"].forEach(id=>{
+  let el=$(id);if(!el)return;
+  el.innerHTML=themes.map(t=>`<option value="${esc(t.id)}">${esc(t.icon)} ${esc(t.label)}</option>`).join("");
+  el.value=themes.some(t=>t.id===current)?current:themes[0]?.id||"";
+ });
+}
 function syncThemeInterface(){
- const current=getCentralThemeId();
- const status=$("themeStatus");
- if(status){
-  status.textContent=themeApi()
-   ?"Central theme engine connected · Current theme: "+current
-   :"Central theme engine not detected · Using fallback theme controls.";
- }
- renderThemes();
+ let current=getCentralThemeId();
+ if($("themeStatus"))$("themeStatus").textContent=(themeApi()?"Central theme engine connected":"Fallback theme controls")+" · Current: "+current;
+ fillThemeSelects();
 }
-
-function renderThemes(){
- const container=$("themes");
- if(!container)return;
-
- const current=getCentralThemeId();
- const themes=getCentralThemes();
-
- container.innerHTML=themes.map(t=>`
-  <button class="theme ${current===t.id?"active":""}" data-central-theme="${esc(t.id)}"
-   title="Apply ${esc(t.label)}">
-   <span class="dot" style="--sw:${esc(t.color)}"></span>
-   ${esc(t.icon)} ${esc(t.label)}
-   ${current===t.id?" ✓":""}
-  </button>
- `).join("")||'<div class="empty">No themes available.</div>';
-}
-
-window.addEventListener("swayam:themechange",()=>{
- syncThemeInterface();
-});
-
-window.addEventListener("storage",e=>{
- if(e.key===THEME_STORAGE_KEY)syncThemeInterface();
-});
-
-/* Initialize the theme from the central theme engine. */
-(function initializeCentralTheme(){
- const current=getCentralThemeId();
- if(themeApi()&&typeof themeApi().apply==="function"){
-  try{themeApi().apply(current)}catch(e){console.warn("Initial theme apply failed:",e)}
- }else{
-  document.body.dataset.theme=current;
- }
+window.addEventListener("swayam:themechange",syncThemeInterface);
+window.addEventListener("storage",e=>{if(e.key===THEME_STORAGE_KEY)syncThemeInterface()});
+(function(){
+ let id=getCentralThemeId();
+ try{if(themeApi()?.apply)themeApi().apply(id);else document.body.dataset.theme=id}catch(e){document.body.dataset.theme=id}
 })();
 
-/* -------------------------------------------------------
-   APPLICATION STATE
-------------------------------------------------------- */
-
 function blank(){
- return {
+ return{
   apps:[],
   groups:["Personal","Family","Work","Health","Learning","Tools","Creativity","Travel","Entertainment","Other"],
-  recent:[],
-  fontSize:"14px",
-  layout:"dashboard",
-  textScale:100,
-  pageScale:100,
-  jsonUrl:"",
-  openMode:"fullscreen"
+  recent:[],fontSize:"14px",layout:"dashboard",textScale:100,pageScale:100,jsonUrl:"",openMode:"fullscreen"
  };
 }
-
 function load(){
  try{
-  let x=JSON.parse(localStorage.getItem(KEY)||"null")||
-        JSON.parse(localStorage.getItem("swayam_lifesuite_v5")||"null");
+  let x=JSON.parse(localStorage.getItem(KEY)||"null")||JSON.parse(localStorage.getItem("swayam_lifesuite_v5")||"null");
   if(!x||typeof x!=="object")return blank();
-
-  let v={...blank(),...x,openMode:x.openMode||"fullscreen"};
+  let v={...blank(),...x};
   v.textScale=Math.max(80,Math.min(160,Number(v.textScale)||100));
   v.pageScale=Math.max(80,Math.min(140,Number(v.pageScale)||100));
+  v.apps=Array.isArray(v.apps)?v.apps:[];
+  v.groups=Array.isArray(v.groups)?v.groups:blank().groups;
+  v.recent=Array.isArray(v.recent)?v.recent:[];
   return v;
- }catch{return blank()}
+ }catch(e){return blank()}
 }
-
-let state=load(),editing=null,selected=new Set(),catalogueFile=null,sqliteModule=null;
+let state=load(),editing=null,catalogueFile=null,sqliteModule=null;
 const pathStatus=new Map();
-
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(state))}
- catch{toast("Storage full; export a backup.")}
+ catch(e){toast("Storage full; export a backup.")}
 }
-
 function toast(s){
- $("toast").textContent=s;
- $("toast").style.display="block";
- clearTimeout(toast.t);
- toast.t=setTimeout(()=>$("toast").style.display="none",2600);
+ $("toast").textContent=s;$("toast").style.display="block";
+ clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",2600);
 }
-
 function normalize(data,merge=false){
  let incoming=Array.isArray(data)?data:data&&Array.isArray(data.apps)?data.apps:null;
  if(!incoming)throw Error("JSON must be an app array or contain an apps array.");
-
  let old=new Map(state.apps.map(a=>[String(a.id),a]));
  let groups=Array.isArray(data.groups)?data.groups:Array.isArray(data.categories)?data.categories:[];
  state.groups=[...new Set([...state.groups,...groups.filter(x=>typeof x==="string").map(x=>x.trim()).filter(Boolean)])];
-
  let next=merge?[...state.apps]:[];
-
  incoming.forEach((a,i)=>{
   if(!a||!String(a.name||"").trim())return;
-
   let id=String(a.id||"app_"+Date.now().toString(36)+"_"+i);
-  let prev=old.get(id);
-  let cat=String(a.category||prev?.category||"Other");
-
+  let prev=old.get(id),cat=String(a.category||prev?.category||"Other");
   if(!state.groups.includes(cat))state.groups.push(cat);
-
   let record={
-   id,
-   name:String(a.name).trim(),
-   icon:String(a.icon||prev?.icon||"📱"),
-   category:cat,
-   url:String(a.url??prev?.url??""),
+   id,name:String(a.name).trim(),icon:String(a.icon||prev?.icon||"📱"),
+   category:cat,url:String(a.url??prev?.url??""),
    favorite:prev?!!prev.favorite:!!a.favorite,
    enabled:prev?prev.enabled!==false:a.enabled!==false,
    created:Number(prev?.created||a.created)||Date.now()+i,
    lastOpened:prev?.lastOpened||a.lastOpened||"",
    openCount:Number(prev?.openCount??a.openCount)||0
   };
-
   let ix=next.findIndex(x=>String(x.id)===id);
-
-  if(merge&&ix>=0){
-   next[ix]={...next[ix],...record,
-    favorite:!!next[ix].favorite,
-    enabled:next[ix].enabled!==false,
-    openCount:Number(next[ix].openCount)||0
-   };
-  }else next.push(record);
+  if(merge&&ix>=0)next[ix]={...next[ix],...record,favorite:!!next[ix].favorite,enabled:next[ix].enabled!==false,openCount:Number(next[ix].openCount)||0};
+  else next.push(record);
  });
-
- state.apps=next;
- state.source="Catalogue loaded · "+new Date().toLocaleString();
- save();
- refresh();
+ state.apps=next;state.source="Catalogue loaded · "+new Date().toLocaleString();
+ save();refresh();
 }
-
-/* -------------------------------------------------------
-   NAVIGATION AND REFRESH
-------------------------------------------------------- */
 
 function setPage(p){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+p));
+ closeAllPanels();
  if(p==="settings")syncThemeInterface();
  if(p==="charts")renderCharts();
  window.scrollTo({top:0,behavior:"smooth"});
 }
-
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setPage(b.dataset.goto));
 
+function openPanel(id){
+ closeAllPanels();
+ $(id)?.classList.add("open");
+}
+function closeAllPanels(){document.querySelectorAll(".floating-panel").forEach(x=>x.classList.remove("open"))}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close)?.classList.remove("open"));
+$("dashboardSettings").onclick=()=>openPanel("dashboardPanel");
+$("storeControls").onclick=()=>openPanel("storePanel");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAllPanels()});
+
 function fillSelect(id,all=false){
- let el=$(id),old=el.value;
- el.innerHTML=(all?'<option value="all">All categories</option>':"")+
-  state.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+ let el=$(id);if(!el)return;
+ let old=el.value;
+ el.innerHTML=(all?'<option value="all">All categories</option>':'')+
+ state.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
  if([...el.options].some(o=>o.value===old))el.value=old;
 }
-
 function refresh(){
  state.groups=[...new Set([...state.groups,...state.apps.map(a=>a.category).filter(Boolean)])];
-
- ["fCategory","mgrCategory"].forEach(id=>fillSelect(id,id==="mgrCategory"));
-
- let el=$("bulkCategory"),old=el.value;
- el.innerHTML='<option value="">Move selected to…</option>'+
-  state.groups.map(g=>`<option>${esc(g)}</option>`).join("");
- if(state.groups.includes(old))el.value=old;
-
- old=$("storeCategory").value;
- $("storeCategory").innerHTML='<option value="all">All categories</option>'+
-  state.groups.map(g=>`<option>${esc(g)}</option>`).join("");
- if([...$("storeCategory").options].some(o=>o.value===old))$("storeCategory").value=old;
-
- renderDashboard();
- renderStore();
- renderManager();
- renderCategories();
-
+ fillSelect("fCategory");
+ fillSelect("categorySelect");
+ renderDashboard();renderStore();renderManager();renderCategories();
  if($("page-charts").classList.contains("active"))renderCharts();
-
- applyCardLayout();
+ applyCardLayout();applyDisplaySettings();
  $("jsonUrl").value=state.jsonUrl||"";
- applyDisplaySettings();
 }
 
-/* -------------------------------------------------------
-   APP CARDS AND DASHBOARD
-------------------------------------------------------- */
-
+/* APP CARDS */
 function card(a){
  return `<article class="card">
-  <div class="cardtop">
-   <div class="appicon">${esc(a.icon)}</div>
-   <div class="info"><h3>${esc(a.name)}</h3>
-    <p>${esc(a.category)}${a.lastOpened?" · Last: "+esc(new Date(a.lastOpened).toLocaleString()):""}</p>
-   </div>
-   <button class="star" data-act="fav" data-id="${esc(a.id)}">${a.favorite?"★":"☆"}</button>
-  </div>
-  <div class="actions">
-   <button class="btn primary small" data-act="open" data-id="${esc(a.id)}">↗ Open</button>
-   <button class="btn small" data-act="edit" data-id="${esc(a.id)}">⚙ Manage</button>
-  </div>
+ <div class="cardtop"><div class="appicon">${esc(a.icon)}</div>
+ <div class="info"><h3>${esc(a.name)}</h3><p>${esc(a.category)}${a.lastOpened?" · Last: "+esc(new Date(a.lastOpened).toLocaleString()):""}</p></div>
+ <button class="star" data-act="fav" data-id="${esc(a.id)}">${a.favorite?"★":"☆"}</button></div>
+ <div class="actions"><button class="btn primary small" data-act="open" data-id="${esc(a.id)}">↗ Open</button><button class="btn small" data-act="edit" data-id="${esc(a.id)}">⚙ Manage</button></div>
  </article>`;
 }
-
 const LAYOUTS=[
- {id:"list",name:"List view"},
- {id:"icons",name:"Icons only"},
- {id:"split",name:"Split view"},
- {id:"dashboard",name:"Auto-fit dashboard"},
- {id:"horizontal",name:"Horizontal scroll"},
+ {id:"grid",name:"Standard grid"},{id:"compact",name:"Compact cards"},
+ {id:"large",name:"Large cards"},{id:"list",name:"List view"},
+ {id:"icons",name:"Icons only"},{id:"split",name:"Split view"},
+ {id:"dashboard",name:"Auto-fit dashboard"},{id:"horizontal",name:"Horizontal scroll"},
  {id:"rail",name:"Compact rail"}
 ];
-
-function layoutName(id){
- return LAYOUTS.find(x=>x.id===id)?.name||
-  ({grid:"Standard grid",compact:"Compact cards",large:"Large cards"}[id]||"Auto-fit dashboard");
-}
-
+function layoutName(id){return LAYOUTS.find(x=>x.id===id)?.name||"Auto-fit dashboard"}
 function applyCardLayout(){
  ["dashFav","storeCards"].forEach(id=>{
-  let el=$(id);
-  if(el)el.className="cards "+(state.layout&&state.layout!=="grid"?state.layout:"");
+  let el=$(id);if(el)el.className="cards "+(state.layout&&state.layout!=="grid"?state.layout:"");
  });
-
  if($("prefLayout"))$("prefLayout").value=state.layout||"grid";
- if($("layoutLabel"))$("layoutLabel").textContent="Current layout: "+layoutName(state.layout);
+ if($("dashLayout"))$("dashLayout").value=state.layout||"dashboard";
+ $("layoutLabel").textContent="Current layout: "+layoutName(state.layout);
 }
-
 function applyDisplaySettings(){
  document.documentElement.style.setProperty("--font",state.fontSize||"14px");
  document.documentElement.style.setProperty("--text-scale",(Number(state.textScale)||100)/100);
  document.documentElement.style.setProperty("--page-zoom",(Number(state.pageScale)||100)/100);
-
- if($("textPercent"))$("textPercent").textContent=(Number(state.textScale)||100)+"%";
- if($("pagePercent"))$("pagePercent").textContent=(Number(state.pageScale)||100)+"%";
+ $("textPercent").textContent=(Number(state.textScale)||100)+"%";
+ $("pagePercent").textContent=(Number(state.pageScale)||100)+"%";
  if($("prefFont"))$("prefFont").value=state.fontSize||"14px";
 }
-
 function renderDashboard(){
- $("dashFav").innerHTML=state.apps.filter(a=>a.favorite&&a.enabled).map(card).join("")||
-  '<div class="empty">No favourites yet. Choose apps in App Store.</div>';
-
+ $("dashFav").innerHTML=state.apps.filter(a=>a.favorite&&a.enabled).map(card).join("")||'<div class="empty">No favourites yet. Choose apps in App Store.</div>';
  let recent=state.recent.map(id=>state.apps.find(a=>String(a.id)===String(id))).filter(Boolean).slice(0,10);
-
  $("dashRecent").innerHTML=recent.map(a=>`
-  <div class="item">
-   <div class="itemmain">
-    <div class="appicon">${esc(a.icon)}</div>
-    <div><b>${esc(a.name)}</b>
-     <div class="small">${esc(a.category)} · Last opened: ${a.lastOpened?esc(new Date(a.lastOpened).toLocaleString()):"Not recorded"} · Opens: ${a.openCount||0}</div>
-    </div>
-   </div>
-   <button class="btn primary small" data-act="open" data-id="${esc(a.id)}">Open</button>
-  </div>
- `).join("")||'<div class="empty">No recently opened apps yet.</div>';
+ <div class="item"><div class="itemmain"><div class="appicon">${esc(a.icon)}</div>
+ <div><b>${esc(a.name)}</b><div class="small">${esc(a.category)} · Last opened: ${a.lastOpened?esc(new Date(a.lastOpened).toLocaleString()):"Not recorded"} · Opens: ${a.openCount||0}</div></div></div>
+ <button class="btn primary small" data-act="open" data-id="${esc(a.id)}">Open</button></div>`).join("")||'<div class="empty">No recently opened apps yet.</div>';
 }
 
+/* APP STORE: CATEGORY TABS + FLOATING FILTERS */
+let activeStoreCategory="all";
+function renderStoreTabs(){
+ let tabs=[{id:"all",name:"All",count:state.apps.length},...state.groups.map(g=>({id:g,name:g,count:state.apps.filter(a=>a.category===g).length}))];
+ $("storeCategoryTabs").innerHTML=tabs.map(t=>`<button data-store-cat="${esc(t.id)}" class="${activeStoreCategory===t.id?"active":""}">${esc(t.name)} <span>${t.count}</span></button>`).join("");
+}
 function renderStore(){
- let q=$("storeSearch").value.toLowerCase();
- let cat=$("storeCategory").value;
- let filter=$("storeFilter").value;
-
- let arr=state.apps.filter(a=>
-  (!q||(a.name+" "+a.category+" "+a.icon).toLowerCase().includes(q))&&
-  (cat==="all"||a.category===cat)&&
-  (filter==="all"||(filter==="favorites"&&a.favorite)||(filter==="enabled"&&a.enabled)||(filter==="disabled"&&!a.enabled))
- );
-
+ let q=$("storeSearch").value.toLowerCase(),filter=$("storeFilter").value;
+ let arr=state.apps.filter(a=>(!q||(a.name+" "+a.category+" "+a.icon).toLowerCase().includes(q))&&
+ (activeStoreCategory==="all"||a.category===activeStoreCategory)&&
+ (filter==="all"||(filter==="favorites"&&a.favorite)||(filter==="enabled"&&a.enabled)||(filter==="disabled"&&!a.enabled)));
  $("storeCount").textContent=arr.length+" apps";
-
  $("storeCards").innerHTML=arr.map(a=>`
-  <article class="card">
-   <div class="cardtop">
-    <div class="appicon">${esc(a.icon)}</div>
-    <div class="info"><h3>${esc(a.name)}</h3><p>${esc(a.category)} · ${a.enabled?"Enabled":"Disabled"}</p></div>
-   </div>
-   <div class="actions">
-    <button class="btn ${a.favorite?"soft":""} small" data-act="fav" data-id="${esc(a.id)}">${a.favorite?"★ Favourite":"☆ Add favourite"}</button>
-    <button class="btn primary small" data-act="open" data-id="${esc(a.id)}" ${a.enabled?"":"disabled"}>Open</button>
-   </div>
-  </article>
+ <article class="card"><div class="cardtop"><div class="appicon">${esc(a.icon)}</div>
+ <div class="info"><h3>${esc(a.name)}</h3><p>${esc(a.category)} · ${a.enabled?"Enabled":"Disabled"}</p></div></div>
+ <div class="actions"><button class="btn ${a.favorite?"soft":""} small" data-act="fav" data-id="${esc(a.id)}">${a.favorite?"★ Favourite":"☆ Add favourite"}</button>
+ <button class="btn primary small" data-act="open" data-id="${esc(a.id)}" ${a.enabled?"":"disabled"}>Open</button></div></article>
  `).join("")||'<div class="empty">No apps match. Load a JSON catalogue or change filters.</div>';
+ renderStoreTabs();
 }
+$("storeCategoryTabs").onclick=e=>{
+ let b=e.target.closest("[data-store-cat]");if(!b)return;
+ activeStoreCategory=b.dataset.storeCat;renderStore();
+};
+$("storeSearch").oninput=renderStore;
+$("storeFilter").onchange=renderStore;
 
-function managerApps(){
- let q=$("mgrSearch").value.toLowerCase();
- let cat=$("mgrCategory").value;
- let sort=$("mgrSort").value;
-
- return state.apps.filter(a=>(a.name+" "+a.category).toLowerCase().includes(q)&&(cat==="all"||cat===a.category))
- .sort((a,b)=>sort==="newest"?b.created-a.created:
-  sort==="favorites"?Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name):
-  a.name.localeCompare(b.name));
+function bulkStoreFavorite(value){
+ let q=$("storeSearch").value.toLowerCase(),filter=$("storeFilter").value;
+ state.apps.filter(a=>(!q||(a.name+" "+a.category+" "+a.icon).toLowerCase().includes(q))&&
+ (activeStoreCategory==="all"||a.category===activeStoreCategory)&&
+ (filter==="all"||(filter==="favorites"&&a.favorite)||(filter==="enabled"&&a.enabled)||(filter==="disabled"&&!a.enabled)))
+ .forEach(a=>a.favorite=value);
+ save();refresh();
 }
+$("storeFavAll").onclick=$("storeFavAllModal").onclick=()=>bulkStoreFavorite(true);
+$("storeUnfavAll").onclick=$("storeUnfavAllModal").onclick=()=>bulkStoreFavorite(false);
+$("storeLoad").onclick=()=>$("jsonFile").click();
 
-function pathBadge(a){
- let s=pathStatus.get(a.id);
- if(!a.url)return '<span class="path-badge">⚠ No path</span>';
- if(!s)return '<span class="path-badge">? Not checked</span>';
- return s.state==="ok"?'<span class="path-badge ok">✓ File available</span>':
-  s.state==="missing"?`<span class="path-badge bad">✕ Missing / HTTP ${esc(s.code)}</span>`:
-  '<span class="path-badge">? Cannot verify (CORS/offline)</span>';
-}
-
+/* APP MANAGER: DROPDOWN-BASED */
 function renderManager(){
- let arr=managerApps();
- $("mgrCount").textContent=arr.length+" apps · "+selected.size+" selected";
-
- $("mgrList").innerHTML=arr.map(a=>`
-  <article class="mgr-entry">
-   <input type="checkbox" data-act="select" data-id="${esc(a.id)}" ${selected.has(a.id)?"checked":""}>
-   <div class="mgr-content">
-    <div class="mgr-head">
-     <div class="appicon">${esc(a.icon)}</div>
-     <div class="mgr-meta">
-      <b>${esc(a.name)}</b>
-      <div class="small">${esc(a.category)} · ${a.enabled?"Enabled":"Disabled"} · ${a.favorite?"★ Favourite":"Not favourite"}</div>
-      ${pathBadge(a)}
-     </div>
-    </div>
-    <div class="mgr-url">${esc(a.url||"No URL set")}</div>
-    <div class="mgr-actions">
-     <button class="btn small" data-act="checkpath" data-id="${esc(a.id)}">🔎 Check path</button>
-     <button class="btn small" data-act="edit" data-id="${esc(a.id)}">✏️ Edit</button>
-     <button class="btn small" data-act="copy" data-id="${esc(a.id)}">⧉ Copy</button>
-     <button class="btn small" data-act="toggle" data-id="${esc(a.id)}">${a.enabled?"Disable":"Enable"}</button>
-     <button class="btn small danger" data-act="delete" data-id="${esc(a.id)}">Delete</button>
-    </div>
-   </div>
-  </article>
- `).join("")||'<div class="empty">No apps. Import JSON from Settings or add an app above.</div>';
+ let el=$("managerAppSelect"),old=el.value;
+ el.innerHTML='<option value="">-- Select an app --</option>'+
+ [...state.apps].sort((a,b)=>a.name.localeCompare(b.name)).map(a=>`<option value="${esc(a.id)}">${esc(a.icon)} ${esc(a.name)}${a.enabled?"":" (Disabled)"}</option>`).join("");
+ if(state.apps.some(a=>String(a.id)===String(old)))el.value=old;
+ if(editing&&state.apps.some(a=>String(a.id)===String(editing)))el.value=editing;
+ if(el.value)loadManagerEditor(el.value);
+ else if(!editing)hideManagerEditor();
 }
-
-function renderCategories(){
- $("categoryList").innerHTML=state.groups.map(g=>`
-  <div class="item">
-   <div><b>${esc(g)}</b><div class="small">${state.apps.filter(a=>a.category===g).length} apps</div></div>
-   <div class="row">
-    <button class="btn small" data-act="renamecat" data-cat="${esc(g)}">Rename</button>
-    <button class="btn small danger" data-act="deletecat" data-cat="${esc(g)}">Delete</button>
-   </div>
-  </div>
- `).join("");
-
- $("categorySummary").innerHTML=state.groups.map(g=>`
-  <div class="stat"><span class="small">${esc(g)}</span><b>${state.apps.filter(a=>a.category===g).length}</b><span class="small">apps</span></div>
- `).join("");
+function hideManagerEditor(){
+ $("managerEditor").style.display="none";$("managerEmpty").style.display="block";
 }
-
-/* -------------------------------------------------------
-   ADD / EDIT APP
-------------------------------------------------------- */
-
+function loadManagerEditor(id){
+ let a=state.apps.find(x=>String(x.id)===String(id));if(!a)return hideManagerEditor();
+ editing=id;$("managerAppSelect").value=id;
+ $("managerEditor").style.display="block";$("managerEmpty").style.display="none";
+ $("fName").value=a.name;$("fIcon").value=a.icon;$("fUrl").value=a.url;
+ fillSelect("fCategory");$("fCategory").value=a.category;
+ $("fEnabled").value=String(a.enabled);$("fFavorite").value=String(a.favorite);
+ $("formMode").textContent="Selected: "+a.name;
+ let ps=pathStatus.get(a.id);
+ $("selectedPathStatus").textContent=!a.url?"No URL set":!ps?"Path not checked":ps.state==="ok"?"✓ File available":ps.state==="missing"?"✕ Missing / HTTP "+ps.code:"Cannot verify path";
+}
+$("managerAppSelect").onchange=()=>{editing=$("managerAppSelect").value||null;editing?loadManagerEditor(editing):hideManagerEditor()};
 function resetForm(){
- editing=null;
- $("fName").value=$("fUrl").value="";
- $("fIcon").value="📱";
- $("fEnabled").value="true";
- $("fFavorite").value="false";
- $("formMode").textContent="Add a new app";
- $("saveApp").textContent="Save app";
+ editing=null;$("managerAppSelect").value="";
+ $("managerEditor").style.display="block";$("managerEmpty").style.display="none";
+ $("fName").value="";$("fIcon").value="📱";$("fUrl").value="";
+ fillSelect("fCategory");$("fEnabled").value="true";$("fFavorite").value="false";
+ $("formMode").textContent="Adding a new app";
+ $("saveApp").textContent="Save new app";
 }
-
-function editApp(id){
- let a=state.apps.find(x=>String(x.id)===String(id));
- if(!a)return;
-
- setPage("manager");
- editing=id;
- $("fName").value=a.name;
- $("fIcon").value=a.icon;
- $("fUrl").value=a.url;
- $("fCategory").value=a.category;
- $("fEnabled").value=String(a.enabled);
- $("fFavorite").value=String(a.favorite);
- $("formMode").textContent="Editing: "+a.name;
- $("saveApp").textContent="Update app";
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
+$("newApp").onclick=resetForm;
+$("clearForm").onclick=()=>editing?loadManagerEditor(editing):resetForm();
 $("saveApp").onclick=()=>{
  let name=$("fName").value.trim(),category=$("fCategory").value;
  if(!name)return toast("Enter app name.");
  if(!category)return toast("Add a category first.");
-
  let url=$("fUrl").value.trim();
  if(url&&!/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(url))return toast("Use https:// or a relative path.");
-
- let d={
-  name,
-  icon:$("fIcon").value.trim()||"📱",
-  category,
-  url,
-  enabled:$("fEnabled").value==="true",
-  favorite:$("fFavorite").value==="true"
- };
-
- if(editing)Object.assign(state.apps.find(a=>String(a.id)===String(editing)),d);
- else state.apps.push({id:"app_"+Date.now().toString(36),...d,created:Date.now(),lastOpened:"",openCount:0});
-
- save();
- resetForm();
- refresh();
+ let d={name,icon:$("fIcon").value.trim()||"📱",category,url,enabled:$("fEnabled").value==="true",favorite:$("fFavorite").value==="true"};
+ if(editing){
+  let a=state.apps.find(x=>String(x.id)===String(editing));if(!a)return;
+  Object.assign(a,d);
+ }else{
+  let id="app_"+Date.now().toString(36);
+  state.apps.push({id,...d,created:Date.now(),lastOpened:"",openCount:0});editing=id;
+ }
+ save();refresh();$("managerAppSelect").value=editing;loadManagerEditor(editing);
  toast("App saved.");
 };
+$("managerOpen").onclick=()=>editing&&openApp(editing);
+$("toggleSelected").onclick=()=>{
+ let a=state.apps.find(x=>String(x.id)===String(editing));if(!a)return;
+ a.enabled=!a.enabled;save();refresh();loadManagerEditor(editing);toast(a.enabled?"App enabled":"App disabled");
+};
+$("copySelected").onclick=()=>{
+ let a=state.apps.find(x=>String(x.id)===String(editing));if(!a)return;
+ let id="app_"+Date.now().toString(36);
+ state.apps.push({...a,id,name:a.name+" (Copy)",created:Date.now(),lastOpened:"",openCount:0});
+ save();refresh();$("managerAppSelect").value=id;loadManagerEditor(id);toast("App duplicated.");
+};
+$("deleteSelectedApp").onclick=()=>{
+ let a=state.apps.find(x=>String(x.id)===String(editing));if(!a)return;
+ if(!confirm("Delete "+a.name+"?"))return;
+ state.apps=state.apps.filter(x=>String(x.id)!==String(editing));
+ state.recent=state.recent.filter(x=>String(x)!==String(editing));
+ closeWin(editing);editing=null;save();refresh();hideManagerEditor();toast("App deleted.");
+};
 
-$("newApp").onclick=resetForm;
-$("clearForm").onclick=resetForm;
+/* CATEGORY MANAGER: SELECT / RENAME / DELETE */
+function renderCategories(){
+ let el=$("categorySelect"),old=el.value;
+ el.innerHTML='<option value="">-- Select category --</option>'+state.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+ if(state.groups.includes(old))el.value=old;
+ updateCategoryEditor();
+}
+function updateCategoryEditor(){
+ let c=$("categorySelect").value;
+ $("categoryEditor").style.display=c?"block":"none";
+ $("categoryEmpty").style.display=c?"none":"block";
+ if(!c)return;
+ $("renameCategory").value=c;
+ $("categoryAppCount").textContent=state.apps.filter(a=>a.category===c).length+" apps in this category.";
+}
+$("categorySelect").onchange=updateCategoryEditor;
+$("addCategory").onclick=()=>{
+ let g=$("newCategory").value.trim();
+ if(!g)return toast("Enter category.");
+ if(state.groups.some(x=>x.toLowerCase()===g.toLowerCase()))return toast("Category exists.");
+ state.groups.push(g);$("newCategory").value="";save();refresh();
+ $("categorySelect").value=g;updateCategoryEditor();toast("Category added.");
+};
+$("newCategory").onkeydown=e=>{if(e.key==="Enter")$("addCategory").click()};
+$("renameCategoryBtn").onclick=()=>{
+ let old=$("categorySelect").value,n=$("renameCategory").value.trim();
+ if(!old)return toast("Select category.");
+ if(!n)return toast("Enter new category name.");
+ if(n.toLowerCase()!==old.toLowerCase()&&state.groups.some(g=>g.toLowerCase()===n.toLowerCase()))return toast("Category already exists.");
+ state.groups=state.groups.map(g=>g===old?n:g);
+ state.apps.forEach(a=>{if(a.category===old)a.category=n});
+ save();refresh();$("categorySelect").value=n;updateCategoryEditor();toast("Category renamed.");
+};
+$("deleteCategoryBtn").onclick=()=>{
+ let c=$("categorySelect").value;if(!c)return toast("Select category.");
+ if(state.groups.length<=1)return toast("Keep at least one category.");
+ if(!confirm("Delete "+c+"? Its apps will move to another category."))return;
+ let target=state.groups.find(g=>g!==c);
+ state.apps.forEach(a=>{if(a.category===c)a.category=target});
+ state.groups=state.groups.filter(g=>g!==c);
+ save();refresh();toast("Category deleted. Apps moved to "+target+".");
+};
 
-/* -------------------------------------------------------
-   FLOATING AND FULLSCREEN APP WINDOWS
-------------------------------------------------------- */
+/* ACTION DELEGATION */
+function action(e){
+ let b=e.target.closest("[data-act]");if(!b)return;
+ let id=b.dataset.id,act=b.dataset.act;
+ let a=state.apps.find(x=>String(x.id)===String(id));
+ if(act==="open")openApp(id);
+ if(act==="fav"&&a){a.favorite=!a.favorite;save();refresh()}
+ if(act==="edit"&&a){setPage("manager");loadManagerEditor(id)}
+}
+["dashFav","dashRecent","storeCards"].forEach(id=>$(id).addEventListener("click",action));
 
-const appWindows=new Map();
-let zIndex=2001,offset=0;
-
+/* APP WINDOWS */
+const appWindows=new Map();let zIndex=2001,offset=0;
 function focusWin(w){if(w&&w.isConnected)w.style.zIndex=++zIndex}
-
 function renderMinimized(){
- let bar=$("minimizedApps");
- bar.innerHTML="";
+ let bar=$("minimizedApps");bar.innerHTML="";
  appWindows.forEach((w,id)=>{
   if(!w.classList.contains("minimized"))return;
-  let b=document.createElement("button");
-  b.className="minimized-app-button";
+  let b=document.createElement("button");b.className="minimized-app-button";
   b.textContent=(w.dataset.icon||"📱")+" "+w.dataset.name+" ↗";
-  b.onclick=()=>{
-   w.classList.remove("minimized");
-   focusWin(w);
-   renderMinimized();
-  };
+  b.onclick=()=>{w.classList.remove("minimized");focusWin(w);renderMinimized()};
   bar.appendChild(b);
  });
 }
-
-function minimizeWin(id){
- let w=appWindows.get(String(id));
- if(w){w.classList.add("minimized");renderMinimized()}
-}
-
+function minimizeWin(id){let w=appWindows.get(String(id));if(w){w.classList.add("minimized");renderMinimized()}}
 function clampWin(w){
  if(!w||!w.isConnected||w.classList.contains("fullscreen")||w.classList.contains("minimized")||w.classList.contains("maximized"))return;
-
  let vw=innerWidth,vh=innerHeight,r=w.getBoundingClientRect();
  let width=Math.min(r.width,vw-12),height=Math.min(r.height,vh-12);
-
  w.style.width=Math.max(Math.min(280,vw-12),width)+"px";
  w.style.height=Math.max(Math.min(200,vh-12),height)+"px";
-
- let left=parseFloat(w.style.left);
- if(!Number.isFinite(left))left=r.left;
- let top=parseFloat(w.style.top);
- if(!Number.isFinite(top))top=r.top;
-
+ let left=parseFloat(w.style.left);if(!Number.isFinite(left))left=r.left;
+ let top=parseFloat(w.style.top);if(!Number.isFinite(top))top=r.top;
  w.style.left=Math.max(4,Math.min(left,vw-width-4))+"px";
  w.style.top=Math.max(4,Math.min(top,vh-55))+"px";
 }
-
 function setWindowMode(id,mode){
- let w=appWindows.get(String(id));
- if(!w)return;
-
+ let w=appWindows.get(String(id));if(!w)return;
  w.classList.remove("fullscreen","maximized");
-
  if(mode==="fullscreen"){
-  w.classList.add("fullscreen");
-  w.querySelector(".window-mode").textContent="▣";
-  w.querySelector(".window-mode").title="Switch to floating window";
+  w.classList.add("fullscreen");w.querySelector(".window-mode").textContent="▣";
  }else{
-  w.querySelector(".window-mode").textContent="⛶";
-  w.querySelector(".window-mode").title="Open full window";
-  clampWin(w);
+  w.querySelector(".window-mode").textContent="⛶";clampWin(w);
  }
-
- w.dataset.mode=mode;
- focusWin(w);
+ w.dataset.mode=mode;focusWin(w);
 }
-
 function toggleMax(id){
- let w=appWindows.get(String(id));
- if(!w)return;
-
- if(w.classList.contains("fullscreen")){
-  setWindowMode(id,"floating");
-  return;
- }
-
+ let w=appWindows.get(String(id));if(!w)return;
+ if(w.classList.contains("fullscreen"))return setWindowMode(id,"floating");
  if(!w.classList.contains("maximized")){
   let r=w.getBoundingClientRect();
-  w.dataset.oldLeft=r.left;
-  w.dataset.oldTop=r.top;
-  w.dataset.oldWidth=r.width;
-  w.dataset.oldHeight=r.height;
-  w.classList.add("maximized");
-  w.querySelector(".window-maximize").textContent="❐";
+  w.dataset.oldLeft=r.left;w.dataset.oldTop=r.top;w.dataset.oldWidth=r.width;w.dataset.oldHeight=r.height;
+  w.classList.add("maximized");w.querySelector(".window-maximize").textContent="❐";
  }else{
   w.classList.remove("maximized");
-  let vw=innerWidth,vh=innerHeight;
-  let ww=Math.min(Number(w.dataset.oldWidth)||700,vw-12);
-  let hh=Math.min(Number(w.dataset.oldHeight)||500,vh-12);
-
-  w.style.transform="none";
-  w.style.width=Math.max(Math.min(280,vw-12),ww)+"px";
-  w.style.height=Math.max(Math.min(200,vh-12),hh)+"px";
+  let vw=innerWidth,vh=innerHeight,ww=Math.min(Number(w.dataset.oldWidth)||700,vw-12),hh=Math.min(Number(w.dataset.oldHeight)||500,vh-12);
+  w.style.transform="none";w.style.width=Math.max(Math.min(280,vw-12),ww)+"px";w.style.height=Math.max(Math.min(200,vh-12),hh)+"px";
   w.style.left=Math.max(4,Math.min(Number(w.dataset.oldLeft)||30,vw-ww-4))+"px";
   w.style.top=Math.max(4,Math.min(Number(w.dataset.oldTop)||45,vh-60))+"px";
-  w.querySelector(".window-maximize").textContent="□";
-  clampWin(w);
+  w.querySelector(".window-maximize").textContent="□";clampWin(w);
  }
-
  focusWin(w);
 }
-
 function closeWin(id){
- let w=appWindows.get(String(id));
- if(w)w.remove();
- appWindows.delete(String(id));
- renderMinimized();
+ let w=appWindows.get(String(id));if(w)w.remove();
+ appWindows.delete(String(id));renderMinimized();
 }
-
 function dragWindow(w,head){
  let active=false,x=0,y=0,l=0,t=0;
-
  head.addEventListener("pointerdown",e=>{
   if(e.target.closest("button")||w.classList.contains("fullscreen")||w.classList.contains("maximized"))return;
-  active=true;
-  let r=w.getBoundingClientRect();
-  x=e.clientX;y=e.clientY;l=r.left;t=r.top;
-  focusWin(w);
-  try{head.setPointerCapture(e.pointerId)}catch{}
+  active=true;let r=w.getBoundingClientRect();x=e.clientX;y=e.clientY;l=r.left;t=r.top;focusWin(w);
+  try{head.setPointerCapture(e.pointerId)}catch(err){}
  });
-
  head.addEventListener("pointermove",e=>{
   if(!active)return;
   w.style.left=Math.max(0,Math.min(innerWidth-90,l+e.clientX-x))+"px";
   w.style.top=Math.max(0,Math.min(innerHeight-52,t+e.clientY-y))+"px";
  });
-
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
-  head.addEventListener(ev,()=>active=false)
- );
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>head.addEventListener(ev,()=>active=false));
 }
-
 function openApp(id){
  let a=state.apps.find(x=>String(x.id)===String(id));
  if(!a)return toast("App not found.");
  if(!a.enabled)return toast("This app is disabled.");
- if(!a.url){editApp(id);return toast("Add an app URL first.")}
-
+ if(!a.url){setPage("manager");loadManagerEditor(id);return toast("Add an app URL first.")}
  if(appWindows.has(String(id))){
-  let existing=appWindows.get(String(id));
-  existing.classList.remove("minimized");
-  focusWin(existing);
-  renderMinimized();
-  return;
+  let w=appWindows.get(String(id));w.classList.remove("minimized");focusWin(w);renderMinimized();return;
  }
-
  let url;
  try{
   url=/^https?:\/\//i.test(a.url)?new URL(a.url):new URL(a.url.replace(/^\/+/,""),location.href);
   if(!["http:","https:"].includes(url.protocol))throw 0;
- }catch{return toast("Invalid app URL.")}
-
- a.lastOpened=new Date().toISOString();
- a.openCount=(Number(a.openCount)||0)+1;
- state.recent=[id,...state.recent.filter(x=>String(x)!==String(id))].slice(0,30);
- save();
- refresh();
-
- let w=document.createElement("section");
- w.className="app-window";
- w.dataset.appId=id;
- w.dataset.name=a.name;
- w.dataset.icon=a.icon||"📱";
-
- offset=(offset+1)%8;
- w.style.left=Math.max(5,Math.min(innerWidth-300,35+offset*22))+"px";
- w.style.top=Math.max(5,Math.min(innerHeight-230,35+offset*22))+"px";
- w.style.transform="none";
- w.style.zIndex=++zIndex;
-
- let head=document.createElement("div");
- head.className="app-window-header";
-
- let title=document.createElement("div");
- title.className="app-window-title";
- title.textContent=(a.icon||"📱")+" "+a.name;
-
- let controls=document.createElement("div");
- controls.className="app-window-controls";
-
+ }catch(e){return toast("Invalid app URL.")}
+ a.lastOpened=new Date().toISOString();a.openCount=(Number(a.openCount)||0)+1;
+ state.recent=[id,...state.recent.filter(x=>String(x)!==String(id))].slice(0,30);save();refresh();
+ let w=document.createElement("section");w.className="app-window";w.dataset.appId=id;w.dataset.name=a.name;w.dataset.icon=a.icon||"📱";
+ offset=(offset+1)%8;w.style.left=Math.max(5,Math.min(innerWidth-300,35+offset*22))+"px";w.style.top=Math.max(5,Math.min(innerHeight-230,35+offset*22))+"px";w.style.transform="none";w.style.zIndex=++zIndex;
+ let head=document.createElement("div");head.className="app-window-header";
+ let title=document.createElement("div");title.className="app-window-title";title.textContent=(a.icon||"📱")+" "+a.name;
+ let controls=document.createElement("div");controls.className="app-window-controls";
  function ctrl(txt,cls,tip,fn){
-  let b=document.createElement("button");
-  b.type="button";
-  b.textContent=txt;
-  b.className=cls;
-  b.title=tip;
-  b.setAttribute("aria-label",tip);
-  b.onclick=fn;
-  return b;
+  let b=document.createElement("button");b.type="button";b.textContent=txt;b.className=cls;b.title=tip;b.setAttribute("aria-label",tip);b.onclick=fn;return b;
  }
-
  controls.append(
   ctrl("−","window-minimize","Minimize",()=>minimizeWin(id)),
-  ctrl("⛶","window-mode","Switch to full window",()=>setWindowMode(id,w.dataset.mode==="fullscreen"?"floating":"fullscreen")),
+  ctrl("⛶","window-mode","Switch window mode",()=>setWindowMode(id,w.dataset.mode==="fullscreen"?"floating":"fullscreen")),
   ctrl("□","window-maximize","Maximize / restore",()=>toggleMax(id)),
   ctrl("×","window-close","Close app",()=>closeWin(id))
  );
-
  head.append(title,controls);
-
- let body=document.createElement("div");
- body.className="app-window-body";
-
- let loading=document.createElement("div");
- loading.className="app-window-loading";
- loading.textContent="Loading "+a.name+"…";
-
- let frame=document.createElement("iframe");
- frame.title=a.name;
- frame.src=url.href;
- frame.loading="eager";
- frame.referrerPolicy="strict-origin-when-cross-origin";
+ let body=document.createElement("div");body.className="app-window-body";
+ let loading=document.createElement("div");loading.className="app-window-loading";loading.textContent="Loading "+a.name+"…";
+ let frame=document.createElement("iframe");frame.title=a.name;frame.src=url.href;frame.loading="eager";frame.referrerPolicy="strict-origin-when-cross-origin";
  frame.addEventListener("load",()=>loading.remove());
-
- body.append(loading,frame);
- w.append(head,body);
-
- $("appWindowLayer").append(w);
- appWindows.set(String(id),w);
- dragWindow(w,head);
- w.addEventListener("pointerdown",()=>focusWin(w));
-
- setWindowMode(id,state.openMode||"fullscreen");
- renderMinimized();
- focusWin(w);
+ body.append(loading,frame);w.append(head,body);$("appWindowLayer").append(w);
+ appWindows.set(String(id),w);dragWindow(w,head);w.addEventListener("pointerdown",()=>focusWin(w));
+ setWindowMode(id,state.openMode||"fullscreen");renderMinimized();focusWin(w);
 }
+window.addEventListener("resize",()=>appWindows.forEach(w=>{if(w.classList.contains("maximized")){w.style.width="calc(100vw - 8px)";w.style.height="calc(100dvh - 8px)"}else clampWin(w)}));
+window.addEventListener("orientationchange",()=>setTimeout(()=>appWindows.forEach(clampWin),150));
 
-window.addEventListener("resize",()=>{
- appWindows.forEach(w=>{
-  if(w.classList.contains("maximized")){
-   w.style.width="calc(100vw - 8px)";
-   w.style.height="calc(100dvh - 8px)";
-  }else clampWin(w);
- });
-});
-
-window.addEventListener("orientationchange",()=>{
- setTimeout(()=>appWindows.forEach(w=>{
-  if(w.classList.contains("fullscreen"))return;
-  clampWin(w);
- }),150);
-});
-
-/* -------------------------------------------------------
-   PATH CHECKING
-------------------------------------------------------- */
-
+/* PATH CHECK */
 async function checkPath(a){
  if(!a.url)return toast("No path set.");
- pathStatus.set(a.id,{state:"checking"});
- renderManager();
-
+ $("selectedPathStatus").textContent="Checking path…";
  try{
   let u=/^https?:\/\//i.test(a.url)?new URL(a.url):new URL(a.url,location.href);
   let r=await fetch(u.href,{method:"HEAD",cache:"no-store"});
   if(r.status===405||r.status===501)r=await fetch(u.href,{cache:"no-store"});
-
-  pathStatus.set(a.id,r.ok?{state:"ok",code:r.status}:
-   r.status===404||r.status===410?{state:"missing",code:r.status}:
-   {state:"unknown",code:r.status});
- }catch(e){
-  pathStatus.set(a.id,{state:"unknown"});
- }
-
- renderManager();
+  pathStatus.set(a.id,r.ok?{state:"ok",code:r.status}:[404,410].includes(r.status)?{state:"missing",code:r.status}:{state:"unknown",code:r.status});
+ }catch(e){pathStatus.set(a.id,{state:"unknown"})}
+ loadManagerEditor(a.id);
  let s=pathStatus.get(a.id);
- toast(s.state==="ok"?"Path available":
-  s.state==="missing"?"Path missing (HTTP "+s.code+")":
-  "Cannot verify; hosting/CORS may block checks");
+ toast(s.state==="ok"?"Path available":s.state==="missing"?"Path missing":"Cannot verify; CORS/offline may block checks");
 }
+$("checkSelectedPath").onclick=()=>{let a=state.apps.find(x=>String(x.id)===String(editing));if(a)checkPath(a)};
 
-async function checkAll(){
- let list=managerApps().filter(a=>a.url);
- for(let a of list)await checkPathQuiet(a);
- renderManager();
- toast("Path check finished.");
-}
-
-async function checkPathQuiet(a){
- try{
-  let u=/^https?:\/\//i.test(a.url)?new URL(a.url):new URL(a.url,location.href);
-  let r=await fetch(u.href,{method:"HEAD",cache:"no-store"});
-  pathStatus.set(a.id,r.ok?{state:"ok",code:r.status}:
-   [404,410].includes(r.status)?{state:"missing",code:r.status}:
-   {state:"unknown",code:r.status});
- }catch{
-  pathStatus.set(a.id,{state:"unknown"});
- }
-}
-
-/* -------------------------------------------------------
-   ACTION HANDLERS
-------------------------------------------------------- */
-
-function action(e){
- let b=e.target.closest("[data-act]");
- if(!b)return;
-
- let id=b.dataset.id,act=b.dataset.act;
- let a=state.apps.find(x=>String(x.id)===String(id));
-
- if(act==="open")openApp(id);
-
- if(act==="fav"&&a){
-  a.favorite=!a.favorite;
-  save();refresh();
- }
-
- if(act==="edit")editApp(id);
-
- if(act==="toggle"&&a){
-  a.enabled=!a.enabled;
-  save();refresh();
- }
-
- if(act==="copy"&&a){
-  state.apps.push({...a,id:"app_"+Date.now().toString(36),name:a.name+" (Copy)",created:Date.now(),lastOpened:"",openCount:0});
-  save();refresh();
- }
-
- if(act==="delete"&&a&&confirm("Delete "+a.name+"?")){
-  state.apps=state.apps.filter(x=>String(x.id)!==String(id));
-  state.recent=state.recent.filter(x=>String(x)!==String(id));
-  selected.delete(id);
-  closeWin(id);
-  save();refresh();
- }
-
- if(act==="select"){
-  b.checked?selected.add(id):selected.delete(id);
-  renderManager();
- }
-
- if(act==="checkpath"&&a)checkPath(a);
-
- if(act==="renamecat"){
-  let n=prompt("Rename category:",b.dataset.cat);
-  if(n&&n.trim()&&!state.groups.some(g=>g.toLowerCase()===n.trim().toLowerCase())){
-   let old=b.dataset.cat;
-   state.groups=state.groups.map(g=>g===old?n.trim():g);
-   state.apps.forEach(x=>{if(x.category===old)x.category=n.trim()});
-   save();refresh();
-  }else if(n)toast("Category already exists.");
- }
-
- if(act==="deletecat"){
-  let c=b.dataset.cat;
-  if(confirm("Delete "+c+" and move its apps?")){
-   state.groups=state.groups.filter(g=>g!==c);
-   if(!state.groups.length)state.groups=["Other"];
-   state.apps.forEach(x=>{if(x.category===c)x.category=state.groups[0]});
-   save();refresh();
-  }
- }
-}
-
-["dashFav","dashRecent","storeCards","mgrList","categoryList"].forEach(id=>$(id).addEventListener("click",action));
-$("mgrList").addEventListener("change",action);
-
-["storeSearch","storeCategory","storeFilter"].forEach(id=>
- $(id).addEventListener(id==="storeSearch"?"input":"change",renderStore)
-);
-
-["mgrSearch","mgrCategory","mgrSort"].forEach(id=>
- $(id).addEventListener(id==="mgrSearch"?"input":"change",renderManager)
-);
-
-$("storeFavAll").onclick=()=>{
- let q=$("storeSearch").value.toLowerCase(),cat=$("storeCategory").value;
- state.apps.filter(a=>(a.name+" "+a.category).toLowerCase().includes(q)&&(cat==="all"||a.category===cat)).forEach(a=>a.favorite=true);
- save();refresh();
-};
-
-$("storeUnfavAll").onclick=()=>{
- let q=$("storeSearch").value.toLowerCase(),cat=$("storeCategory").value;
- state.apps.filter(a=>(a.name+" "+a.category).toLowerCase().includes(q)&&(cat==="all"||a.category===cat)).forEach(a=>a.favorite=false);
- save();refresh();
-};
-
-$("checkAllPaths").onclick=checkAll;
-$("selectVisible").onclick=()=>{managerApps().forEach(a=>selected.add(a.id));renderManager()};
-$("clearSelected").onclick=()=>{selected.clear();renderManager()};
-
-$("deleteSelected").onclick=()=>{
- if(!selected.size)return toast("Select apps first.");
- if(confirm("Delete "+selected.size+" apps?")){
-  state.apps=state.apps.filter(a=>!selected.has(a.id));
-  state.recent=state.recent.filter(id=>!selected.has(id));
-  selected.clear();
-  save();refresh();
- }
-};
-
-$("bulkMove").onclick=()=>{
- let c=$("bulkCategory").value;
- if(!c)return toast("Choose a category.");
- state.apps.forEach(a=>{if(selected.has(a.id))a.category=c});
- save();refresh();
-};
-
-$("bulkEnable").onclick=()=>{
- state.apps.forEach(a=>{if(selected.has(a.id))a.enabled=true});
- save();refresh();
-};
-
-$("bulkDisable").onclick=()=>{
- state.apps.forEach(a=>{if(selected.has(a.id))a.enabled=false});
- save();refresh();
-};
-
-/* -------------------------------------------------------
-   CATEGORY MANAGEMENT
-------------------------------------------------------- */
-
-$("addCategory").onclick=()=>{
- let g=$("newCategory").value.trim();
- if(!g)return toast("Enter category.");
- if(state.groups.some(x=>x.toLowerCase()===g.toLowerCase()))return toast("Category exists.");
- state.groups.push(g);
- $("newCategory").value="";
- save();refresh();
-};
-
-$("newCategory").onkeydown=e=>{
- if(e.key==="Enter")$("addCategory").click();
-};
-
-/* -------------------------------------------------------
-   EXPORT AND BACKUP
-------------------------------------------------------- */
-
-function download(name,content,type){
- let blob=new Blob([content],{type});
- let url=URL.createObjectURL(blob);
- let a=document.createElement("a");
- a.href=url;
- a.download=name;
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1200);
-}
-
-function fullData(){
- return {
-  version:1,
-  appName:"Swayam LifeSuite",
-  groups:state.groups,
-  categories:state.groups,
-  apps:state.apps,
-  recent:state.recent,
-  theme:getCentralThemeId(),
-  fontSize:state.fontSize,
-  textScale:state.textScale,
-  pageScale:state.pageScale,
-  layout:state.layout,
-  jsonUrl:state.jsonUrl,
-  openMode:state.openMode,
-  exportedAt:new Date().toISOString()
- };
-}
-
-$("backupJson").onclick=()=>download("swayam-full-backup.json",JSON.stringify(fullData(),null,2),"application/json");
-$("exportJson").onclick=()=>download("swayam-apps.json",JSON.stringify({groups:state.groups,apps:state.apps},null,2),"application/json");
-
-$("exportCsv").onclick=()=>{
- let cols=["id","name","icon","category","url","favorite","enabled","created","lastOpened","openCount"];
- let csv=[cols,...state.apps.map(a=>cols.map(k=>a[k]??""))]
-  .map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
- download("swayam-apps.csv","\uFEFF"+csv,"text/csv;charset=utf-8");
-};
-
-$("exportHtml").onclick=()=>{
- let rows=state.apps.map(a=>`
-  <tr><td>${esc(a.icon)}</td><td>${esc(a.name)}</td><td>${esc(a.category)}</td>
-  <td>${esc(a.url)}</td><td>${a.favorite?"Yes":"No"}</td>
-  <td>${a.enabled?"Enabled":"Disabled"}</td></tr>
- `).join("");
-
- download("swayam-apps-report.html",
-  `<!doctype html><meta charset="utf-8"><title>Swayam Apps</title>
-   <h1>Swayam LifeSuite Apps</h1>
-   <table border="1" cellpadding="7">
-   <tr><th>Icon</th><th>Name</th><th>Category</th><th>URL</th><th>Favourite</th><th>Status</th></tr>
-   ${rows}</table>`,"text/html");
-};
-
-/* -------------------------------------------------------
-   JSON IMPORT AND CATALOGUE
-------------------------------------------------------- */
-
-function loadJSONFile(file,merge=false){
- if(!file)return;
- catalogueFile=file;
- let r=new FileReader();
-
- r.onload=()=>{
-  try{
-   normalize(JSON.parse(r.result),merge);
-   state.source="JSON file: "+file.name;
-   save();refresh();
-   toast("JSON loaded.");
-  }catch(e){
-   toast("JSON error: "+e.message);
-  }
- };
-
- r.readAsText(file);
-}
-
-$("pickJson").onclick=()=>$("jsonFile").click();
-$("jsonFile").onchange=e=>{loadJSONFile(e.target.files[0],false);e.target.value=""};
-
-$("mergeJson").onclick=()=>catalogueFile?loadJSONFile(catalogueFile,true):$("jsonFile").click();
-$("storeLoad").onclick=()=>$("jsonFile").click();
-
-$("fetchJson").onclick=async()=>{
- let url=$("jsonUrl").value.trim();
- if(!url)return toast("Enter JSON URL.");
-
- try{
-  let r=await fetch(url,{cache:"no-store"});
-  if(!r.ok)throw Error("HTTP "+r.status);
-  normalize(await r.json(),false);
-  state.jsonUrl=url;
-  save();refresh();
-  toast("Catalogue loaded.");
- }catch(e){
-  toast("Fetch failed. Check URL/CORS or choose a local JSON file.");
- }
-};
-
-/* -------------------------------------------------------
-   CHARTS AND ANALYTICS
-------------------------------------------------------- */
-
-const colors=["#138a4b","#087eaa","#d96a32","#8059b8","#c24f78","#629b35","#347bc4","#a57b39","#009688","#d74c24"];
-
-function chartData(){
- let m=$("chartMetric").value;
-
- if(m==="category")return {
-  labels:state.groups,
-  values:state.groups.map(g=>state.apps.filter(a=>a.category===g).length),
-  title:"Apps by category"
- };
-
- if(m==="status")return {
-  labels:["Enabled","Disabled"],
-  values:[state.apps.filter(a=>a.enabled).length,state.apps.filter(a=>!a.enabled).length],
-  title:"Enabled vs disabled"
- };
-
- if(m==="favorites")return {
-  labels:["Favourites","Other apps"],
-  values:[state.apps.filter(a=>a.favorite).length,state.apps.filter(a=>!a.favorite).length],
-  title:"Favourites"
- };
-
- let a=[...state.apps].sort((x,y)=>(y.openCount||0)-(x.openCount||0)).slice(0,10);
- return {labels:a.map(x=>x.name),values:a.map(x=>Number(x.openCount)||0),title:"Most opened apps"};
-}
-
-function renderCharts(){
- if(!$("chartStats"))return;
-
- let n=state.apps.length;
- let en=state.apps.filter(a=>a.enabled).length;
- let f=state.apps.filter(a=>a.favorite).length;
- let opens=state.apps.reduce((s,a)=>s+(Number(a.openCount)||0),0);
-
- $("chartStats").innerHTML=[
-  ["Total apps",n],["Enabled",en],["Categories",state.groups.length],
-  ["Total opens",opens],["Favourites",f],["Disabled",n-en]
- ].map(([k,v])=>`<div class="stat"><span class="small">${k}</span><b>${v}</b></div>`).join("");
-
- $("chartTable").innerHTML=`
-  <table class="chart-table">
-   <tr><th>Category</th><th>Apps</th><th>Enabled</th><th>Favourites</th></tr>
-   ${state.groups.map(g=>`
-    <tr><td>${esc(g)}</td>
-    <td>${state.apps.filter(a=>a.category===g).length}</td>
-    <td>${state.apps.filter(a=>a.category===g&&a.enabled).length}</td>
-    <td>${state.apps.filter(a=>a.category===g&&a.favorite).length}</td></tr>
-   `).join("")}
-  </table>
- `;
-
- drawChart(chartData(),$("chartType").value);
-}
-
-function drawChart(d,type){
- const c=$("statsCanvas");
- const ctx=c.getContext("2d");
- const box=c.getBoundingClientRect();
-
- const labels=d.labels.length?d.labels:["No data"];
- const values=d.values.length?d.values:[0];
-
- const isPie=["pie","doughnut"].includes(type);
- const isHorizontal=type==="horizontal";
- const isLine=type==="line";
-
- const slotWidth=isHorizontal?0:Math.max(75,Math.min(130,(box.width||800)/Math.max(labels.length,1)));
-
- const logicalWidth=isHorizontal?Math.max(320,box.width||800):Math.max(box.width||800,labels.length*slotWidth+70);
- const logicalHeight=isHorizontal?Math.max(280,labels.length*38+75):Math.max(280,box.height||350);
-
- const ratio=window.devicePixelRatio||1;
- c.width=logicalWidth*ratio;
- c.height=logicalHeight*ratio;
- c.style.width=logicalWidth+"px";
- c.style.height=logicalHeight+"px";
-
- ctx.setTransform(ratio,0,0,ratio,0,0);
- ctx.clearRect(0,0,logicalWidth,logicalHeight);
-
- const textColor=getComputedStyle(document.body).getPropertyValue("--text").trim()||"#183b2a";
- const panelColor=getComputedStyle(document.body).getPropertyValue("--panel").trim()||"#fff";
-
- ctx.font="12px system-ui";
- ctx.fillStyle=textColor;
- ctx.textAlign="left";
- ctx.fillText(d.title,12,18);
-
- const max=Math.max(1,...values);
-
- if(isPie){
-  const sum=values.reduce((a,b)=>a+b,0)||1;
-  const cx=logicalWidth/2;
-  const cy=logicalHeight/2+8;
-  const radius=Math.min(logicalWidth*.24,logicalHeight*.32);
-  let angle=-Math.PI/2;
-
-  values.forEach((value,i)=>{
-   const next=angle+(2*Math.PI*value/sum);
-   ctx.beginPath();
-   ctx.moveTo(cx,cy);
-   ctx.arc(cx,cy,radius,angle,next);
-   ctx.closePath();
-   ctx.fillStyle=colors[i%colors.length];
-   ctx.fill();
-   angle=next;
-  });
-
-  if(type==="doughnut"){
-   ctx.beginPath();
-   ctx.arc(cx,cy,radius*.52,0,Math.PI*2);
-   ctx.fillStyle=panelColor;
-   ctx.fill();
-  }
-
-  let y=logicalHeight-Math.min(labels.length,6)*19-5;
-
-  labels.slice(0,6).forEach((label,i)=>{
-   ctx.fillStyle=colors[i%colors.length];
-   ctx.fillRect(12,y+i*19,10,10);
-   ctx.fillStyle=textColor;
-   ctx.textAlign="left";
-   ctx.fillText(String(label).slice(0,28)+": "+values[i],28,y+i*19+9);
-  });
-
-  return;
- }
-
- if(isHorizontal){
-  const left=Math.min(180,Math.max(100,logicalWidth*.32));
-  const right=45,top=35,rowHeight=38;
-  const plotWidth=logicalWidth-left-right;
-
-  values.forEach((value,i)=>{
-   const y=top+i*rowHeight;
-   const barWidth=plotWidth*value/max;
-
-   ctx.textAlign="right";
-   ctx.fillStyle=textColor;
-   ctx.fillText(String(labels[i]).slice(0,24),left-10,y+16);
-
-   ctx.fillStyle=colors[i%colors.length];
-   ctx.fillRect(left,y,Math.max(0,barWidth),20);
-
-   ctx.textAlign="left";
-   ctx.fillStyle=textColor;
-   ctx.fillText(String(value),left+barWidth+5,y+15);
-  });
-
-  return;
- }
-
- const left=38,right=20,top=35,bottom=95;
- const plotWidth=logicalWidth-left-right;
- const plotHeight=logicalHeight-top-bottom;
- const slot=plotWidth/labels.length;
- const points=[];
-
- for(let i=0;i<=4;i++){
-  const y=top+plotHeight*i/4;
-  ctx.strokeStyle="#aabbaa66";
-  ctx.beginPath();
-  ctx.moveTo(left,y);
-  ctx.lineTo(logicalWidth-right,y);
-  ctx.stroke();
-
-  ctx.fillStyle=textColor;
-  ctx.textAlign="right";
-  ctx.fillText(String(Math.round(max*(4-i)/4)),left-6,y+4);
- }
-
- values.forEach((value,i)=>{
-  const x=left+slot*(i+.5);
-  const y=top+plotHeight-value/max*plotHeight;
-  points.push([x,y]);
-
-  if(type==="bar"){
-   const barWidth=Math.min(36,slot*.55);
-   ctx.fillStyle=colors[i%colors.length];
-   ctx.fillRect(x-barWidth/2,y,barWidth,Math.max(0,top+plotHeight-y));
-  }
-
-  ctx.fillStyle=textColor;
-  ctx.textAlign="center";
-  ctx.fillText(String(value),x,Math.max(top+12,y-6));
-
-  ctx.save();
-  ctx.translate(x,top+plotHeight+12);
-  ctx.rotate(-Math.PI/4);
-  ctx.textAlign="right";
-  ctx.fillStyle=textColor;
-  ctx.fillText(String(labels[i]).slice(0,30),0,0);
-  ctx.restore();
- });
-
- if(isLine&&points.length){
-  ctx.beginPath();
-  points.forEach((point,i)=>{
-   if(i===0)ctx.moveTo(point[0],point[1]);
-   else ctx.lineTo(point[0],point[1]);
-  });
-
-  ctx.strokeStyle=colors[0];
-  ctx.lineWidth=2;
-  ctx.stroke();
-
-  points.forEach(([x,y])=>{
-   ctx.beginPath();
-   ctx.arc(x,y,3,0,Math.PI*2);
-   ctx.fillStyle=colors[0];
-   ctx.fill();
-  });
- }
-}
-
-$("chartType").onchange=renderCharts;
-$("chartMetric").onchange=renderCharts;
-$("refreshCharts").onclick=renderCharts;
-
-window.addEventListener("resize",()=>{
- if($("page-charts").classList.contains("active"))renderCharts();
-});
-
-/* -------------------------------------------------------
-   CENTRAL THEME GALLERY CONTROLS
-------------------------------------------------------- */
-
-$("themes").onclick=e=>{
- let b=e.target.closest("[data-central-theme]");
- if(!b)return;
- const id=b.dataset.centralTheme;
- applyCentralTheme(id);
- toast("Theme changed to "+id+".");
-};
-
-$("reloadThemes").onclick=()=>{
- syncThemeInterface();
- toast("Theme gallery refreshed.");
-};
-
-$("randomTheme").onclick=()=>{
- const current=getCentralThemeId();
- const choices=getCentralThemes().filter(t=>t.id!==current);
- if(!choices.length)return toast("No other themes available.");
- const chosen=choices[Math.floor(Math.random()*choices.length)];
- applyCentralTheme(chosen.id);
- toast("Theme changed to "+chosen.label+".");
-};
-
-/* -------------------------------------------------------
-   DASHBOARD LAYOUT AND DISPLAY SETTINGS
-------------------------------------------------------- */
-
-$("randomLayout").onclick=()=>{
- let choices=LAYOUTS.filter(x=>x.id!==state.layout);
- let chosen=choices[Math.floor(Math.random()*choices.length)]||LAYOUTS[0];
- state.layout=chosen.id;
- save();
- applyCardLayout();
- toast("Layout changed to "+chosen.name+".");
-};
-
+/* DASHBOARD DISPLAY SETTINGS */
 function changeDisplaySetting(key,delta,min,max){
  state[key]=Math.max(min,Math.min(max,(Number(state[key])||100)+delta));
- save();
- applyDisplaySettings();
+ save();applyDisplaySettings();
 }
-
 $("textDown").onclick=()=>changeDisplaySetting("textScale",-10,80,160);
 $("textUp").onclick=()=>changeDisplaySetting("textScale",10,80,160);
 $("pageDown").onclick=()=>changeDisplaySetting("pageScale",-10,80,140);
 $("pageUp").onclick=()=>changeDisplaySetting("pageScale",10,80,140);
+$("applyDashLayout").onclick=()=>{
+ state.layout=$("dashLayout").value;save();applyCardLayout();toast("Layout applied.");
+};
+$("randomLayout").onclick=()=>{
+ let choices=LAYOUTS.filter(x=>x.id!==state.layout),chosen=choices[Math.floor(Math.random()*choices.length)]||LAYOUTS[0];
+ state.layout=chosen.id;save();applyCardLayout();toast("Layout changed to "+chosen.name);
+};
+$("applyDashTheme").onclick=()=>applyCentralTheme($("dashTheme").value);
+$("randomDashTheme").onclick=$("randomTheme").onclick=()=>{
+ let choices=getCentralThemes().filter(t=>t.id!==getCentralThemeId());
+ if(!choices.length)return toast("No other themes available.");
+ let t=choices[Math.floor(Math.random()*choices.length)];applyCentralTheme(t.id);toast("Theme changed to "+t.label);
+};
+$("goSettings").onclick=()=>setPage("settings");
 
+/* THEME DROPDOWN */
+$("applyTheme").onclick=()=>{
+ applyCentralTheme($("themeSelect").value);
+ toast("Theme applied.");
+};
+$("reloadThemes").onclick=()=>{syncThemeInterface();toast("Themes refreshed.")};
+
+/* PREFERENCES */
 $("savePrefs").onclick=()=>{
- state.fontSize=$("prefFont").value;
- state.layout=$("prefLayout").value;
- state.openMode=$("prefOpenMode").value;
- save();
- refresh();
- toast("Preferences saved.");
+ state.fontSize=$("prefFont").value;state.layout=$("prefLayout").value;state.openMode=$("prefOpenMode").value;
+ save();refresh();toast("Preferences saved.");
 };
 
-/* -------------------------------------------------------
-   RESET
-   Reset app data only. Central theme selection is preserved.
-------------------------------------------------------- */
+/* CATEGORY / APP EVENT DELEGATION */
+function download(name,content,type){
+ let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function fullData(){
+ return{version:1,appName:"Swayam LifeSuite",groups:state.groups,categories:state.groups,apps:state.apps,recent:state.recent,theme:getCentralThemeId(),fontSize:state.fontSize,textScale:state.textScale,pageScale:state.pageScale,layout:state.layout,jsonUrl:state.jsonUrl,openMode:state.openMode,exportedAt:new Date().toISOString()};
+}
+$("backupJson").onclick=()=>download("swayam-full-backup.json",JSON.stringify(fullData(),null,2),"application/json");
+$("exportJson").onclick=()=>download("swayam-apps.json",JSON.stringify({groups:state.groups,apps:state.apps},null,2),"application/json");
+$("exportCsv").onclick=()=>{
+ let cols=["id","name","icon","category","url","favorite","enabled","created","lastOpened","openCount"];
+ let csv=[cols,...state.apps.map(a=>cols.map(k=>a[k]??""))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ download("swayam-apps.csv","\uFEFF"+csv,"text/csv;charset=utf-8");
+};
+$("exportHtml").onclick=()=>{
+ let rows=state.apps.map(a=>`<tr><td>${esc(a.icon)}</td><td>${esc(a.name)}</td><td>${esc(a.category)}</td><td>${esc(a.url)}</td><td>${a.favorite?"Yes":"No"}</td><td>${a.enabled?"Enabled":"Disabled"}</td></tr>`).join("");
+ download("swayam-apps-report.html",`<!doctype html><meta charset="utf-8"><title>Swayam Apps</title><h1>Swayam LifeSuite Apps</h1><table border="1" cellpadding="7"><tr><th>Icon</th><th>Name</th><th>Category</th><th>URL</th><th>Favourite</th><th>Status</th></tr>${rows}</table>`,"text/html");
+};
 
-$("reset").onclick=()=>{
- if(confirm("Clear local apps and activity? Export a backup first if needed.")){
-  state=blank();
-  selected.clear();
-  save();
-  refresh();
-  syncThemeInterface();
-  toast("Local data cleared. Your central theme is unchanged.");
+/* JSON IMPORT / EXPORT */
+function loadJSONFile(file,merge=false){
+ if(!file)return;catalogueFile=file;let r=new FileReader();
+ r.onload=()=>{
+  try{normalize(JSON.parse(r.result),merge);state.source="JSON file: "+file.name;save();refresh();toast("JSON loaded.")}
+  catch(e){toast("JSON error: "+e.message)}
+ };
+ r.readAsText(file);
+}
+$("pickJson").onclick=()=>$("jsonFile").click();
+$("jsonFile").onchange=e=>{loadJSONFile(e.target.files[0],false);e.target.value=""};
+$("mergeJson").onclick=()=>catalogueFile?loadJSONFile(catalogueFile,true):$("jsonFile").click();
+$("fetchJson").onclick=async()=>{
+ let url=$("jsonUrl").value.trim();if(!url)return toast("Enter JSON URL.");
+ try{
+  let r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
+  normalize(await r.json(),false);state.jsonUrl=url;save();refresh();toast("Catalogue loaded.");
+ }catch(e){toast("Fetch failed. Check URL/CORS or choose a local JSON file.")}
+};
+
+/* CHARTS */
+const colors=["#138a4b","#087eaa","#d96a32","#8059b8","#c24f78","#629b35","#347bc4","#a57b39","#009688","#d74c24"];
+function chartData(){
+ let m=$("chartMetric").value;
+ if(m==="category")return{labels:state.groups,values:state.groups.map(g=>state.apps.filter(a=>a.category===g).length),title:"Apps by category"};
+ if(m==="status")return{labels:["Enabled","Disabled"],values:[state.apps.filter(a=>a.enabled).length,state.apps.filter(a=>!a.enabled).length],title:"Enabled vs disabled"};
+ if(m==="favorites")return{labels:["Favourites","Other apps"],values:[state.apps.filter(a=>a.favorite).length,state.apps.filter(a=>!a.favorite).length],title:"Favourites"};
+ let a=[...state.apps].sort((x,y)=>(y.openCount||0)-(x.openCount||0)).slice(0,10);
+ return{labels:a.map(x=>x.name),values:a.map(x=>Number(x.openCount)||0),title:"Most opened apps"};
+}
+function renderCharts(){
+ if(!$("chartStats"))return;
+ let n=state.apps.length,en=state.apps.filter(a=>a.enabled).length,f=state.apps.filter(a=>a.favorite).length,opens=state.apps.reduce((s,a)=>s+(Number(a.openCount)||0),0);
+ $("chartStats").innerHTML=[["Total apps",n],["Enabled",en],["Categories",state.groups.length],["Total opens",opens],["Favourites",f],["Disabled",n-en]].map(([k,v])=>`<div class="stat"><span class="small">${k}</span><b>${v}</b></div>`).join("");
+ $("chartTable").innerHTML=`<table class="chart-table"><tr><th>Category</th><th>Apps</th><th>Enabled</th><th>Favourites</th></tr>${state.groups.map(g=>`<tr><td>${esc(g)}</td><td>${state.apps.filter(a=>a.category===g).length}</td><td>${state.apps.filter(a=>a.category===g&&a.enabled).length}</td><td>${state.apps.filter(a=>a.category===g&&a.favorite).length}</td></tr>`).join("")}</table>`;
+ drawChart(chartData(),$("chartType").value);
+}
+function drawChart(d,type){
+ const c=$("statsCanvas"),ctx=c.getContext("2d"),box=c.getBoundingClientRect();
+ const labels=d.labels.length?d.labels:["No data"],values=d.values.length?d.values:[0];
+ const pie=["pie","doughnut"].includes(type),horizontal=type==="horizontal",line=type==="line";
+ let slot=horizontal?0:Math.max(75,Math.min(130,(box.width||800)/labels.length));
+ let W=horizontal?Math.max(320,box.width||800):Math.max(box.width||800,labels.length*slot+70);
+ let H=horizontal?Math.max(280,labels.length*38+75):Math.max(280,box.height||350);
+ let ratio=devicePixelRatio||1;c.width=W*ratio;c.height=H*ratio;c.style.width=W+"px";c.style.height=H+"px";
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
+ let textColor=getComputedStyle(document.body).getPropertyValue("--text").trim()||"#183b2a";
+ let panelColor=getComputedStyle(document.body).getPropertyValue("--panel").trim()||"#fff";
+ ctx.font="12px system-ui";ctx.fillStyle=textColor;ctx.fillText(d.title,12,18);
+ let max=Math.max(1,...values);
+ if(pie){
+  let sum=values.reduce((a,b)=>a+b,0)||1,cx=W/2,cy=H/2+8,r=Math.min(W*.24,H*.32),angle=-Math.PI/2;
+  values.forEach((v,i)=>{let next=angle+2*Math.PI*v/sum;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,next);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();angle=next});
+  if(type==="doughnut"){ctx.beginPath();ctx.arc(cx,cy,r*.52,0,Math.PI*2);ctx.fillStyle=panelColor;ctx.fill()}
+  let y=H-Math.min(labels.length,6)*19-5;
+  labels.slice(0,6).forEach((l,i)=>{ctx.fillStyle=colors[i%colors.length];ctx.fillRect(12,y+i*19,10,10);ctx.fillStyle=textColor;ctx.fillText(String(l).slice(0,28)+": "+values[i],28,y+i*19+9)});
+  return;
  }
+ if(horizontal){
+  let left=Math.min(180,Math.max(100,W*.32)),plot=W-left-45;
+  values.forEach((v,i)=>{let y=35+i*38,bw=plot*v/max;ctx.textAlign="right";ctx.fillStyle=textColor;ctx.fillText(String(labels[i]).slice(0,24),left-10,y+16);ctx.fillStyle=colors[i%colors.length];ctx.fillRect(left,y,Math.max(0,bw),20);ctx.textAlign="left";ctx.fillStyle=textColor;ctx.fillText(String(v),left+bw+5,y+15)});
+  return;
+ }
+ let left=38,right=20,top=35,bottom=95,pw=W-left-right,ph=H-top-bottom,slot2=pw/labels.length,points=[];
+ for(let i=0;i<=4;i++){let y=top+ph*i/4;ctx.strokeStyle="#aabbaa66";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle=textColor;ctx.textAlign="right";ctx.fillText(String(Math.round(max*(4-i)/4)),left-6,y+4)}
+ values.forEach((v,i)=>{
+  let x=left+slot2*(i+.5),y=top+ph-v/max*ph;points.push([x,y]);
+  if(type==="bar"){let bw=Math.min(36,slot2*.55);ctx.fillStyle=colors[i%colors.length];ctx.fillRect(x-bw/2,y,bw,Math.max(0,top+ph-y))}
+  ctx.fillStyle=textColor;ctx.textAlign="center";ctx.fillText(String(v),x,Math.max(top+12,y-6));
+  ctx.save();ctx.translate(x,top+ph+12);ctx.rotate(-Math.PI/4);ctx.textAlign="right";ctx.fillStyle=textColor;ctx.fillText(String(labels[i]).slice(0,30),0,0);ctx.restore();
+ });
+ if(line&&points.length){
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.strokeStyle=colors[0];ctx.lineWidth=2;ctx.stroke();
+  points.forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=colors[0];ctx.fill()});
+ }
+}
+$("chartType").onchange=renderCharts;$("chartMetric").onchange=renderCharts;$("refreshCharts").onclick=renderCharts;
+window.addEventListener("resize",()=>{if($("page-charts").classList.contains("active"))renderCharts()});
+
+/* RESET */
+$("reset").onclick=()=>{
+ if(!confirm("Clear local apps and activity? Export a backup first if needed."))return;
+ state=blank();editing=null;save();refresh();syncThemeInterface();
+ toast("Local data cleared. Your central theme is unchanged.");
 };
+$("jsonUrl").onchange=()=>{state.jsonUrl=$("jsonUrl").value.trim();save()};
 
-$("jsonUrl").onchange=()=>{
- state.jsonUrl=$("jsonUrl").value.trim();
- save();
-};
-
-/* -------------------------------------------------------
-   SQLITE IMPORT / EXPORT
-------------------------------------------------------- */
-
+/* SQLITE */
 async function sqlite(){
  if(sqliteModule)return sqliteModule;
-
- if(!window.initSqlJs){
-  await new Promise((res,rej)=>{
-   let s=document.createElement("script");
-   s.src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
-   s.onload=res;
-   s.onerror=rej;
-   document.head.appendChild(s);
-  });
- }
-
- sqliteModule=await initSqlJs({
-  locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f
+ if(!window.initSqlJs)await new Promise((res,rej)=>{
+  let s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+  s.onload=res;s.onerror=rej;document.head.appendChild(s);
  });
-
+ sqliteModule=await initSqlJs({locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f});
  return sqliteModule;
 }
-
 $("exportSqlite").onclick=async()=>{
  try{
-  $("sqliteStatus").textContent="Loading SQLite…";
-  let SQL=await sqlite();
-  let db=new SQL.Database();
-
+  $("sqliteStatus").textContent="Loading SQLite…";let SQL=await sqlite(),db=new SQL.Database();
   db.run("CREATE TABLE apps (id TEXT PRIMARY KEY,name TEXT,icon TEXT,category TEXT,url TEXT,favorite INTEGER,enabled INTEGER,created INTEGER,lastOpened TEXT,openCount INTEGER)");
   db.run("CREATE TABLE settings (key TEXT PRIMARY KEY,value TEXT)");
-
   let st=db.prepare("INSERT INTO apps VALUES (?,?,?,?,?,?,?,?,?,?)");
-
-  state.apps.forEach(a=>st.run([
-   a.id,a.name,a.icon,a.category,a.url,a.favorite?1:0,a.enabled?1:0,
-   a.created||0,a.lastOpened||"",a.openCount||0
-  ]));
-
-  st.free();
-  db.run("INSERT INTO settings VALUES (?,?)",["state",JSON.stringify({...state,apps:undefined})]);
-
-  download("swayam-apps.sqlite",db.export(),"application/vnd.sqlite3");
-  db.close();
-
-  $("sqliteStatus").textContent="SQLite export complete.";
- }catch(e){
-  $("sqliteStatus").textContent="SQLite export failed: "+e.message;
- }
+  state.apps.forEach(a=>st.run([a.id,a.name,a.icon,a.category,a.url,a.favorite?1:0,a.enabled?1:0,a.created||0,a.lastOpened||"",a.openCount||0]));
+  st.free();db.run("INSERT INTO settings VALUES (?,?)",["state",JSON.stringify({...state,apps:undefined})]);
+  download("swayam-apps.sqlite",db.export(),"application/vnd.sqlite3");db.close();$("sqliteStatus").textContent="SQLite export complete.";
+ }catch(e){$("sqliteStatus").textContent="SQLite export failed: "+e.message}
 };
-
 $("importSqliteBtn").onclick=()=>$("sqliteFile").click();
-
 $("sqliteFile").onchange=async e=>{
- let f=e.target.files[0];
- if(!f)return;
-
+ let f=e.target.files[0];if(!f)return;
  try{
-  let SQL=await sqlite();
-  let db=new SQL.Database(new Uint8Array(await f.arrayBuffer()));
+  let SQL=await sqlite(),db=new SQL.Database(new Uint8Array(await f.arrayBuffer()));
   let r=db.exec("SELECT id,name,icon,category,url,favorite,enabled,created,lastOpened,openCount FROM apps");
-
-  let apps=r[0]?r[0].values.map(x=>({
-   id:x[0],name:x[1],icon:x[2],category:x[3],url:x[4],
-   favorite:!!x[5],enabled:!!x[6],created:x[7],
-   lastOpened:x[8],openCount:x[9]
-  })):[];
-
-  state.apps=apps;
-  state.groups=[...new Set([...state.groups,...apps.map(a=>a.category)])];
-
-  db.close();
-  save();
-  refresh();
-  toast(apps.length+" apps imported.");
- }catch{
-  toast("SQLite import failed.");
- }
-
+  let apps=r[0]?r[0].values.map(x=>({id:x[0],name:x[1],icon:x[2],category:x[3],url:x[4],favorite:!!x[5],enabled:!!x[6],created:x[7],lastOpened:x[8],openCount:x[9]})):[];
+  state.apps=apps;state.groups=[...new Set([...state.groups,...apps.map(a=>a.category)])];db.close();save();refresh();toast(apps.length+" apps imported.");
+ }catch(err){toast("SQLite import failed.")}
  e.target.value="";
 };
 
-/* -------------------------------------------------------
-   DEFAULT CATALOGUE LOAD
-------------------------------------------------------- */
-
+/* INITIAL CATALOGUE */
 async function loadDefault(){
- let url=(state.jsonUrl||"./apps-data.json").trim();
- $("jsonUrl").value=url;
-
+ let url=(state.jsonUrl||"./apps-data.json").trim();$("jsonUrl").value=url;
  try{
-  let r=await fetch(url,{cache:"no-store"});
-  if(!r.ok)throw Error(r.status);
-
-  normalize(await r.json(),false);
-  state.jsonUrl=url;
-  save();
-  refresh();
+  let r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error(r.status);
+  normalize(await r.json(),false);state.jsonUrl=url;save();refresh();
  }catch(e){
-  refresh();
-  console.warn("Automatic JSON load failed",e);
-  toast(state.apps.length?
-   "JSON unavailable; using saved catalogue.":
-   "JSON unavailable. Load apps-data.json from Settings.");
+  refresh();console.warn("Automatic JSON load failed",e);
+  toast(state.apps.length?"JSON unavailable; using saved catalogue.":"JSON unavailable. Load apps-data.json from Settings.");
  }
 }
 
-/* -------------------------------------------------------
-   INITIALIZATION
-------------------------------------------------------- */
-
+/* START */
 $("prefFont").value=state.fontSize;
 $("prefLayout").value=state.layout;
 $("prefOpenMode").value=state.openMode||"fullscreen";
-
-refresh();
-syncThemeInterface();
-loadDefault();
-
+refresh();syncThemeInterface();loadDefault();
 </script>
 </body>
 </html>
