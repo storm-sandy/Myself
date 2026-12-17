@@ -81,7 +81,7 @@ ul{padding-left:20px;line-height:1.6}
 .note{font-size:11px;color:var(--muted);line-height:1.4}
 .security-box{
  background:#f4f8f4;border:1px solid var(--border);
- border-radius:10px;padding:9px;margin-top:8px
+ border-radius:10px;padding:9px;margin-top:8px;
 }
 .pattern-area{
  margin:7px auto;max-width:260px;
@@ -141,6 +141,15 @@ ul{padding-left:20px;line-height:1.6}
 #loginView #loginBtn{margin-top:5px;padding:10px}
 #loginView .actions{margin-top:6px}
 #loginView>.note{margin:6px 0 0}
+.diagnostic{
+ background:#f4f8f4;border:1px solid var(--border);
+ border-radius:10px;padding:10px;margin-top:9px;
+ overflow-wrap:anywhere;
+}
+.diagnostic pre{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ font-size:10px;line-height:1.45;max-height:250px;overflow:auto;
+}
 @media(max-width:380px){
  body{padding:4px}
  .brand{margin-bottom:4px}
@@ -195,7 +204,6 @@ ul{padding-left:20px;line-height:1.6}
  </div>
 
  <label>Draw your pattern</label>
-
  <div class="pattern-area">
   <div class="pattern-grid" id="loginPattern"></div>
   <div class="pattern-line" id="loginPatternInfo">Touch and drag to connect 4 or more dots</div>
@@ -206,7 +214,6 @@ ul{padding-left:20px;line-height:1.6}
  </div>
 
  <button class="btn" id="loginBtn">Unlock Account</button>
-
  <div class="actions">
   <button class="btn secondary" id="newBtn">New User</button>
   <button class="btn secondary" id="forgotBtn">Forget Pattern</button>
@@ -214,6 +221,7 @@ ul{padding-left:20px;line-height:1.6}
 
  <div id="loginMsg" class="message" role="status"></div>
  <p class="note">Your account is stored in this browser on this device.</p>
+ <button class="btn secondary" id="diagnosticBtn" type="button">Storage Diagnostics</button>
 </section>
 
 <section id="registerView" class="card hidden">
@@ -221,7 +229,6 @@ ul{padding-left:20px;line-height:1.6}
   <h2>New User Registration</h2>
   <button class="small-btn" data-back type="button">Back</button>
  </div>
-
  <p class="desc">Complete your personal details and create your pattern lock.</p>
 
  <form id="registerForm">
@@ -260,7 +267,6 @@ ul{padding-left:20px;line-height:1.6}
 
   <div class="section-title">Create Pattern Lock</div>
   <p class="note">Press and drag across at least four different dots.</p>
-
   <div class="pattern-area">
    <div class="pattern-grid" id="registerPattern"></div>
    <div class="pattern-line" id="registerPatternInfo">Draw your new pattern</div>
@@ -272,7 +278,6 @@ ul{padding-left:20px;line-height:1.6}
 
   <div class="section-title">Confirm Pattern</div>
   <p class="note">Draw exactly the same pattern again.</p>
-
   <div class="pattern-area">
    <div class="pattern-grid" id="confirmPattern"></div>
    <div class="pattern-line" id="confirmPatternInfo">Confirm your pattern</div>
@@ -297,12 +302,10 @@ ul{padding-left:20px;line-height:1.6}
   <h2>Recover Pattern</h2>
   <button class="small-btn" data-back type="button">Back</button>
  </div>
-
  <p class="desc">Select your account and verify your birthday and security answer.</p>
 
  <label for="recoveryAccount">Select account</label>
  <select id="recoveryAccount"></select>
-
  <button class="btn" id="findAccountBtn">Find Account</button>
 
  <div id="recoveryChoices" class="hidden">
@@ -315,15 +318,12 @@ ul{padding-left:20px;line-height:1.6}
   <select id="recoveryQuestion">
    <option value="">Select a question</option>
   </select>
-
   <label for="recoveryAnswer">Your answer</label>
-  <input id="recoveryAnswer" maxlength="200"
-   autocomplete="off" placeholder="Enter your answer">
+  <input id="recoveryAnswer" maxlength="200" autocomplete="off" placeholder="Enter your answer">
 
   <div class="security-box">
    <p class="note">Both verification checks must pass before pattern reset is permitted.</p>
   </div>
-
   <button class="btn" id="verifyBtn">Verify Both Details</button>
  </div>
 
@@ -349,11 +349,24 @@ ul{padding-left:20px;line-height:1.6}
     <button type="button" data-undo="confirmNewPattern">Undo</button>
    </div>
   </div>
-
   <button class="btn" id="resetBtn">Save New Pattern</button>
  </div>
-
  <div id="recoveryMsg" class="message" role="status"></div>
+</section>
+
+<section id="diagnosticView" class="card hidden">
+ <div class="topline">
+  <h2>Storage Diagnostics</h2>
+  <button class="small-btn" id="diagnosticBackBtn" type="button">Back</button>
+ </div>
+ <p class="desc">Read-only inspection. This screen does not delete, clear, recreate or modify your databases.</p>
+ <div id="diagnosticStatus" class="message">Checking browser storage...</div>
+ <div class="diagnostic">
+  <pre id="diagnosticOutput">Diagnostics will appear here.</pre>
+ </div>
+ <button class="btn" id="refreshDiagnosticBtn" type="button">Refresh Diagnostics</button>
+ <button class="btn secondary" id="copyDiagnosticBtn" type="button">Copy Diagnostics</button>
+ <button class="btn secondary" id="retryDatabaseBtn" type="button">Retry Database Connection</button>
 </section>
 
 <section id="indexView" class="card hidden">
@@ -364,11 +377,9 @@ ul{padding-left:20px;line-height:1.6}
   </div>
   <button class="small-btn" id="logoutBtn">Logout</button>
  </div>
-
  <div class="stat">Welcome, <strong id="welcomeName">User</strong></div>
  <div class="stat">User ID<strong id="welcomeId">—</strong></div>
  <div class="stat">Login status<strong>Authenticated</strong></div>
-
  <h3>Dashboard</h3>
  <p>This is the demo dashboard after successful pattern verification.</p>
  <ul>
@@ -390,10 +401,8 @@ ul{padding-left:20px;line-height:1.6}
 ===================================== */
 
 const DB_NAME="SwayamLoginDB";
-const DB_VERSION=1;
 const STORE="users";
 const LAST_USER_KEY="swayam_pattern_last_user";
-
 const DB_INIT_KEY="swayam_login_db_initialized_v1";
 const EXPECTED_RECORDS_KEY="swayam_login_expected_records_v1";
 
@@ -404,9 +413,9 @@ let recoveryAttemptToken=0;
 let selectedAccountId=null;
 let accountList=[];
 let recoveryBusy=false;
-
-/* NEW: block registration if previous records appear missing */
 let storageRecoveryBlocked=false;
+let databaseOpening=false;
+let questionFieldsBuilt=false;
 
 const $=id=>document.getElementById(id);
 
@@ -427,10 +436,7 @@ function safeLocalSet(key,value){
 
 async function protectBrowserStorage(){
  try{
-  if(!navigator.storage){
-   console.warn("Storage API is unavailable.");
-   return false;
-  }
+  if(!navigator.storage)return false;
 
   let persisted=false;
 
@@ -442,87 +448,115 @@ async function protectBrowserStorage(){
    persisted=await navigator.storage.persist();
   }
 
-  console.log(
-   "Swayam persistent storage:",
-   persisted?"GRANTED":"NOT GRANTED"
-  );
+  console.log("Persistent storage:",persisted);
 
   if(navigator.storage.estimate){
-   const estimate=await navigator.storage.estimate();
-   console.log("Storage usage:",estimate.usage);
-   console.log("Storage quota:",estimate.quota);
+   console.log("Storage estimate:",await navigator.storage.estimate());
   }
 
   return persisted;
-
  }catch(error){
   console.warn("Storage protection request failed:",error);
   return false;
  }
 }
 
+/*
+ * Enumeration is used for diagnostics only.
+ * The actual open operation below is protected by
+ * the previous initialization and record-count markers.
+ */
 async function checkDatabaseExists(){
+ if(!window.indexedDB){
+  return {supported:false,exists:false,error:"IndexedDB unavailable"};
+ }
+
  if(typeof indexedDB.databases!=="function"){
-  return {supported:false,exists:null};
+  return {
+   supported:false,
+   exists:null,
+   error:"Database enumeration API unavailable"
+  };
  }
 
  try{
-  const databases=await indexedDB.databases();
-
+  const list=await indexedDB.databases();
   return {
    supported:true,
-   exists:databases.some(item=>item.name===DB_NAME)
+   exists:list.some(item=>item.name===DB_NAME),
+   names:list.map(item=>item.name)
   };
-
  }catch(error){
-  console.warn("Database enumeration unavailable:",error);
-  return {supported:false,exists:null};
+  return {
+   supported:false,
+   exists:null,
+   error:error.message
+  };
  }
 }
 
+/*
+ * SAFE OPENING POLICY
+ *
+ * - Existing DBs are opened without specifying a version.
+ * - Existing DB schemas are never automatically upgraded.
+ * - A new database is created only if there is no evidence
+ *   that Swayam was previously initialized.
+ * - If the DB is missing but a previous marker or expected
+ *   record count exists, creation is blocked.
+ * - No database deletion or clearing is performed.
+ */
 async function openDatabase(){
- if(!("indexedDB" in window)){
-  throw new Error("IndexedDB is not supported.");
+
+ if(!window.indexedDB){
+  throw new Error("IndexedDB is not supported in this browser.");
  }
 
- const markerExists=safeLocalGet(DB_INIT_KEY)==="1";
- const status=await checkDatabaseExists();
-
- if(status.supported&&!status.exists&&markerExists){
-  throw new Error(
-   "STORAGE WARNING: Your previously initialized Swayam database is missing. " +
-   "A replacement database was NOT created. Do not register a new account yet. " +
-   "Check Chrome site data and restore a backup if available."
-  );
+ if(db){
+  try{
+   if(db.objectStoreNames.contains(STORE))return db;
+   db.close();
+  }catch(error){}
+  db=null;
  }
+
+ if(databaseOpening){
+  throw new Error("A database connection is already being opened. Please wait.");
+ }
+
+ databaseOpening=true;
+
+ const previousMarker=safeLocalGet(DB_INIT_KEY)==="1";
+ const previousExpected=Number(safeLocalGet(EXPECTED_RECORDS_KEY)||0);
+ const previousDataEvidence=previousMarker||previousExpected>0;
 
  return new Promise((resolve,reject)=>{
-  let request;
 
-  try{
-   request=indexedDB.open(DB_NAME,DB_VERSION);
-  }catch(error){
+  let request;
+  let finished=false;
+  let upgradeBlocked=false;
+
+  function finishError(error){
+   if(finished)return;
+   finished=true;
+   databaseOpening=false;
    reject(error);
-   return;
   }
 
-  request.onupgradeneeded=event=>{
-   const database=event.target.result;
-
-   if(!database.objectStoreNames.contains(STORE)){
-    database.createObjectStore(STORE,{keyPath:"id"});
+  function finishSuccess(database){
+   if(finished){
+    try{database.close();}catch(error){}
+    return;
    }
-  };
 
-  request.onsuccess=()=>{
-   const database=request.result;
+   finished=true;
+   databaseOpening=false;
 
    if(!database.objectStoreNames.contains(STORE)){
     database.close();
-
     reject(new Error(
-     "The existing database does not contain the expected users store. " +
-     "No database or records were deleted. Manual recovery is required."
+     "The existing database is present, but its users store is missing. "+
+     "No schema changes or deletion were performed."
     ));
     return;
    }
@@ -530,7 +564,7 @@ async function openDatabase(){
    db=database;
 
    db.onversionchange=()=>{
-    db.close();
+    try{database.close();}catch(error){}
     if(db===database)db=null;
    };
 
@@ -539,20 +573,89 @@ async function openDatabase(){
    };
 
    safeLocalSet(DB_INIT_KEY,"1");
-   resolve(db);
+   resolve(database);
+  }
+
+  try{
+   request=indexedDB.open(DB_NAME);
+  }catch(error){
+   finishError(error);
+   return;
+  }
+
+  request.onupgradeneeded=event=>{
+   const database=event.target.result;
+   const oldVersion=event.oldVersion;
+
+   /*
+    * Never upgrade an existing database automatically.
+    */
+   if(oldVersion>0){
+    upgradeBlocked=true;
+    try{event.target.transaction.abort();}catch(error){}
+
+    finishError(new Error(
+     "An existing database requested a schema upgrade. "+
+     "Automatic upgrades are disabled to protect your data. "+
+     "No existing database was deleted."
+    ));
+    return;
+   }
+
+   /*
+    * Database is missing but there is evidence of previous use.
+    * Abort rather than create an empty replacement.
+    */
+   if(previousDataEvidence){
+    upgradeBlocked=true;
+    try{event.target.transaction.abort();}catch(error){}
+
+    finishError(new Error(
+     "STORAGE RECOVERY WARNING\n\n"+
+     "Swayam was previously initialized in this browser, "+
+     "but its database was not found.\n\n"+
+     "A replacement database was NOT created. "+
+     "Do not register a new account or clear browser data."
+    ));
+    return;
+   }
+
+   /*
+    * Genuine first installation.
+    */
+   try{
+    if(!database.objectStoreNames.contains(STORE)){
+     database.createObjectStore(STORE,{keyPath:"id"});
+    }
+   }catch(error){
+    try{event.target.transaction.abort();}catch(e){}
+    finishError(error);
+   }
+  };
+
+  request.onsuccess=()=>{
+   const database=request.result;
+
+   if(upgradeBlocked){
+    database.close();
+    return;
+   }
+
+   finishSuccess(database);
   };
 
   request.onerror=()=>{
-   reject(request.error||new Error("Could not open database."));
+   if(!finished){
+    finishError(request.error||new Error("Could not open the database."));
+   }
   };
 
   request.onblocked=()=>{
-   console.warn("Database opening is blocked by another open Swayam tab.");
+   console.warn("Database opening blocked. Close other Swayam tabs.");
   };
  });
 }
 
-/* FIXED: missing closing function brace */
 function countUsers(){
  return new Promise((resolve,reject)=>{
   if(!db){
@@ -560,34 +663,30 @@ function countUsers(){
    return;
   }
 
-  const tx=db.transaction(STORE,"readonly");
-  const req=tx.objectStore(STORE).count();
+  let tx,req;
+
+  try{
+   tx=db.transaction(STORE,"readonly");
+   req=tx.objectStore(STORE).count();
+  }catch(error){
+   reject(error);
+   return;
+  }
 
   req.onsuccess=()=>resolve(req.result||0);
-  req.onerror=()=>reject(
-   req.error||new Error("Could not count accounts.")
-  );
+  req.onerror=()=>reject(req.error||new Error("Could not count accounts."));
  });
 }
 
 function updateExpectedRecordCount(count){
  if(Number(count)>0){
-  const previous=Number(
-   safeLocalGet(EXPECTED_RECORDS_KEY)||0
-  );
-
-  safeLocalSet(
-   EXPECTED_RECORDS_KEY,
-   Math.max(previous,Number(count))
-  );
+  const previous=Number(safeLocalGet(EXPECTED_RECORDS_KEY)||0);
+  safeLocalSet(EXPECTED_RECORDS_KEY,Math.max(previous,Number(count)));
  }
 }
 
 async function verifyDatabaseHealth(users){
- const expected=Number(
-  safeLocalGet(EXPECTED_RECORDS_KEY)||0
- );
-
+ const expected=Number(safeLocalGet(EXPECTED_RECORDS_KEY)||0);
  const actual=users.length;
 
  console.log("Swayam database health:",{
@@ -606,16 +705,15 @@ async function verifyDatabaseHealth(users){
   return {
    healthy:false,
    warning:
-    "WARNING: The database previously contained account records, " +
-    "but currently contains zero records. No new account has been " +
-    "created automatically. Check backups and browser site data."
+    "WARNING: The database previously contained account records, "+
+    "but currently contains zero records. Registration is blocked. "+
+    "Do not overwrite or replace your account."
   };
  }
 
  return {healthy:true,warning:""};
 }
 
-/* FIXED: missing closing function brace */
 function getUser(id){
  return new Promise((resolve,reject)=>{
   if(!db){
@@ -623,17 +721,21 @@ function getUser(id){
    return;
   }
 
-  const tx=db.transaction(STORE,"readonly");
-  const req=tx.objectStore(STORE).get(id);
+  let tx,req;
+
+  try{
+   tx=db.transaction(STORE,"readonly");
+   req=tx.objectStore(STORE).get(id);
+  }catch(error){
+   reject(error);
+   return;
+  }
 
   req.onsuccess=()=>resolve(req.result||null);
-  req.onerror=()=>reject(
-   req.error||new Error("Could not read account.")
-  );
+  req.onerror=()=>reject(req.error||new Error("Could not read account."));
  });
 }
 
-/* FIXED: missing closing function brace */
 function getAllUsers(){
  return new Promise((resolve,reject)=>{
   if(!db){
@@ -641,13 +743,18 @@ function getAllUsers(){
    return;
   }
 
-  const tx=db.transaction(STORE,"readonly");
-  const req=tx.objectStore(STORE).getAll();
+  let tx,req;
+
+  try{
+   tx=db.transaction(STORE,"readonly");
+   req=tx.objectStore(STORE).getAll();
+  }catch(error){
+   reject(error);
+   return;
+  }
 
   req.onsuccess=()=>resolve(req.result||[]);
-  req.onerror=()=>reject(
-   req.error||new Error("Could not read accounts.")
-  );
+  req.onerror=()=>reject(req.error||new Error("Could not read accounts."));
  });
 }
 
@@ -670,19 +777,13 @@ function saveUser(user){
 
   tx.oncomplete=()=>{
    countUsers().then(updateExpectedRecordCount).catch(error=>{
-    console.warn("Could not update record count marker:",error);
+    console.warn("Could not update expected record count:",error);
    });
-
    resolve();
   };
 
-  tx.onerror=()=>reject(
-   tx.error||new Error("Database write failed.")
-  );
-
-  tx.onabort=()=>reject(
-   tx.error||new Error("Transaction aborted.")
-  );
+  tx.onerror=()=>reject(tx.error||new Error("Database write failed."));
+  tx.onabort=()=>reject(tx.error||new Error("Database transaction aborted."));
  });
 }
 
@@ -714,12 +815,166 @@ function validPattern(pattern){
   pattern.every(n=>Number.isInteger(n)&&n>=0&&n<=8);
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+/* =====================================
+   STORAGE DIAGNOSTICS
+===================================== */
+
+async function collectDiagnostics(){
+ const lines=[];
+
+ lines.push("SWAYAM SECURE LOGIN - STORAGE DIAGNOSTICS");
+ lines.push("Date: "+new Date().toISOString());
+ lines.push("Origin: "+location.origin);
+ lines.push("Page URL: "+location.href);
+ lines.push("User agent: "+navigator.userAgent);
+ lines.push("");
+
+ lines.push("DATABASE");
+ lines.push("IndexedDB supported: "+!!window.indexedDB);
+ lines.push("Database name: "+DB_NAME);
+ lines.push("Expected store: "+STORE);
+ lines.push("Connected in current page: "+!!db);
+ lines.push("Initialization marker: "+(safeLocalGet(DB_INIT_KEY)||"Not set"));
+ lines.push("Expected previous records: "+(safeLocalGet(EXPECTED_RECORDS_KEY)||"Not set"));
+
+ const status=await checkDatabaseExists();
+
+ lines.push("Database enumeration API: "+(status.supported?"Available":"Unavailable"));
+ lines.push("Database listed: "+(status.exists===null?"Unknown":status.exists?"Yes":"No"));
+
+ if(status.names){
+  lines.push("Databases listed: "+(status.names.join(", ")||"None listed"));
+ }
+ if(status.error)lines.push("Enumeration error: "+status.error);
+
+ if(db){
+  lines.push("Connected database version: "+db.version);
+  lines.push("Connected database stores: "+Array.from(db.objectStoreNames).join(", "));
+  try{
+   lines.push("Current account record count: "+await countUsers());
+  }catch(error){
+   lines.push("Account count error: "+error.message);
+  }
+ }
+
+ lines.push("");
+ lines.push("BROWSER STORAGE");
+
+ try{
+  lines.push("LocalStorage accessible: "+(!!window.localStorage));
+  lines.push("Initialization marker accessible: "+(safeLocalGet(DB_INIT_KEY)!==null));
+ }catch(error){
+  lines.push("LocalStorage error: "+error.message);
+ }
+
+ try{
+  if(navigator.storage&&navigator.storage.estimate){
+   const estimate=await navigator.storage.estimate();
+   lines.push("Storage usage bytes: "+(estimate.usage??"Unknown"));
+   lines.push("Storage quota bytes: "+(estimate.quota??"Unknown"));
+  }else{
+   lines.push("Storage estimate API: Unavailable");
+  }
+ }catch(error){
+  lines.push("Storage estimate error: "+error.message);
+ }
+
+ try{
+  if(navigator.storage&&navigator.storage.persisted){
+   lines.push("Persistent storage granted: "+await navigator.storage.persisted());
+  }else{
+   lines.push("Persistent storage status: Unavailable");
+  }
+ }catch(error){
+  lines.push("Persistent storage error: "+error.message);
+ }
+
+ lines.push("");
+ lines.push("SAFETY");
+ lines.push("Database deletion called by this app: No");
+ lines.push("IndexedDB clear called by this app: No");
+ lines.push("LocalStorage clear called by this app: No");
+ lines.push("Automatic replacement when previous markers exist: Blocked");
+
+ return lines.join("\n");
 }
+
+async function refreshDiagnostics(){
+ $("diagnosticStatus").textContent="Collecting read-only diagnostics...";
+ try{
+  $("diagnosticOutput").textContent=await collectDiagnostics();
+  $("diagnosticStatus").textContent="Diagnostics refreshed. No database changes were made.";
+ }catch(error){
+  $("diagnosticStatus").textContent="Diagnostic error: "+error.message;
+ }
+}
+
+$("diagnosticBtn").addEventListener("click",async()=>{
+ showView("diagnosticView");
+ await refreshDiagnostics();
+});
+
+$("diagnosticBackBtn").addEventListener("click",()=>{
+ showView("loginView");
+});
+
+$("refreshDiagnosticBtn").addEventListener("click",refreshDiagnostics);
+
+$("copyDiagnosticBtn").addEventListener("click",async()=>{
+ const report=$("diagnosticOutput").textContent;
+
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.writeText){
+   throw new Error("Clipboard unavailable");
+  }
+  await navigator.clipboard.writeText(report);
+  $("diagnosticStatus").textContent="Diagnostics copied.";
+ }catch(error){
+  $("diagnosticStatus").textContent="Copy unavailable. Select and copy the diagnostic text manually.";
+ }
+});
+
+$("retryDatabaseBtn").addEventListener("click",async()=>{
+ const button=$("retryDatabaseBtn");
+ button.disabled=true;
+ $("diagnosticStatus").textContent="Trying to connect to the existing database...";
+
+ try{
+  if(db){
+   try{db.close();}catch(error){}
+   db=null;
+  }
+
+  await openDatabase();
+
+  buildQuestionFields();
+
+  accountList=await getAllUsers();
+  const health=await verifyDatabaseHealth(accountList);
+  storageRecoveryBlocked=!health.healthy;
+
+  populateAccountOptions();
+  await refreshDiagnostics();
+
+  if(!health.healthy){
+   $("diagnosticStatus").textContent=health.warning;
+  }else{
+   $("diagnosticStatus").textContent=
+    "Connected successfully. "+accountList.length+
+    " account(s) found. No existing database was deleted.";
+   showView("loginView");
+   setMessage("loginMsg","Database connected. "+accountList.length+" account(s) available.","ok");
+  }
+
+ }catch(error){
+  $("diagnosticStatus").textContent=
+   "Connection not completed: "+(error.message||error)+
+   "\nNo existing database was intentionally deleted or cleared.";
+  await refreshDiagnostics();
+ }finally{
+  button.disabled=false;
+ }
+});
 
 /* =====================================
    CRYPTOGRAPHY
@@ -728,7 +983,7 @@ function escapeHTML(value){
 const PBKDF2_ITERATIONS=210000;
 
 function randomSalt(){
- if(!crypto?.getRandomValues){
+ if(!window.crypto||!crypto.getRandomValues){
   throw new Error("Secure random generator unavailable.");
  }
 
@@ -743,11 +998,9 @@ function bytesFromHex(hex){
  }
 
  const result=new Uint8Array(hex.length/2);
-
  for(let i=0;i<result.length;i++){
   result[i]=parseInt(hex.slice(i*2,i*2+2),16);
  }
-
  return result;
 }
 
@@ -757,27 +1010,23 @@ function toHex(bytes){
 }
 
 async function legacyHash(value){
- if(!crypto?.subtle){
+ if(!window.crypto||!crypto.subtle){
   throw new Error("Secure cryptography unavailable. Use HTTPS or localhost.");
  }
 
  const data=new TextEncoder().encode(String(value));
  const result=await crypto.subtle.digest("SHA-256",data);
-
  return "sha256:"+toHex(result);
 }
 
 async function deriveHash(value,salt,iterations=PBKDF2_ITERATIONS){
- if(!crypto?.subtle){
+ if(!window.crypto||!crypto.subtle){
   throw new Error("Secure cryptography unavailable. Use HTTPS or localhost.");
  }
 
  const material=await crypto.subtle.importKey(
-  "raw",
-  new TextEncoder().encode(String(value)),
-  "PBKDF2",
-  false,
-  ["deriveBits"]
+  "raw",new TextEncoder().encode(String(value)),
+  "PBKDF2",false,["deriveBits"]
  );
 
  const bits=await crypto.subtle.deriveBits({
@@ -793,10 +1042,8 @@ async function deriveHash(value,salt,iterations=PBKDF2_ITERATIONS){
 async function createSecureRecord(value){
  const salt=randomSalt();
  const hash=await deriveHash(value,salt);
-
  return {
-  salt,
-  hash,
+  salt,hash,
   algorithm:"PBKDF2-SHA256",
   iterations:PBKDF2_ITERATIONS
  };
@@ -809,7 +1056,6 @@ async function verifySecureRecord(value,record,legacyValue){
   const hash=await deriveHash(
    value,record.salt,record.iterations||PBKDF2_ITERATIONS
   );
-
   return hash===record.hash;
  }
 
@@ -836,7 +1082,6 @@ async function verifyPatternHash(pattern,user){
   const hash=await legacyHash(
    user.patternSalt+"|"+pattern.join("-")
   );
-
   return hash===user.patternHash;
  }
 
@@ -849,9 +1094,7 @@ async function createAnswerRecord(answer){
 
 async function verifyAnswer(answer,record){
  if(record.answerRecord){
-  return verifySecureRecord(
-   normalize(answer),record.answerRecord
-  );
+  return verifySecureRecord(normalize(answer),record.answerRecord);
  }
 
  if(record.answerHash){
@@ -868,7 +1111,8 @@ async function verifyAnswer(answer,record){
 
 function showView(viewId){
  [
-  "loginView","registerView","recoveryView","indexView"
+  "loginView","registerView","recoveryView",
+  "diagnosticView","indexView"
  ].forEach(id=>{
   $(id).classList.toggle("hidden",id!==viewId);
  });
@@ -882,19 +1126,13 @@ function showView(viewId){
 ===================================== */
 
 function rememberAccount(id){
- try{
-  localStorage.setItem(LAST_USER_KEY,id);
- }catch(error){
-  console.warn("Account preference could not be saved.",error);
- }
+ try{localStorage.setItem(LAST_USER_KEY,id);}
+ catch(error){console.warn("Account preference could not be saved.",error);}
 }
 
 function getRememberedAccount(){
- try{
-  return cleanId(localStorage.getItem(LAST_USER_KEY));
- }catch(error){
-  return "";
- }
+ try{return cleanId(localStorage.getItem(LAST_USER_KEY));}
+ catch(error){return "";}
 }
 
 function accountName(user){
@@ -910,15 +1148,12 @@ function populateAccountOptions(){
 
  accountList.forEach((user,index)=>{
   const label=accountName(user);
-  const duplicate=accountList.filter(
-   u=>accountName(u)===label
-  ).length>1;
+  const duplicate=accountList.filter(u=>accountName(u)===label).length>1;
 
   const option=document.createElement("option");
   option.value=user.id;
   option.textContent=label+(duplicate?" ("+(index+1)+")":"");
   select.appendChild(option);
-
   recovery.appendChild(option.cloneNode(true));
  });
 
@@ -947,9 +1182,7 @@ function populateAccountOptions(){
   $("selectedAccountName").textContent="No account registered";
  }
 
- $("switchAccountBtn").classList.toggle(
-  "hidden",accountList.length<2
- );
+ $("switchAccountBtn").classList.toggle("hidden",accountList.length<2);
 
  if(recovery.options.length){
   recovery.value=selectedAccountId||accountList[0].id;
@@ -958,9 +1191,7 @@ function populateAccountOptions(){
 
 function updateAccountDisplay(){
  const user=accountList.find(u=>u.id===selectedAccountId);
-
- $("selectedAccountName").textContent=
-  user?accountName(user):"Select account";
+ $("selectedAccountName").textContent=user?accountName(user):"Select account";
 }
 
 $("accountSelect").addEventListener("change",()=>{
@@ -1002,20 +1233,15 @@ function createPatternGrid(id){
 
  grid.addEventListener("pointerdown",event=>{
   const dot=event.target.closest(".dot");
-
   if(!dot||event.button!==0)return;
   event.preventDefault();
-
   if(drawingState[id])return;
 
   clearPattern(id);
   drawingState[id]=true;
   activePointer[id]=event.pointerId;
 
-  try{
-   grid.setPointerCapture(event.pointerId);
-  }catch(error){}
-
+  try{grid.setPointerCapture(event.pointerId);}catch(error){}
   addPatternDot(id,Number(dot.dataset.dot));
  });
 
@@ -1023,14 +1249,10 @@ function createPatternGrid(id){
   if(!drawingState[id]||activePointer[id]!==event.pointerId)return;
   event.preventDefault();
 
-  const element=document.elementFromPoint(
-   event.clientX,event.clientY
-  );
-
+  const element=document.elementFromPoint(event.clientX,event.clientY);
   if(!element)return;
 
   const dot=element.closest(".dot");
-
   if(dot&&grid.contains(dot)){
    addPatternDot(id,Number(dot.dataset.dot));
   }
@@ -1038,9 +1260,7 @@ function createPatternGrid(id){
 
  function finishDrawing(event){
   if(!drawingState[id])return;
-
-  if(event.pointerId!==undefined&&
-     activePointer[id]!==event.pointerId)return;
+  if(event.pointerId!==undefined&&activePointer[id]!==event.pointerId)return;
 
   drawingState[id]=false;
   activePointer[id]=null;
@@ -1065,10 +1285,8 @@ function createPatternGrid(id){
 
 function addPatternDot(id,index){
  const selected=patternState[id];
-
  if(!drawingState[id])return;
  if(selected.includes(index)||selected.length>=9)return;
-
  selected.push(index);
  updatePatternDisplay(id);
 }
@@ -1079,13 +1297,11 @@ function updatePatternDisplay(id){
 
  grid.querySelectorAll(".dot").forEach(dot=>{
   const active=selected.includes(Number(dot.dataset.dot));
-
   dot.classList.toggle("selected",active);
   dot.setAttribute("aria-pressed",String(active));
  });
 
  const info=$(id+"Info");
-
  if(info){
   info.textContent=selected.length?
    selected.length+" dots connected":
@@ -1095,14 +1311,12 @@ function updatePatternDisplay(id){
 
 function clearPattern(id){
  if(!patternState[id])return;
-
  patternState[id]=[];
  updatePatternDisplay(id);
 }
 
 function undoPattern(id){
  if(!patternState[id])return;
-
  patternState[id].pop();
  updatePatternDisplay(id);
 }
@@ -1114,7 +1328,6 @@ function getPattern(id){
 document.querySelectorAll("[data-clear]").forEach(button=>{
  button.addEventListener("click",()=>{
   const id=button.dataset.clear;
-
   drawingState[id]=false;
   activePointer[id]=null;
   clearPattern(id);
@@ -1124,7 +1337,6 @@ document.querySelectorAll("[data-clear]").forEach(button=>{
 document.querySelectorAll("[data-undo]").forEach(button=>{
  button.addEventListener("click",()=>{
   const id=button.dataset.undo;
-
   drawingState[id]=false;
   activePointer[id]=null;
   undoPattern(id);
@@ -1132,11 +1344,8 @@ document.querySelectorAll("[data-undo]").forEach(button=>{
 });
 
 [
- "loginPattern",
- "registerPattern",
- "confirmPattern",
- "newPattern",
- "confirmNewPattern"
+ "loginPattern","registerPattern","confirmPattern",
+ "newPattern","confirmNewPattern"
 ].forEach(createPatternGrid);
 
 /* =====================================
@@ -1155,6 +1364,8 @@ const questions=[
 ];
 
 function buildQuestionFields(){
+ if(questionFieldsBuilt)return;
+
  const root=$("questionFields");
  root.innerHTML="";
 
@@ -1200,22 +1411,19 @@ function buildQuestionFields(){
   root.appendChild(wrap);
  }
 
- root.addEventListener("change",event=>{
+ root.onchange=event=>{
   if(!/^q[0-2]$/.test(event.target.id))return;
 
-  const selected=[0,1,2]
-   .map(i=>$("q"+i).value).filter(Boolean);
+  const selected=[0,1,2].map(i=>$("q"+i).value).filter(Boolean);
 
   if(new Set(selected).size!==selected.length){
-   setMessage(
-    "registerMsg",
-    "Choose three different security questions.",
-    "error"
-   );
+   setMessage("registerMsg","Choose three different security questions.","error");
   }else{
    setMessage("registerMsg","");
   }
- });
+ };
+
+ questionFieldsBuilt=true;
 }
 
 /* =====================================
@@ -1224,16 +1432,14 @@ function buildQuestionFields(){
 
 $("newBtn").addEventListener("click",()=>{
  $("registerForm").reset();
-
  clearPattern("registerPattern");
  clearPattern("confirmPattern");
-
  setMessage("registerMsg","");
 
  if(storageRecoveryBlocked){
   setMessage(
    "registerMsg",
-   "Registration is blocked because previously stored records appear to be missing. Check your backup and browser storage before continuing.",
+   "Registration is blocked because previously stored records appear to be missing. Check your backup and browser storage first.",
    "error"
   );
  }
@@ -1253,8 +1459,7 @@ function calculateAge(birthday){
 
  return today.getFullYear()-dob.getFullYear()-
   ((today.getMonth()<dob.getMonth()||
-    (today.getMonth()===dob.getMonth()&&
-     today.getDate()<dob.getDate()))?1:0);
+    (today.getMonth()===dob.getMonth()&&today.getDate()<dob.getDate()))?1:0);
 }
 
 $("registerForm").addEventListener("submit",async event=>{
@@ -1267,10 +1472,9 @@ $("registerForm").addEventListener("submit",async event=>{
  setMessage("registerMsg","Registering account...");
 
  try{
-  /* NEW: prevent registration after suspected record loss */
   if(storageRecoveryBlocked){
    throw new Error(
-    "Registration is temporarily blocked because previously stored account records appear to be missing. Check your backup and browser storage before creating another account."
+    "Registration is blocked because previously stored account records appear to be missing. Check your backup and browser storage."
    );
   }
 
@@ -1330,20 +1534,13 @@ $("registerForm").addEventListener("submit",async event=>{
   }
 
   const existing=await getUser(id);
-
-  if(existing){
-   throw new Error("This HIS / User ID is already registered.");
-  }
+  if(existing)throw new Error("This HIS / User ID is already registered.");
 
   const hashedQuestions=[];
 
   for(const q of chosen){
    const answerRecord=await createAnswerRecord(q.answer);
-
-   hashedQuestions.push({
-    question:q.question,
-    answerRecord
-   });
+   hashedQuestions.push({question:q.question,answerRecord});
   }
 
   const patternRecord=await createPatternHash(firstPattern);
@@ -1374,7 +1571,6 @@ $("registerForm").addEventListener("submit",async event=>{
   populateAccountOptions();
 
   $("registerForm").reset();
-
   clearPattern("registerPattern");
   clearPattern("confirmPattern");
   clearPattern("loginPattern");
@@ -1389,11 +1585,7 @@ $("registerForm").addEventListener("submit",async event=>{
   );
 
  }catch(error){
-  setMessage(
-   "registerMsg",
-   error.message||"Registration failed.",
-   "error"
-  );
+  setMessage("registerMsg",error.message||"Registration failed.","error");
  }finally{
   button.disabled=false;
  }
@@ -1433,10 +1625,7 @@ async function login(){
 
   if(!valid){
    clearPattern("loginPattern");
-
-   throw new Error(
-    "Incorrect pattern. Please try again or use Forget Pattern."
-   );
+   throw new Error("Incorrect pattern. Please try again or use Forget Pattern.");
   }
 
   if(!user.patternRecord){
@@ -1456,11 +1645,7 @@ async function login(){
   window.location.replace("./index.html");
 
  }catch(error){
-  setMessage(
-   "loginMsg",
-   error.message||"Login failed.",
-   "error"
-  );
+  setMessage("loginMsg",error.message||"Login failed.","error");
  }finally{
   button.disabled=false;
  }
@@ -1480,9 +1665,7 @@ function clearRecoveryState(){
 
  $("verifyBirthday").value="";
  $("recoveryAnswer").value="";
-
- $("recoveryQuestion").innerHTML=
-  '<option value="">Select a question</option>';
+ $("recoveryQuestion").innerHTML='<option value="">Select a question</option>';
 
  $("recoveryChoices").classList.add("hidden");
  $("resetArea").classList.add("hidden");
@@ -1510,7 +1693,6 @@ $("findAccountBtn").addEventListener("click",async()=>{
  if(recoveryBusy)return;
 
  const token=++recoveryAttemptToken;
-
  recoveryUserId=null;
  identityVerified=false;
 
@@ -1524,7 +1706,6 @@ $("findAccountBtn").addEventListener("click",async()=>{
 
  try{
   const id=cleanId($("recoveryAccount").value);
-
   if(!id)throw new Error("Select an account.");
 
   const user=await getUser(id);
@@ -1532,8 +1713,7 @@ $("findAccountBtn").addEventListener("click",async()=>{
   if(token!==recoveryAttemptToken)return;
   if(!user)throw new Error("Account not found.");
 
-  if(!Array.isArray(user.securityQuestions)||
-     user.securityQuestions.length===0){
+  if(!Array.isArray(user.securityQuestions)||user.securityQuestions.length===0){
    throw new Error("No recovery questions are registered.");
   }
 
@@ -1547,35 +1727,27 @@ $("findAccountBtn").addEventListener("click",async()=>{
 
   user.securityQuestions.forEach(q=>{
    const index=Number(q.question);
-
-   if(!Number.isInteger(index)||
-      index<0||index>=questions.length)return;
+   if(!Number.isInteger(index)||index<0||index>=questions.length)return;
 
    const option=document.createElement("option");
    option.value=q.question;
    option.textContent=questions[index];
-
    select.appendChild(option);
   });
 
   recoveryUserId=user.id;
   $("recoveryChoices").classList.remove("hidden");
 
-  setMessage(
-   "recoveryMsg",
-   "Account found. Complete both verification steps."
-  );
+  setMessage("recoveryMsg","Account found. Complete both verification steps.");
 
  }catch(error){
   if(token===recoveryAttemptToken){
-   setMessage(
-    "recoveryMsg",
-    error.message||"Could not find account.",
-    "error"
-   );
+   setMessage("recoveryMsg",error.message||"Could not find account.","error");
   }
  }finally{
-  if(token===recoveryAttemptToken)button.disabled=false;
+  if(token===recoveryAttemptToken){
+   button.disabled=false;
+  }
  }
 });
 
@@ -1618,7 +1790,6 @@ $("verifyBtn").addEventListener("click",async()=>{
   if(!user)throw new Error("Account no longer exists.");
 
   const birthdayMatches=birthday===user.birthday;
-
   const record=user.securityQuestions.find(
    q=>String(q.question)===String(questionId)
   );
@@ -1638,23 +1809,13 @@ $("verifyBtn").addEventListener("click",async()=>{
   clearPattern("confirmNewPattern");
 
   $("resetArea").classList.remove("hidden");
-
-  setMessage(
-   "recoveryMsg",
-   "Both checks passed. Create your new pattern.",
-   "ok"
-  );
+  setMessage("recoveryMsg","Both checks passed. Create your new pattern.","ok");
 
  }catch(error){
   if(token===recoveryAttemptToken){
    identityVerified=false;
    $("resetArea").classList.add("hidden");
-
-   setMessage(
-    "recoveryMsg",
-    error.message||"Verification failed.",
-    "error"
-   );
+   setMessage("recoveryMsg",error.message||"Verification failed.","error");
   }
  }finally{
   if(token===recoveryAttemptToken){
@@ -1693,12 +1854,7 @@ $("resetBtn").addEventListener("click",async()=>{
  if(first.join("-")!==second.join("-")){
   clearPattern("newPattern");
   clearPattern("confirmNewPattern");
-
-  setMessage(
-   "recoveryMsg",
-   "Patterns do not match. Draw them again.",
-   "error"
-  );
+  setMessage("recoveryMsg","Patterns do not match. Draw them again.","error");
   return;
  }
 
@@ -1712,9 +1868,7 @@ $("resetBtn").addEventListener("click",async()=>{
  try{
   const user=await getUser(accountId);
 
-  if(token!==recoveryAttemptToken||
-     !identityVerified||
-     recoveryUserId!==accountId){
+  if(token!==recoveryAttemptToken||!identityVerified||recoveryUserId!==accountId){
    throw new Error("Recovery session expired. Verify again.");
   }
 
@@ -1722,17 +1876,13 @@ $("resetBtn").addEventListener("click",async()=>{
 
   const record=await createPatternHash(first);
 
-  if(token!==recoveryAttemptToken||
-     !identityVerified||
-     recoveryUserId!==accountId){
+  if(token!==recoveryAttemptToken||!identityVerified||recoveryUserId!==accountId){
    throw new Error("Recovery session expired. Verify again.");
   }
 
   user.patternRecord=record;
   user.authType="pattern";
   user.updatedAt=new Date().toISOString();
-
-  /* Legacy patternHash and patternSalt fields are preserved. */
 
   await saveUser(user);
 
@@ -1751,20 +1901,11 @@ $("resetBtn").addEventListener("click",async()=>{
   clearPattern("loginPattern");
 
   showView("loginView");
-
-  setMessage(
-   "loginMsg",
-   "Pattern reset successfully. Draw your new pattern to log in.",
-   "ok"
-  );
+  setMessage("loginMsg","Pattern reset successfully. Draw your new pattern to log in.","ok");
 
  }catch(error){
   if(token===recoveryAttemptToken){
-   setMessage(
-    "recoveryMsg",
-    error.message||"Could not save pattern.",
-    "error"
-   );
+   setMessage("recoveryMsg",error.message||"Could not save pattern.","error");
   }
  }finally{
   button.disabled=false;
@@ -1779,11 +1920,9 @@ $("resetBtn").addEventListener("click",async()=>{
 document.querySelectorAll("[data-back]").forEach(button=>{
  button.addEventListener("click",()=>{
   clearRecoveryState();
-
   clearPattern("registerPattern");
   clearPattern("confirmPattern");
   clearPattern("loginPattern");
-
   $("registerForm").reset();
   showView("loginView");
  });
@@ -1799,7 +1938,6 @@ $("logoutBtn").addEventListener("click",()=>{
 
  clearPattern("loginPattern");
  showView("loginView");
-
  setMessage("loginMsg","You have been logged out.","ok");
 });
 
@@ -1810,7 +1948,6 @@ $("logoutBtn").addEventListener("click",()=>{
 async function startApp(){
  try{
   await protectBrowserStorage();
-
   await openDatabase();
 
   buildQuestionFields();
@@ -1818,18 +1955,13 @@ async function startApp(){
   accountList=await getAllUsers();
 
   const health=await verifyDatabaseHealth(accountList);
-
-  /* NEW: remember whether database health check failed */
   storageRecoveryBlocked=!health.healthy;
 
   populateAccountOptions();
 
   [
-   "loginPattern",
-   "registerPattern",
-   "confirmPattern",
-   "newPattern",
-   "confirmNewPattern"
+   "loginPattern","registerPattern","confirmPattern",
+   "newPattern","confirmNewPattern"
   ].forEach(clearPattern);
 
   if(!accountList.length){
@@ -1838,36 +1970,30 @@ async function startApp(){
    if(!health.healthy){
     setMessage("loginMsg",health.warning,"error");
    }else{
-    setMessage(
-     "loginMsg",
-     "Welcome! Register your first account to begin.",
-     "ok"
-    );
+    setMessage("loginMsg","Welcome! Register your first account to begin.","ok");
    }
   }else if(!health.healthy){
    setMessage("loginMsg",health.warning,"error");
   }else{
    setMessage(
     "loginMsg",
-    "Storage checked. "+accountList.length+
-    " account(s) available.",
+    "Storage checked. "+accountList.length+" account(s) available.",
     "ok"
    );
   }
 
  }catch(error){
-  document.body.innerHTML=
-   "<div style='max-width:500px;margin:40px auto;padding:20px;font-family:Arial'>" +
-   "<h2>Storage protection warning</h2><p>"+
-   escapeHTML(error.message||error)+
-   "</p><p>No automatic database deletion or clearing was performed.</p>" +
-   "<p>Do not register a replacement account until you have checked your existing browser storage and backups.</p>" +
-   "</div>";
+  console.error("Swayam startup error:",error);
+  showView("diagnosticView");
+
+  $("diagnosticStatus").textContent=
+   "Database connection warning: "+(error.message||error);
+
+  await refreshDiagnostics();
  }
 }
 
 startApp();
-
 </script>
 </body>
 </html>
