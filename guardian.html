@@ -1,0 +1,1097 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="forest">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b45">
+<title>Swayam IndexedDB Guardian Pro</title>
+
+<style>
+:root{
+--p:#176b45;--d:#104b32;--bg:#edf5ee;
+--card:#fff;--text:#243b2e;--muted:#718477;
+--border:#dce9de;--red:#c0392b;--orange:#b66a13;
+--green:#18834c;--blue:#2672b9;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;font-size:14px;
+}
+header{
+background:linear-gradient(120deg,var(--p),var(--d));
+color:white;padding:15px;
+position:sticky;top:0;z-index:5;
+}
+header h2{margin:0;font-size:19px}
+header small{opacity:.8}
+main{max-width:950px;margin:auto;padding:10px}
+.tabs{
+display:flex;gap:6px;overflow-x:auto;
+padding:8px 0;position:sticky;top:65px;
+background:var(--bg);z-index:4;
+}
+.tabs button{
+white-space:nowrap;border:1px solid var(--border);
+background:var(--card);color:var(--text);
+padding:10px 13px;border-radius:9px;
+}
+.tabs button.active{background:var(--p);color:white}
+.panel{
+background:var(--card);border:1px solid var(--border);
+border-radius:12px;padding:13px;margin-bottom:11px;
+}
+h3{font-size:15px;margin:0 0 12px}
+h4{margin:10px 0 7px}
+.muted{color:var(--muted);font-size:12px}
+.grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+}
+.stat{
+padding:12px;background:#f2f8f3;border-radius:9px;
+min-width:0;
+}
+.stat strong{display:block;font-size:21px;color:var(--p)}
+.stat span{font-size:12px;color:var(--muted)}
+button,.btn{
+border:0;background:var(--p);color:white;
+padding:10px 13px;border-radius:8px;
+font-size:13px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{background:#e7f0e8;color:var(--d)}
+.danger{background:#b93830;color:white}
+.warning{background:#fff1d9;color:#80520d}
+.blue{background:#e6f1fc;color:#195c98}
+button:active{transform:scale(.98)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+input,select{
+width:100%;padding:10px;border:1px solid var(--border);
+border-radius:8px;background:white;color:#25382b;
+margin:5px 0 10px;font-size:14px;
+}
+.database{
+border:1px solid var(--border);border-radius:10px;
+padding:11px;margin:10px 0;
+}
+.dbhead{display:flex;justify-content:space-between;gap:8px}
+.dbhead strong{overflow-wrap:anywhere}
+.store{
+padding:9px;margin-top:8px;border-radius:8px;
+background:#f3f7f3;font-size:12px;
+}
+.badge{
+display:inline-block;padding:4px 8px;
+border-radius:20px;background:#e6f2e9;
+color:var(--green);font-size:11px;
+}
+.badge.red{background:#ffe7e4;color:var(--red)}
+.badge.orange{background:#fff0d9;color:var(--orange)}
+.badge.blue{background:#e4effb;color:var(--blue)}
+.progress{
+height:9px;background:#e5eae5;border-radius:20px;
+overflow:hidden;margin:8px 0;
+}
+.progress div{height:100%;background:var(--p);width:0}
+.log{
+border-bottom:1px solid var(--border);
+padding:9px 0;font-size:12px;overflow-wrap:anywhere;
+}
+.log:last-child{border:0}
+.hidden{display:none!important}
+.notice{
+padding:10px;border-radius:8px;
+background:#fff4dc;color:#78500e;
+font-size:12px;line-height:1.5;margin:9px 0;
+}
+.good{
+padding:10px;background:#e8f5eb;color:#176b45;
+border-radius:8px;font-size:12px;margin:8px 0;
+}
+footer{text-align:center;color:var(--muted);padding:15px}
+pre{
+white-space:pre-wrap;overflow-wrap:anywhere;
+background:#f1f4f1;padding:10px;border-radius:8px;
+font-size:11px;
+}
+@media(max-width:400px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+main{padding:7px}
+.panel{padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🛡️ Swayam IndexedDB Guardian</h2>
+<small>Database Monitor · Storage Audit · Backup · Recovery</small>
+</header>
+
+<main>
+
+<div class="tabs">
+<button class="active" data-tab="dashboard">Dashboard</button>
+<button data-tab="databases">Databases</button>
+<button data-tab="storage">Storage</button>
+<button data-tab="backup">Backup</button>
+<button data-tab="cleaner">Cleaner</button>
+<button data-tab="history">Audit Log</button>
+</div>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+
+<div class="panel">
+<h3>System Overview</h3>
+<div class="grid">
+<div class="stat">
+<strong id="dbTotal">0</strong>
+<span>Databases</span>
+</div>
+<div class="stat">
+<strong id="storeTotal">0</strong>
+<span>Object Stores</span>
+</div>
+<div class="stat">
+<strong id="recordTotal">0</strong>
+<span>Total Records</span>
+</div>
+<div class="stat">
+<strong id="usedSpace">--</strong>
+<span>Storage Used</span>
+</div>
+</div>
+<div class="actions">
+<button onclick="scanAll()">🔍 Scan Now</button>
+<button class="secondary" onclick="checkStorage()">Check Storage</button>
+</div>
+<p id="lastScan" class="muted">Waiting for first scan...</p>
+</div>
+
+<div class="panel">
+<h3>Database Health</h3>
+<div id="healthStatus" class="notice">
+Run your first scan to check database health.
+</div>
+<div class="grid">
+<div class="stat">
+<strong id="persistent">--</strong>
+<span>Persistent Storage</span>
+</div>
+<div class="stat">
+<strong id="quota">--</strong>
+<span>Storage Quota</span>
+</div>
+</div>
+<div class="actions">
+<button onclick="requestPersistence()">Request Persistent Storage</button>
+</div>
+<p class="muted" id="persistInfo">
+Chrome decides whether persistent storage is granted.
+</p>
+</div>
+
+<div class="panel">
+<h3>Data Loss Detection</h3>
+<div id="lossStatus" class="good">
+No comparison available. First scan establishes a baseline.
+</div>
+<p class="muted">
+Compares current database names, versions, object stores and
+record counts against the last saved scan on this origin.
+</p>
+</div>
+
+<div class="panel">
+<h3>Current Website Origin</h3>
+<pre id="origin"></pre>
+<div class="actions">
+<button class="secondary" onclick="copyOrigin()">Copy Origin</button>
+</div>
+</div>
+
+</section>
+
+<!-- DATABASES -->
+<section id="databases" class="page hidden">
+
+<div class="panel">
+<h3>IndexedDB Database Explorer</h3>
+<p class="muted">Inspect databases and their object stores.</p>
+<div class="actions">
+<button onclick="scanAll()">Refresh Databases</button>
+</div>
+<div id="dbList">No scan performed.</div>
+</div>
+
+<div class="panel">
+<h3>Database Selection</h3>
+<label>Select database</label>
+<select id="dbSelect" onchange="updateStoreOptions()">
+<option value="">Scan databases first</option>
+</select>
+
+<label>Select object store</label>
+<select id="storeSelect">
+<option value="">Select database first</option>
+</select>
+<div class="actions">
+<button class="secondary" onclick="inspectSelected()">Inspect Selected Store</button>
+</div>
+<div id="storeDetails"></div>
+</div>
+
+</section>
+
+<!-- STORAGE -->
+<section id="storage" class="page hidden">
+
+<div class="panel">
+<h3>Chrome Storage Information</h3>
+<div class="grid">
+<div class="stat">
+<strong id="storageUsed">--</strong>
+<span>Used Space</span>
+</div>
+<div class="stat">
+<strong id="storageQuota">--</strong>
+<span>Available Quota</span>
+</div>
+<div class="stat">
+<strong id="usagePercent">--</strong>
+<span>Usage Percentage</span>
+</div>
+<div class="stat">
+<strong id="persistent2">--</strong>
+<span>Persistent Permission</span>
+</div>
+</div>
+<div class="progress"><div id="usageBar"></div></div>
+<div id="storageDetails" class="muted"></div>
+<div class="actions">
+<button onclick="checkStorage()">Refresh Storage</button>
+<button onclick="requestPersistence()">Request Persistence</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Storage Capabilities</h3>
+<div id="capabilities"></div>
+</div>
+
+<div class="panel">
+<h3>Important Explanation</h3>
+<div class="notice">
+Storage estimate represents storage for the current website
+origin. It does not show the exact size of each IndexedDB database.
+Browser cache and other origin storage may also contribute.
+</div>
+</div>
+
+</section>
+
+<!-- BACKUP -->
+<section id="backup" class="page hidden">
+
+<div class="panel">
+<h3>JSON Database Backup</h3>
+<div class="good">
+Backup includes database names, versions, object store names,
+key paths and record data. It does not include browser
+permissions, indexes or every database schema detail.
+</div>
+<label>Select database to back up</label>
+<select id="backupDB">
+<option value="">Select database</option>
+</select>
+<div class="actions">
+<button onclick="backupSelected()">Download Selected Backup</button>
+<button class="secondary" onclick="backupAll()">Backup All Databases</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Restore Database Records</h3>
+<div class="notice">
+Restore only into a database with a compatible existing schema.
+This tool does not recreate deleted databases or object stores.
+It adds records using put(), replacing matching primary keys.
+Always make another backup before restoring.
+</div>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<div class="actions">
+<button onclick="restoreBackup()">Restore Selected Backup</button>
+</div>
+<div id="restoreResult" class="muted"></div>
+</div>
+
+<div class="panel">
+<h3>Backup Guidance</h3>
+<ul class="muted">
+<li>Keep backup outside Chrome site storage.</li>
+<li>Use encrypted backup for personal information.</li>
+<li>Do not keep unencrypted PIN or security records in public folders.</li>
+<li>Test restoration using a separate test database first.</li>
+</ul>
+</div>
+
+</section>
+
+<!-- CLEANER -->
+<section id="cleaner" class="page hidden">
+
+<div class="panel">
+<h3>IndexedDB Cleaning & Diagnosis</h3>
+<div class="notice">
+This section is potentially destructive. No automatic cleaning
+is performed. Take a backup before deleting anything.
+</div>
+
+<label>Select database</label>
+<select id="cleanDB" onchange="updateCleanStores()">
+<option value="">Select database</option>
+</select>
+
+<label>Select object store</label>
+<select id="cleanStore">
+<option value="">Select store</option>
+</select>
+
+<div class="actions">
+<button class="danger" onclick="cleanSelectedStore()">Clear Selected Store</button>
+<button class="danger" onclick="deleteSelectedDB()">Delete Selected Database</button>
+</div>
+
+<div id="cleanResult" class="muted"></div>
+</div>
+
+<div class="panel">
+<h3>Can this tool detect external cleaning?</h3>
+<p class="muted">
+It can detect record-count changes between scans if its local
+audit baseline remains available. It cannot reliably identify
+whether Chrome, Android, a user, or another application caused
+the change.
+</p>
+</div>
+
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page hidden">
+
+<div class="panel">
+<h3>Audit History</h3>
+<div class="actions">
+<button onclick="scanAll()">Create New Audit</button>
+<button class="secondary" onclick="exportLogs()">Export Logs</button>
+<button class="danger" onclick="clearLogs()">Clear Logs</button>
+</div>
+<div id="auditList"></div>
+</div>
+
+<div class="panel">
+<h3>Monitoring Information</h3>
+<p class="muted">
+The monitor works while this page remains open. Periodic scans
+are not a background Android service. For long-term monitoring,
+open this page periodically.
+</p>
+</div>
+
+</section>
+
+<footer>Swayam LifeSuite · IndexedDB Guardian Pro 1.0</footer>
+</main>
+
+<script>
+"use strict";
+
+const DB = {
+snapshot:"swayam_guardian_snapshot_v1",
+logs:"swayam_guardian_logs_v1"
+};
+
+let currentDatabases=[];
+let scanning=false;
+
+const $=id=>document.getElementById(id);
+
+$("origin").textContent=location.origin+
+"\nURL: "+location.href+
+"\nSecure Context: "+window.isSecureContext+
+"\nBrowser: "+navigator.userAgent;
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.classList.remove("active"));
+btn.classList.add("active");
+document.querySelectorAll(".page").forEach(p=>
+p.classList.add("hidden"));
+$(btn.dataset.tab).classList.remove("hidden");
+});
+});
+
+function readLogs(){
+try{return JSON.parse(localStorage.getItem(DB.logs)||"[]")}
+catch(e){return []}
+}
+
+function log(message,type="INFO"){
+const logs=readLogs();
+logs.unshift({
+time:new Date().toISOString(),
+type,message
+});
+localStorage.setItem(DB.logs,JSON.stringify(logs.slice(0,300)));
+renderLogs();
+}
+
+function renderLogs(){
+const logs=readLogs();
+$("auditList").innerHTML=logs.length
+?logs.map(l=>`
+<div class="log">
+<b>${escapeHTML(l.type)}</b> ·
+${escapeHTML(new Date(l.time).toLocaleString())}
+<br>${escapeHTML(l.message)}
+</div>`).join("")
+:"<p class='muted'>No audit entries.</p>";
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function formatBytes(n){
+if(n==null)return "--";
+if(n<1024)return n+" B";
+if(n<1048576)return (n/1024).toFixed(2)+" KB";
+if(n<1073741824)return (n/1048576).toFixed(2)+" MB";
+return (n/1073741824).toFixed(2)+" GB";
+}
+
+function openDB(name){
+return new Promise((resolve,reject)=>{
+const req=indexedDB.open(name);
+req.onsuccess=()=>resolve(req.result);
+req.onerror=()=>reject(req.error);
+req.onblocked=()=>reject(new Error("Database open blocked"));
+});
+}
+
+function readStore(db,name){
+return new Promise((resolve,reject)=>{
+try{
+const tx=db.transaction(name,"readonly");
+const store=tx.objectStore(name);
+const req=store.count();
+
+req.onsuccess=()=>resolve({
+name,
+count:req.result,
+keyPath:store.keyPath,
+autoIncrement:store.autoIncrement,
+indexes:Array.from(store.indexNames)
+});
+req.onerror=()=>reject(req.error);
+}catch(e){reject(e)}
+});
+}
+
+async function scanDatabase(name,version){
+const db=await openDB(name);
+try{
+const stores=Array.from(db.objectStoreNames);
+const results=[];
+
+for(const store of stores){
+results.push(await readStore(db,store));
+}
+
+return {
+name,version:db.version,stores:results
+};
+}finally{
+db.close();
+}
+}
+
+async function scanAll(){
+if(scanning)return;
+scanning=true;
+
+$("healthStatus").textContent="Scanning databases...";
+$("dbList").textContent="Scanning...";
+$("lossStatus").textContent="Checking previous baseline...";
+
+try{
+if(!indexedDB.databases){
+throw new Error(
+"Your browser does not support indexedDB.databases()."
+);
+}
+
+const listed=await indexedDB.databases();
+const found=[];
+
+for(const item of listed){
+if(!item.name)continue;
+try{
+found.push(await scanDatabase(item.name,item.version));
+}catch(e){
+log("Could not inspect "+item.name+": "+e.message,"ERROR");
+}
+}
+
+currentDatabases=found;
+
+let stores=0,records=0;
+found.forEach(d=>d.stores.forEach(s=>{
+stores++;
+records+=s.count;
+}));
+
+$("dbTotal").textContent=found.length;
+$("storeTotal").textContent=stores;
+$("recordTotal").textContent=records;
+$("lastScan").textContent="Last scan: "+new Date().toLocaleString();
+
+renderDatabases();
+updateSelectors();
+compareSnapshot(found);
+
+$("healthStatus").innerHTML=found.length
+?`<span class="badge">SCAN COMPLETED</span>
+<br>${found.length} databases inspected successfully where accessible.`
+:"<span class='badge orange'>NO DATABASES FOUND</span>";
+
+log("Scan completed: "+found.length+
+" databases, "+stores+" stores, "+records+" records.");
+
+await checkStorage(false);
+
+}catch(e){
+$("healthStatus").innerHTML=
+"<span class='badge red'>SCAN ERROR</span><br>"+
+escapeHTML(e.message);
+log("Scan failed: "+e.message,"ERROR");
+}finally{
+scanning=false;
+}
+}
+
+function compareSnapshot(data){
+let old;
+try{
+old=JSON.parse(localStorage.getItem(DB.snapshot)||"null");
+}catch(e){old=null}
+
+if(!old){
+localStorage.setItem(DB.snapshot,JSON.stringify({
+time:new Date().toISOString(),
+data
+}));
+$("lossStatus").innerHTML=
+"<span class='badge'>BASELINE CREATED</span><br>"+
+"No previous baseline. Future scans can detect changes.";
+return;
+}
+
+const events=[];
+const previous=old.data||[];
+
+for(const oldDB of previous){
+const newDB=data.find(d=>d.name===oldDB.name);
+
+if(!newDB){
+events.push("Database disappeared: "+oldDB.name);
+continue;
+}
+
+if(newDB.version!==oldDB.version){
+events.push("Database version changed: "+oldDB.name);
+}
+
+for(const oldStore of oldDB.stores){
+const newStore=newDB.stores.find(s=>s.name===oldStore.name);
+
+if(!newStore){
+events.push("Object store disappeared: "+
+oldDB.name+"/"+oldStore.name);
+}else if(oldStore.count>0 && newStore.count===0){
+events.push("POSSIBLE DATA LOSS: "+oldDB.name+
+"/"+oldStore.name+" went from "+
+oldStore.count+" records to zero.");
+}else if(newStore.count<oldStore.count){
+events.push("Record count decreased: "+oldDB.name+
+"/"+oldStore.name+" ("+oldStore.count+
+" → "+newStore.count+").");
+}
+}
+
+for(const newStore of newDB.stores){
+if(!oldDB.stores.some(s=>s.name===newStore.name)){
+events.push("New object store: "+oldDB.name+
+"/"+newStore.name);
+}
+}
+}
+
+for(const newDB of data){
+if(!previous.some(d=>d.name===newDB.name)){
+events.push("New database detected: "+newDB.name);
+}
+}
+
+if(events.length){
+$("lossStatus").innerHTML=
+"<span class='badge orange'>CHANGES DETECTED</span><br>"+
+events.map(escapeHTML).join("<br>");
+
+events.forEach(e=>log(e,"WARNING"));
+}else{
+$("lossStatus").innerHTML=
+"<span class='badge'>NO RECORD COUNT LOSS DETECTED</span><br>"+
+"Compared with previous scan.";
+}
+
+localStorage.setItem(DB.snapshot,JSON.stringify({
+time:new Date().toISOString(),
+data
+}));
+}
+
+function renderDatabases(){
+if(!currentDatabases.length){
+$("dbList").innerHTML="<p class='muted'>No databases found.</p>";
+return;
+}
+
+$("dbList").innerHTML=currentDatabases.map(d=>`
+<div class="database">
+<div class="dbhead">
+<strong>${escapeHTML(d.name)}</strong>
+<span class="badge">v${d.version}</span>
+</div>
+<p class="muted">${d.stores.length} object stores</p>
+${d.stores.map(s=>`
+<div class="store">
+<b>${escapeHTML(s.name)}</b><br>
+Records: <b>${s.count}</b><br>
+Key Path: ${escapeHTML(
+s.keyPath===null?"Out-of-line":JSON.stringify(s.keyPath)
+)}<br>
+Auto Increment: ${s.autoIncrement?"Yes":"No"}<br>
+Indexes: ${escapeHTML(s.indexes.join(", ")||"None")}
+</div>`).join("")}
+</div>`).join("");
+}
+
+function updateSelectors(){
+const selects=["dbSelect","backupDB","cleanDB"];
+selects.forEach(id=>{
+$(id).innerHTML='<option value="">Select database</option>'+
+currentDatabases.map(d=>
+`<option value="${escapeHTML(d.name)}">${escapeHTML(d.name)}</option>`
+).join("");
+});
+updateStoreOptions();
+updateCleanStores();
+}
+
+function updateStoreOptions(){
+const d=currentDatabases.find(d=>d.name===$("dbSelect").value);
+$("storeSelect").innerHTML=d
+?d.stores.map(s=>
+`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`
+).join("")
+:'<option value="">Select store</option>';
+}
+
+function updateCleanStores(){
+const d=currentDatabases.find(d=>d.name===$("cleanDB").value);
+$("cleanStore").innerHTML=d
+?d.stores.map(s=>
+`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`
+).join("")
+:'<option value="">Select store</option>';
+}
+
+async function inspectSelected(){
+const name=$("dbSelect").value;
+const store=$("storeSelect").value;
+if(!name||!store)return alert("Select database and store.");
+
+try{
+const db=await openDB(name);
+const s=await readStore(db,store);
+db.close();
+
+$("storeDetails").innerHTML=`
+<div class="good">
+Store: ${escapeHTML(s.name)}<br>
+Records: ${s.count}<br>
+Key Path: ${escapeHTML(JSON.stringify(s.keyPath))}<br>
+Auto Increment: ${s.autoIncrement}<br>
+Indexes: ${escapeHTML(s.indexes.join(", ")||"None")}
+</div>`;
+}catch(e){
+$("storeDetails").textContent=e.message;
+}
+}
+
+async function checkStorage(writeLog=true){
+if(!navigator.storage){
+$("storageDetails").textContent="Storage API unavailable.";
+return;
+}
+
+try{
+const e=await navigator.storage.estimate();
+const used=e.usage||0;
+const quota=e.quota||0;
+const percent=quota?Math.min(100,used/quota*100):0;
+
+const persisted=await navigator.storage.persisted();
+
+$("usedSpace").textContent=formatBytes(used);
+$("storageUsed").textContent=formatBytes(used);
+$("storageQuota").textContent=formatBytes(quota);
+$("quota").textContent=formatBytes(quota);
+$("usagePercent").textContent=percent.toFixed(1)+"%";
+$("usageBar").style.width=percent+"%";
+
+$("persistent").textContent=persisted?"YES":"NO";
+$("persistent2").textContent=persisted?"YES":"NO";
+
+$("storageDetails").textContent=
+"Estimated origin storage: "+formatBytes(used)+
+" / "+formatBytes(quota);
+
+$("persistInfo").textContent=persisted
+?"Chrome reports persistent storage granted."
+:"Persistent storage has not been granted.";
+
+$("capabilities").innerHTML=`
+<div class="log">IndexedDB: ${!!window.indexedDB}</div>
+<div class="log">Storage API: ${!!navigator.storage}</div>
+<div class="log">Persistence API: ${!!navigator.storage.persist}</div>
+<div class="log">Database enumeration: ${!!indexedDB.databases}</div>
+<div class="log">Secure context: ${window.isSecureContext}</div>
+<div class="log">Service Worker: ${"serviceWorker" in navigator}</div>`;
+
+if(writeLog)log("Storage checked. Used: "+formatBytes(used)+
+", quota: "+formatBytes(quota)+
+", persistent: "+persisted);
+
+}catch(e){
+$("storageDetails").textContent=e.message;
+}
+}
+
+async function requestPersistence(){
+if(!navigator.storage?.persist){
+alert("Persistence API unavailable.");
+return;
+}
+try{
+const result=await navigator.storage.persist();
+await checkStorage(false);
+log("Persistence request result: "+result,
+result?"SUCCESS":"WARNING");
+alert(result
+?"Persistent storage granted by Chrome."
+:"Chrome did not grant persistent storage. Backups are essential.");
+}catch(e){
+alert(e.message);
+}
+}
+
+// BACKUP FUNCTIONS
+
+async function getDatabaseBackup(name){
+const db=await openDB(name);
+try{
+const stores=[];
+
+for(const storeName of Array.from(db.objectStoreNames)){
+const data=await new Promise((resolve,reject)=>{
+const tx=db.transaction(storeName,"readonly");
+const store=tx.objectStore(storeName);
+const values=store.getAll();
+const keys=store.getAllKeys();
+
+tx.oncomplete=()=>resolve({
+name:storeName,
+keyPath:store.keyPath,
+autoIncrement:store.autoIncrement,
+records:values.result.map((value,i)=>({
+key:keys.result[i],
+value
+}))
+});
+tx.onerror=()=>reject(tx.error);
+values.onerror=()=>reject(values.error);
+keys.onerror=()=>reject(keys.error);
+});
+
+stores.push(data);
+}
+
+return {name,version:db.version,stores};
+}finally{
+db.close();
+}
+}
+
+function downloadJSON(data,filename){
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=filename;
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+async function backupSelected(){
+const name=$("backupDB").value;
+if(!name)return alert("Select database.");
+
+try{
+const data=await getDatabaseBackup(name);
+downloadJSON({
+format:"SWAYAM_IDB_BACKUP_V1",
+created:new Date().toISOString(),
+origin:location.origin,
+databases:[data]
+},"Swayam_"+name+"_backup.json");
+log("Backup created: "+name,"SUCCESS");
+}catch(e){
+alert("Backup failed: "+e.message);
+}
+}
+
+async function backupAll(){
+if(!currentDatabases.length)return alert("Scan first.");
+
+try{
+const data=[];
+for(const d of currentDatabases){
+data.push(await getDatabaseBackup(d.name));
+}
+downloadJSON({
+format:"SWAYAM_IDB_BACKUP_V1",
+created:new Date().toISOString(),
+origin:location.origin,
+databases:data
+},"Swayam_All_IDB_Backup.json");
+log("Full database backup created.","SUCCESS");
+}catch(e){
+alert("Backup failed: "+e.message);
+}
+}
+
+async function restoreBackup(){
+const file=$("restoreFile").files[0];
+if(!file)return alert("Select backup JSON.");
+
+if(!confirm("Restore records into existing databases? Existing matching keys may be overwritten."))
+return;
+
+try{
+const backup=JSON.parse(await file.text());
+
+if(backup.format!=="SWAYAM_IDB_BACKUP_V1"||
+!Array.isArray(backup.databases)){
+throw new Error("Invalid backup format.");
+}
+
+if(backup.origin!==location.origin){
+throw new Error("Backup belongs to another origin: "+
+backup.origin);
+}
+
+let total=0;
+
+for(const savedDB of backup.databases){
+const listed=await indexedDB.databases();
+if(!listed.some(d=>d.name===savedDB.name)){
+throw new Error("Database missing: "+savedDB.name+
+". This tool cannot recreate its schema.");
+}
+
+const db=await openDB(savedDB.name);
+
+try{
+for(const savedStore of savedDB.stores){
+if(!db.objectStoreNames.contains(savedStore.name)){
+throw new Error("Missing object store: "+savedStore.name);
+}
+
+await new Promise((resolve,reject)=>{
+const tx=db.transaction(savedStore.name,"readwrite");
+const store=tx.objectStore(savedStore.name);
+
+try{
+savedStore.records.forEach(record=>{
+if(store.keyPath!==null){
+store.put(record.value);
+}else{
+store.put(record.value,record.key);
+}
+});
+}catch(e){
+tx.abort();
+reject(e);
+return;
+}
+
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+tx.onabort=()=>reject(tx.error||new Error("Restore aborted"));
+});
+total+=savedStore.records.length;
+}
+}finally{
+db.close();
+}
+}
+
+$("restoreResult").textContent=
+"Restore completed. Records processed: "+total;
+log("Restore completed: "+total+" records.","SUCCESS");
+await scanAll();
+
+}catch(e){
+$("restoreResult").textContent="Restore failed: "+e.message;
+log("Restore failed: "+e.message,"ERROR");
+}
+}
+
+// CLEANING FUNCTIONS
+
+async function cleanSelectedStore(){
+const name=$("cleanDB").value;
+const store=$("cleanStore").value;
+
+if(!name||!store)return alert("Select database and store.");
+
+if(!confirm("WARNING: Permanently clear ALL records from "+
+name+" / "+store+"? Make a backup first."))
+return;
+
+if(prompt('Type CLEAR to confirm:')!=="CLEAR")return;
+
+try{
+const db=await openDB(name);
+await new Promise((resolve,reject)=>{
+const tx=db.transaction(store,"readwrite");
+tx.objectStore(store).clear();
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+});
+db.close();
+
+$("cleanResult").textContent="Selected store cleared.";
+log("Manual cleaning: "+name+"/"+store,"WARNING");
+await scanAll();
+}catch(e){
+$("cleanResult").textContent=e.message;
+}
+}
+
+async function deleteSelectedDB(){
+const name=$("cleanDB").value;
+if(!name)return alert("Select database.");
+
+if(!confirm("Permanently delete entire database "+name+"?"))
+return;
+
+if(prompt('Type DELETE to confirm:')!=="DELETE")return;
+
+const req=indexedDB.deleteDatabase(name);
+
+req.onsuccess=async()=>{
+$("cleanResult").textContent="Database deleted.";
+log("Manual database deletion: "+name,"WARNING");
+await scanAll();
+};
+req.onerror=()=>{
+$("cleanResult").textContent="Delete failed.";
+};
+req.onblocked=()=>{
+$("cleanResult").textContent=
+"Deletion blocked. Another page may have the database open.";
+};
+}
+
+function exportLogs(){
+downloadJSON({
+created:new Date().toISOString(),
+origin:location.origin,
+logs:readLogs()
+},"Swayam_Guardian_Audit.json");
+}
+
+function clearLogs(){
+if(!confirm("Delete local audit history?"))return;
+localStorage.removeItem(DB.logs);
+renderLogs();
+}
+
+function copyOrigin(){
+if(navigator.clipboard){
+navigator.clipboard.writeText(location.origin);
+alert("Origin copied.");
+}else{
+alert(location.origin);
+}
+}
+
+// LIVE CHANGE NOTIFICATION
+
+window.addEventListener("storage",e=>{
+if(e.key===DB.snapshot){
+log("Guardian snapshot changed in another tab.","INFO");
+}
+});
+
+if("BroadcastChannel" in window){
+const channel=new BroadcastChannel("swayam_guardian_monitor");
+channel.onmessage=e=>{
+log("Cross-tab message: "+JSON.stringify(e.data));
+};
+}
+
+window.addEventListener("pagehide",()=>{
+log("Guardian page closed or moved to background.");
+});
+
+renderLogs();
+
+// INITIAL SCAN
+scanAll();
+
+// Periodic foreground monitoring.
+// The browser may suspend this page in the background.
+setInterval(()=>{
+if(document.visibilityState==="visible"){
+scanAll();
+}
+},60000);
+
+</script>
+</body>
+</html>
